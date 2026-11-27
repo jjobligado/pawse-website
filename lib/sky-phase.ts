@@ -197,8 +197,9 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
 /**
  * "Done" and its underline (which takes the text colour): the CTA button's
  * accent-strong blue (#2394DF) in every phase, for now. It's kept per phase so
- * a shade can be tuned to one sky later. Known gap: #2394DF is 3.30:1 on white
- * and lower on most skies (see the contrast notes on feat/hero-refinements).
+ * a shade can be tuned to one sky later. #2394DF is only 1.4–2.9:1 on the
+ * skies, so "Done" wears a white pixel outline (.done-lift in globals.css) and
+ * is read against that: 3.30:1, past the 3:1 large-text minimum.
  */
 const DONE_COLOR: Record<SkyPhase, string> = {
     dawn: "#2394DF",
