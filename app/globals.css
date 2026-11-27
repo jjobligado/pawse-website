@@ -553,14 +553,14 @@ body {
   White pixel outline on "Done" and its underline. The CTA blue (#2394DF) is
   only 1.4–2.9:1 against the skies, but 3.30:1 against white, so with a solid
   white edge every letter meets the 3:1 large-text minimum in all five phases.
-  A 1px edge at 60% white, so it blends a little with the sky. Trade-off,
-  accepted for subtlety: the edge is 2.4–3.0:1 against the blue (night
+  A 1px edge at 50% white, so it blends a little with the sky. Trade-off,
+  accepted for subtlety: the edge is 2.2–2.9:1 against the blue (night
   lowest) instead of 3.30:1 with solid white. On phones "Done" sits on the
   white wall, so the edge disappears.
 */
 .done-lift {
   --done-ol: 1px;
-  --done-ol-c: rgb(255 255 255 / 0.6);
+  --done-ol-c: rgb(255 255 255 / 0.5);
   /* A centred stroke twice as wide, painted under the fill, leaves a 1px edge
      outside the letters. One stroke (not stacked text-shadows) keeps the
      alpha even instead of building up where shadows overlap. */
