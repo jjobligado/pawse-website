@@ -1661,3 +1661,74 @@ body {
     animation: desk-dust 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) both;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Hero laptop show (laptop-desktop, laptop-popouts, laptop-show)      */
+/* ------------------------------------------------------------------ */
+
+/* A piece that pops out of the laptop screen. Placed in laptop widths (--lw):
+   --x/--y its top-left from the laptop's top-left, --w its width, --r its
+   height ÷ width. --fx/--fy lead back to the screen's centre (0.5, 0.33). */
+.lp-piece {
+  position: absolute;
+  left: calc(var(--lw) * var(--x));
+  top: calc(var(--lw) * var(--y));
+  width: calc(var(--lw) * var(--w));
+  --fx: calc((0.5 - var(--x) - var(--w) / 2) * var(--lw));
+  --fy: calc((0.33 - var(--y) - var(--w) * var(--r) / 2) * var(--lw));
+  visibility: hidden;
+}
+.lp-piece.is-on {
+  visibility: visible;
+  animation: lp-pop 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+/* Leaves the screen small and tilted, overshoots toward you, settles. */
+@keyframes lp-pop {
+  from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.15) rotate(-6deg); }
+  8% { opacity: 1; }
+  60% { transform: translate(0, 0) scale(1.06) rotate(1.5deg); }
+  to { opacity: 1; transform: none; }
+}
+/* Void jumps: up out of the screen in an arc, then lands with a little squash. */
+.lp-piece.lp-leap { transform-origin: 50% 100%; }
+.lp-piece.lp-leap.is-on { animation: lp-leap 0.9s both; }
+@keyframes lp-leap {
+  0% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.2); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  6% { opacity: 1; }
+  45% { transform: translate(calc(var(--fx) * 0.45), calc(var(--fy) * 0.45 - var(--lw) * 0.14)) scale(0.75); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  82% { transform: translate(0, 0) scale(1.07, 0.9); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: none; }
+}
+/* The bubble pops open from its tail (the app's bubble-pop). */
+.lp-bubble { visibility: hidden; transform-origin: 15% 100%; }
+.lp-bubble.is-on { visibility: visible; animation: lp-bubble-pop 0.25s ease-out 0.9s both; }
+@keyframes lp-bubble-pop {
+  0% { opacity: 0; transform: scale(0.7); }
+  70% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+/* The session's fish fills in. */
+.lp-fish-fill { animation: lp-fish-fill 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes lp-fish-fill { from { transform: scale(1.8); filter: brightness(1.6); } }
+
+/* On the screen: the ringing timer, Pawse's dock icon, the cursor */
+.lp-shake { animation: lp-shake 0.25s infinite; }
+@keyframes lp-shake { 50% { transform: rotate(3deg); } }
+.lp-dock-bounce { animation: lp-dock-bounce 0.8s ease-out both; }
+@keyframes lp-dock-bounce {
+  30% { transform: translateY(-45%); }
+  55% { transform: none; }
+  75% { transform: translateY(-18%); }
+  100% { transform: none; }
+}
+.lp-click { animation: lp-click 0.25s ease-out; }
+@keyframes lp-click { 40% { transform: scale(0.8); } }
+.lp-cursor-idle { animation: lp-cursor-idle 6s ease-in-out infinite; }
+@keyframes lp-cursor-idle {
+  33% { transform: translate(2.5cqw, -2cqw); }
+  66% { transform: translate(-1cqw, 1.5cqw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-bubble.is-on, .lp-fish-fill, .lp-shake, .lp-dock-bounce, .lp-click, .lp-cursor-idle { animation: none; }
+}
