@@ -36,9 +36,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 // cap tops (em). low: drop down to just above the letters under it instead (lift
 // is then ignored), aiming for `gap` (em) above them where there is room. tone: which of the three time-of-day shades (ginger, tuxedo, void).
 const FISH = [
-    { x: 6, lift: 0.01, low: false, gap: 0, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
+    { x: 6, lift: 0.01, low: false, gap: 0, rot: -5, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
     { x: 29, lift: 0, low: true, gap: 0.09, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
-    { x: 46, lift: 0.015, low: false, gap: 0, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
+    { x: 46, lift: 0.01, low: false, gap: 0, rot: -5, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
     { x: 64, lift: 0, low: true, gap: 0.07, rot: -3, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
     { x: 88, lift: 0.01, low: false, gap: 0, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
 ] as const;
