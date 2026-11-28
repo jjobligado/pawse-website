@@ -37,7 +37,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 // is then ignored). tone: which of the three time-of-day shades (ginger, tuxedo, void).
 const FISH = [
     { x: 6, lift: 0.01, low: false, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
-    { x: 33, lift: 0, low: true, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
+    { x: 29, lift: 0, low: true, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
     { x: 46, lift: 0.015, low: false, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
     { x: 64, lift: 0, low: true, rot: -3, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
     { x: 88, lift: 0.01, low: false, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
@@ -50,8 +50,15 @@ const FISH_MIN_PX = 9;
 const DESCENDER_PAD = 0.04;
 const ABOVE_GAP_PX = 0.3;
 const ABOVE_GAP_EM = 0.01;
-/** Gap (em) between a low fish and the letter tops under it. */
-const LOW_GAP = 0.02;
+/**
+ * Gap (em) between a low fish and the letter tops under it: LOW_GAP where there
+ * is room, closing down to LOW_GAP_MIN (in steps) where the line above sits close.
+ */
+const LOW_GAP = 0.07;
+const LOW_GAP_MIN = 0.02;
+const LOW_GAP_STEP = 0.005;
+/** Room (em) a low fish keeps beside the ink of a taller letter next to it (the D). */
+const SIDE_GAP = 0.02;
 /** Room (px) for the swim loop's bob (1.2px each way, see fish-swim-gentle). */
 const SWIM_PX = 1.2;
 /**
@@ -96,10 +103,10 @@ function glyphMetrics(el: Element) {
     return {
         /** Distance from the top of a text range's box down to its baseline. */
         lineAscent: ctx.measureText("D").fontBoundingBoxAscent,
-        /** A glyph's ink above and below the baseline. */
+        /** A glyph's ink above and below the baseline, and left and right of its start. */
         ink: (ch: string) => {
             const m = ctx.measureText(ch);
-            return { up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent };
+            return { up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent, left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight };
         },
     };
 }
@@ -107,7 +114,7 @@ function glyphMetrics(el: Element) {
 /**
  * Where each fish goes, or null to leave it out. Heights come from the real
  * glyphs: a low fish sits LOW_GAP above the tallest letter under it (allowing for
- * its tilt and swim). Descenders in the line above block a fish only where they
+ * its tilt and swim), or as much of that as the line above leaves room for. Descenders in the line above block a fish only where they
  * reach down to it; a blocked fish moves to the nearest clear side, and is
  * dropped if that crowds another fish at its height or leaves the word.
  */
@@ -130,14 +137,17 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
     const own = glyphMetrics(word);
     const text = word.firstChild;
     if (!own || !text || text.nodeType !== Node.TEXT_NODE) return null;
-    const letters: { left: number; right: number; top: number }[] = [];
+    // Each letter's box (its advance) and the columns its ink actually covers.
+    const letters: { left: number; right: number; inkLeft: number; inkRight: number; top: number }[] = [];
     const chars = text.textContent ?? "";
     for (let i = 0; i < chars.length; i++) {
         range.setStart(text, i);
         range.setEnd(text, i + 1);
         const r = range.getBoundingClientRect();
+        const ink = own.ink(chars[i]);
         const baseline = r.top - box.top + word.offsetTop + own.lineAscent;
-        letters.push({ left: r.left - box.left, right: r.right - box.left, top: baseline - own.ink(chars[i]).up });
+        const start = r.left - box.left;
+        letters.push({ left: start, right: r.right - box.left, inkLeft: start + ink.left, inkRight: start + ink.right, top: baseline - ink.up });
     }
 
     // Letters of the line above: their columns, and how far down their ink reaches
@@ -166,29 +176,47 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
     const placed: { x: number; top: number; bottom: number }[] = [];
     return FISH.map((f): Spot => {
         const tilt = half * Math.sin((Math.abs(f.rot) * Math.PI) / 180);
-        // The fish's --rise (px) at a given spot, resting high or low.
-        const riseAt = (cx: number, low: boolean) => {
+        // The fish's --rise (px) at a given spot, resting high, or low with a given gap.
+        const riseAt = (cx: number, low: boolean, gap = LOW_GAP) => {
             if (!low) return f.lift * em;
-            const under = letters.filter((l) => l.right > cx - half && l.left < cx + half);
+            const under = letters.filter((l) => l.inkRight > cx - half && l.inkLeft < cx + half);
             if (!under.length) return f.lift * em;
             const tallest = Math.min(...under.map((l) => l.top)) - WORD_RISE_EM * em;
-            // Its lowest point (dipped by the tilt and the swim) stays LOW_GAP above them.
-            return FISH_BASE_EM * em + tilt + SWIM_PX + LOW_GAP * em - tallest;
+            // Its lowest point (dipped by the tilt and the swim) stays `gap` above them.
+            return FISH_BASE_EM * em + tilt + SWIM_PX + gap * em - tallest;
         };
         // The band (px below the root's top) the fish fills while up, tilt and swim included.
         const band = (rise: number) => {
             const bottom = FISH_BASE_EM * em - rise + tilt + SWIM_PX;
             return { bottom, top: bottom - fishH - 2 * tilt - 2 * SWIM_PX };
         };
-        const clear = (cx: number, low: boolean) => {
-            const { top } = band(riseAt(cx, low));
+        const clearAt = (cx: number, low: boolean, gap?: number) => {
+            const { top } = band(riseAt(cx, low, gap));
             return blocked.every((d) => cx + half <= d.a || cx - half >= d.b || d.bottom <= top);
         };
+        // A low fish rests as high as it can (up to LOW_GAP) while staying clear of the
+        // line above; the gap it gets, or undefined if even LOW_GAP_MIN is blocked.
+        const lowGap = (cx: number) => {
+            for (let g = LOW_GAP; g >= LOW_GAP_MIN - 1e-9; g -= LOW_GAP_STEP) if (clearAt(cx, true, g)) return g;
+            return undefined;
+        };
+        const clear = (cx: number, low: boolean) => (low ? lowGap(cx) !== undefined : clearAt(cx, false));
 
         // At its own height: its spot, else the nearest clear spot just past either side
         // of what blocks it. Only if nothing at that height is clear does a high fish
         // try resting low (keeping the school uneven).
-        const want = (f.x / 100) * box.width;
+        let want = (f.x / 100) * box.width;
+        if (f.low) {
+            // Keep a low fish off any taller letter beside the one it sits over (the D),
+            // so it never has to climb to that letter's height.
+            const host = letters.find((l) => want >= l.left && want <= l.right);
+            const side = SIDE_GAP * em;
+            for (const l of letters) {
+                if (!host || l === host || l.top >= host.top - 0.5) continue;
+                if (l.inkRight <= host.left + 0.01) want = Math.max(want, l.inkRight + half + side);
+                else if (l.inkLeft >= host.right - 0.01) want = Math.min(want, l.inkLeft - half - side);
+            }
+        }
         let spot: { cx: number; low: boolean } | undefined;
         for (const low of f.low ? [true] : [false, true]) {
             if (spot) break;
@@ -206,7 +234,7 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
         const cx = spot.cx;
         // Stay over the word, and don't pile onto a fish already placed at the same height.
         if (cx < 0 || cx > box.width) return null;
-        const rise = riseAt(cx, spot.low);
+        const rise = riseAt(cx, spot.low, spot.low ? lowGap(cx) : undefined);
         const me = band(rise);
         if (placed.some((p) => Math.abs(p.x - cx) < fishW * 0.9 && p.top < me.bottom && me.top < p.bottom)) return null;
         placed.push({ x: cx, ...me });
