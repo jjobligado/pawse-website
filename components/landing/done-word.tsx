@@ -34,13 +34,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 // x: preferred spot over the word (% of its width). lift: extra height above the
 // cap tops (em). low: drop down to just above the letters under it instead (lift
-// is then ignored). tone: which of the three time-of-day shades (ginger, tuxedo, void).
+// is then ignored), aiming for `gap` (em) above them where there is room. tone: which of the three time-of-day shades (ginger, tuxedo, void).
 const FISH = [
-    { x: 6, lift: 0.01, low: false, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
-    { x: 29, lift: 0, low: true, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
-    { x: 46, lift: 0.015, low: false, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
-    { x: 64, lift: 0, low: true, rot: -3, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
-    { x: 88, lift: 0.01, low: false, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
+    { x: 6, lift: 0.01, low: false, gap: 0, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
+    { x: 29, lift: 0, low: true, gap: 0.09, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
+    { x: 46, lift: 0.015, low: false, gap: 0, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
+    { x: 64, lift: 0, low: true, gap: 0.07, rot: -3, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
+    { x: 88, lift: 0.01, low: false, gap: 0, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
 ] as const;
 
 /** Fish width (em of the headline; height is half), with a floor so phones still read them. */
@@ -51,10 +51,9 @@ const DESCENDER_PAD = 0.04;
 const ABOVE_GAP_PX = 0.3;
 const ABOVE_GAP_EM = 0.01;
 /**
- * Gap (em) between a low fish and the letter tops under it: LOW_GAP where there
- * is room, closing down to LOW_GAP_MIN (in steps) where the line above sits close.
+ * Gap (em) between a low fish and the letter tops under it: its own `gap` where
+ * there is room, closing down to LOW_GAP_MIN (in steps) where the line above sits close.
  */
-const LOW_GAP = 0.07;
 const LOW_GAP_MIN = 0.02;
 const LOW_GAP_STEP = 0.005;
 /** Room (em) a low fish keeps beside the ink of a taller letter next to it (the D). */
@@ -113,7 +112,7 @@ function glyphMetrics(el: Element) {
 
 /**
  * Where each fish goes, or null to leave it out. Heights come from the real
- * glyphs: a low fish sits LOW_GAP above the tallest letter under it (allowing for
+ * glyphs: a low fish sits its own gap above the tallest letter under it (allowing for
  * its tilt and swim), or as much of that as the line above leaves room for. Descenders in the line above block a fish only where they
  * reach down to it; a blocked fish moves to the nearest clear side, and is
  * dropped if that crowds another fish at its height or leaves the word.
@@ -177,7 +176,7 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
     return FISH.map((f): Spot => {
         const tilt = half * Math.sin((Math.abs(f.rot) * Math.PI) / 180);
         // The fish's --rise (px) at a given spot, resting high, or low with a given gap.
-        const riseAt = (cx: number, low: boolean, gap = LOW_GAP) => {
+        const riseAt = (cx: number, low: boolean, gap: number = f.gap) => {
             if (!low) return f.lift * em;
             const under = letters.filter((l) => l.inkRight > cx - half && l.inkLeft < cx + half);
             if (!under.length) return f.lift * em;
@@ -194,10 +193,10 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
             const { top } = band(riseAt(cx, low, gap));
             return blocked.every((d) => cx + half <= d.a || cx - half >= d.b || d.bottom <= top);
         };
-        // A low fish rests as high as it can (up to LOW_GAP) while staying clear of the
+        // A low fish rests as high as it can (up to its gap) while staying clear of the
         // line above; the gap it gets, or undefined if even LOW_GAP_MIN is blocked.
         const lowGap = (cx: number) => {
-            for (let g = LOW_GAP; g >= LOW_GAP_MIN - 1e-9; g -= LOW_GAP_STEP) if (clearAt(cx, true, g)) return g;
+            for (let g = f.gap; g >= LOW_GAP_MIN - 1e-9; g -= LOW_GAP_STEP) if (clearAt(cx, true, g)) return g;
             return undefined;
         };
         const clear = (cx: number, low: boolean) => (low ? lowGap(cx) !== undefined : clearAt(cx, false));
