@@ -7,10 +7,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
  *
  * The fish hop up onto the tops of the letters, each with its own tilt and
  * height, with an uneven stagger so they read as a little school rather than a
- * row. They stay in the gap between the two headline lines: resting right on
- * the cap tops, and moved sideways (or left out) wherever a descender from the
- * line above ("y" in "Way") reaches down. Sized in em (with a 12px floor), so
- * they scale with the headline at every screen width.
+ * row. Most rest just above the capital's height; the "low" ones drop down to
+ * sit just over the shorter letters under them (o, n, e), so the school is
+ * uneven rather than a straight line. Each low fish's height is measured from
+ * the real tops of the letters under it, so it sits close but never touches
+ * them, at every size. Where the line above reaches down into a fish's spot (the
+ * "y" in "Way"; on phones, where the lines sit closer, any letter), the fish
+ * moves sideways; a high fish drops to rest low only if no spot is clear at its
+ * own height; failing that it is left out. Sized
+ * in em (with a 9px floor), so they scale with the headline at every width.
  *
  * Colour: the app's own pastel fish (cream, lime, lilac), nudged per time of
  * day like "Done" is (--fish-1/2/3, --fish-eye from lib/sky-phase.ts) so they
@@ -28,22 +33,34 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
  */
 
 // x: preferred spot over the word (% of its width). lift: extra height above the
-// cap tops (em). tone: which of the three time-of-day shades (ginger, tuxedo, void).
+// cap tops (em). low: drop down to just above the letters under it instead (lift
+// is then ignored). tone: which of the three time-of-day shades (ginger, tuxedo, void).
 const FISH = [
-    { x: 6, lift: 0.01, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
-    { x: 27, lift: 0.03, rot: 6, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
-    { x: 48, lift: 0.015, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
-    { x: 70, lift: 0.035, rot: -6, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
-    { x: 91, lift: 0.01, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
+    { x: 6, lift: 0.01, low: false, rot: -8, delay: 0, tone: 1, flip: false, swim: "animate-fish-swim-1" },
+    { x: 33, lift: 0, low: true, rot: 4, delay: 70, tone: 2, flip: true, swim: "animate-fish-swim-2" },
+    { x: 46, lift: 0.015, low: false, rot: 9, delay: 30, tone: 3, flip: false, swim: "animate-fish-swim-3" },
+    { x: 64, lift: 0, low: true, rot: -3, delay: 110, tone: 1, flip: true, swim: "animate-fish-swim-4" },
+    { x: 88, lift: 0.01, low: false, rot: 5, delay: 150, tone: 2, flip: false, swim: "animate-fish-swim-5" },
 ] as const;
 
 /** Fish width (em of the headline; height is half), with a floor so phones still read them. */
 const FISH_EM = 0.28;
-const FISH_MIN_PX = 12;
-/** Clearance (em) kept between a fish and a descender above it. */
+const FISH_MIN_PX = 9;
+/** Clearance kept beside a letter of the line above (em), and below it (px, or em if larger). */
 const DESCENDER_PAD = 0.04;
-/** Letters that reach below the baseline. */
-const DESCENDERS = /[gjpqy]/i;
+const ABOVE_GAP_PX = 0.3;
+const ABOVE_GAP_EM = 0.01;
+/** Gap (em) between a low fish and the letter tops under it. */
+const LOW_GAP = 0.02;
+/** Room (px) for the swim loop's bob (1.2px each way, see fish-swim-gentle). */
+const SWIM_PX = 1.2;
+/**
+ * Where a resting fish's bottom sits, as set in globals.css (.done-fish): top
+ * 0.12em, lifted by 0.07em plus its --rise. "Done" itself rises 0.05em as the
+ * fish leap.
+ */
+const FISH_BASE_EM = 0.12 - 0.07;
+const WORD_RISE_EM = 0.05;
 
 /** How long a tap / auto-play keeps the fish up before they sink back. */
 const SHOW_MS = 1800;
@@ -56,7 +73,7 @@ function FishPixels({ flip }: { flip: boolean }) {
         <svg
             viewBox="1 5 14 7"
             shapeRendering="crispEdges"
-            className={`block w-[max(12px,0.28em)] h-auto overflow-visible drop-shadow-[0_0.04em_0.05em_rgba(0,0,0,0.16)] ${flip ? "-scale-x-100" : ""}`}
+            className={`block w-[max(9px,0.28em)] h-auto overflow-visible drop-shadow-[0_0.04em_0.05em_rgba(0,0,0,0.16)] ${flip ? "-scale-x-100" : ""}`}
         >
             <path
                 fill="currentColor"
@@ -67,59 +84,133 @@ function FishPixels({ flip }: { flip: boolean }) {
     );
 }
 
+/** Where one fish goes: px from the word's left edge, and its --rise (px), or null to leave it out. */
+type Spot = { x: number; rise: number } | null;
+
+/** Glyph ink measurements (px) for the font of `el`. */
+function glyphMetrics(el: Element) {
+    const cs = getComputedStyle(el);
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return null;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return {
+        /** Distance from the top of a text range's box down to its baseline. */
+        lineAscent: ctx.measureText("D").fontBoundingBoxAscent,
+        /** A glyph's ink above and below the baseline. */
+        ink: (ch: string) => {
+            const m = ctx.measureText(ch);
+            return { up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent };
+        },
+    };
+}
+
 /**
- * Where each fish goes (px from the word's left edge), or null to leave it out.
- * Descenders in the line above block columns of the gap; a fish that would sit
- * under one moves to the nearest clear side, and is dropped if that crowds
- * another fish or leaves the word.
+ * Where each fish goes, or null to leave it out. Heights come from the real
+ * glyphs: a low fish sits LOW_GAP above the tallest letter under it (allowing for
+ * its tilt and swim). Descenders in the line above block a fish only where they
+ * reach down to it; a blocked fish moves to the nearest clear side, and is
+ * dropped if that crowds another fish at its height or leaves the word.
  */
-function placeFish(word: HTMLElement, root: HTMLElement): (number | null)[] | null {
+function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
     const h1 = root.closest("h1");
     if (!h1) return null;
     const box = word.getBoundingClientRect();
     if (box.width === 0) return null;
+    const rootBox = root.getBoundingClientRect();
     const em = parseFloat(getComputedStyle(word).fontSize) || 16;
     const fishW = Math.max(FISH_MIN_PX, FISH_EM * em);
+    const fishH = fishW / 2;
+    const half = fishW / 2;
     const pad = DESCENDER_PAD * em;
-
-    // Descender columns from the line above, relative to the word.
-    const blocked: [number, number][] = [];
-    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    const below = Math.max(ABOVE_GAP_PX, ABOVE_GAP_EM * em);
     const range = document.createRange();
+
+    // Letter tops of "Done" (px below the root's top, at rest). Measured against the
+    // word's own box, which may be mid-rise, then placed by its untransformed offset.
+    const own = glyphMetrics(word);
+    const text = word.firstChild;
+    if (!own || !text || text.nodeType !== Node.TEXT_NODE) return null;
+    const letters: { left: number; right: number; top: number }[] = [];
+    const chars = text.textContent ?? "";
+    for (let i = 0; i < chars.length; i++) {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        const r = range.getBoundingClientRect();
+        const baseline = r.top - box.top + word.offsetTop + own.lineAscent;
+        letters.push({ left: r.left - box.left, right: r.right - box.left, top: baseline - own.ink(chars[i]).up });
+    }
+
+    // Letters of the line above: their columns, and how far down their ink reaches
+    // (a descender like the "y" in "Way" most; on phones the lines sit so close
+    // that even the bottoms of ordinary letters matter).
+    const blocked: { a: number; b: number; bottom: number }[] = [];
+    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (root.contains(node)) continue;
-        const text = node.textContent ?? "";
-        for (let i = 0; i < text.length; i++) {
-            if (!DESCENDERS.test(text[i])) continue;
+        const content = node.textContent ?? "";
+        const metrics = node.parentElement ? glyphMetrics(node.parentElement) : null;
+        if (!metrics) continue;
+        for (let i = 0; i < content.length; i++) {
+            if (!content[i].trim()) continue;
             range.setStart(node, i);
             range.setEnd(node, i + 1);
             const r = range.getBoundingClientRect();
             // Only the line directly above "Done", and only where it overlaps the word.
             if (r.bottom > box.top + em * 0.2 || r.bottom < box.top - em * 0.6) continue;
             if (r.right < box.left - fishW || r.left > box.right + fishW) continue;
-            blocked.push([r.left - box.left - pad, r.right - box.left + pad]);
+            const bottom = r.top - rootBox.top + metrics.lineAscent + metrics.ink(content[i]).down;
+            blocked.push({ a: r.left - box.left - pad, b: r.right - box.left + pad, bottom: bottom + below });
         }
     }
 
-    const half = fishW / 2;
-    const clear = (cx: number) => blocked.every(([a, b]) => cx + half <= a || cx - half >= b);
-    const placed: number[] = [];
-    return FISH.map((f) => {
-        let cx = (f.x / 100) * box.width;
-        if (!clear(cx)) {
-            // Nearest clear spot just past either side of whatever blocks it.
-            const options = blocked
-                .flatMap(([a, b]) => [a - half, b + half])
-                .filter((c) => clear(c))
-                .sort((p, q) => Math.abs(p - cx) - Math.abs(q - cx));
-            if (!options.length) return null;
-            cx = options[0];
+    const placed: { x: number; top: number; bottom: number }[] = [];
+    return FISH.map((f): Spot => {
+        const tilt = half * Math.sin((Math.abs(f.rot) * Math.PI) / 180);
+        // The fish's --rise (px) at a given spot, resting high or low.
+        const riseAt = (cx: number, low: boolean) => {
+            if (!low) return f.lift * em;
+            const under = letters.filter((l) => l.right > cx - half && l.left < cx + half);
+            if (!under.length) return f.lift * em;
+            const tallest = Math.min(...under.map((l) => l.top)) - WORD_RISE_EM * em;
+            // Its lowest point (dipped by the tilt and the swim) stays LOW_GAP above them.
+            return FISH_BASE_EM * em + tilt + SWIM_PX + LOW_GAP * em - tallest;
+        };
+        // The band (px below the root's top) the fish fills while up, tilt and swim included.
+        const band = (rise: number) => {
+            const bottom = FISH_BASE_EM * em - rise + tilt + SWIM_PX;
+            return { bottom, top: bottom - fishH - 2 * tilt - 2 * SWIM_PX };
+        };
+        const clear = (cx: number, low: boolean) => {
+            const { top } = band(riseAt(cx, low));
+            return blocked.every((d) => cx + half <= d.a || cx - half >= d.b || d.bottom <= top);
+        };
+
+        // At its own height: its spot, else the nearest clear spot just past either side
+        // of what blocks it. Only if nothing at that height is clear does a high fish
+        // try resting low (keeping the school uneven).
+        const want = (f.x / 100) * box.width;
+        let spot: { cx: number; low: boolean } | undefined;
+        for (const low of f.low ? [true] : [false, true]) {
+            if (spot) break;
+            if (clear(want, low)) {
+                spot = { cx: want, low };
+                break;
+            }
+            const side = blocked
+                .flatMap((d) => [d.a - half, d.b + half])
+                .filter((c) => c >= 0 && c <= box.width && clear(c, low))
+                .sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
+            if (side !== undefined) spot = { cx: side, low };
         }
-        // Stay over the word, and don't pile onto a fish already placed.
+        if (!spot) return null;
+        const cx = spot.cx;
+        // Stay over the word, and don't pile onto a fish already placed at the same height.
         if (cx < 0 || cx > box.width) return null;
-        if (placed.some((p) => Math.abs(p - cx) < fishW * 0.9)) return null;
-        placed.push(cx);
-        return cx;
+        const rise = riseAt(cx, spot.low);
+        const me = band(rise);
+        if (placed.some((p) => Math.abs(p.x - cx) < fishW * 0.9 && p.top < me.bottom && me.top < p.bottom)) return null;
+        placed.push({ x: cx, ...me });
+        return { x: cx, rise };
     });
 }
 
@@ -127,7 +218,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 export default function DoneWord() {
     const [leaping, setLeaping] = useState(false);
-    const [spots, setSpots] = useState<(number | null)[] | null>(null);
+    const [spots, setSpots] = useState<Spot[] | null>(null);
     const rootRef = useRef<HTMLSpanElement>(null);
     const wordRef = useRef<HTMLSpanElement>(null);
     const hideTimer = useRef<number | undefined>(undefined);
@@ -136,11 +227,8 @@ export default function DoneWord() {
     const measure = useCallback(() => {
         if (!rootRef.current || !wordRef.current) return;
         const next = placeFish(wordRef.current, rootRef.current);
-        setSpots((prev) =>
-            next && prev && next.length === prev.length && next.every((v, i) => (v === null ? prev[i] === null : prev[i] !== null && Math.abs(v - (prev[i] as number)) < 0.5))
-                ? prev
-                : next,
-        );
+        const same = (v: Spot, w: Spot) => (v === null || w === null ? v === w : Math.abs(v.x - w.x) < 0.5 && Math.abs(v.rise - w.rise) < 0.5);
+        setSpots((prev) => (next && prev && next.length === prev.length && next.every((v, i) => same(v, prev[i])) ? prev : next));
     }, []);
 
     const play = useCallback(() => {
@@ -162,7 +250,13 @@ export default function DoneWord() {
         const observer = new ResizeObserver(() => measure());
         if (h1) observer.observe(h1);
         void document.fonts?.ready.then(measure);
-        return () => observer.disconnect();
+        // The headline's lines slide in separately, so a measure taken during that
+        // entrance is off: measure again as each of its animations ends.
+        h1?.addEventListener("animationend", measure);
+        return () => {
+            observer.disconnect();
+            h1?.removeEventListener("animationend", measure);
+        };
     }, [measure]);
 
     useEffect(() => {
@@ -202,8 +296,8 @@ export default function DoneWord() {
                         className="done-fish"
                         style={
                             {
-                                "--x": spot === undefined ? `${f.x}%` : `${spot.toFixed(1)}px`,
-                                "--rise": `${f.lift}em`,
+                                "--x": spot === undefined ? `${f.x}%` : `${spot.x.toFixed(1)}px`,
+                                "--rise": spot === undefined ? `${f.lift}em` : `${spot.rise.toFixed(1)}px`,
                                 "--rot": `${f.rot}deg`,
                                 "--d": `${f.delay}ms`,
                                 color: `var(--fish-${f.tone})`,
