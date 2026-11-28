@@ -8,9 +8,9 @@ import type { DesktopOs } from "@/hooks/use-platform";
  * since each logo fills its square differently.
  */
 const OS_MARK: Record<DesktopOs, { src: string; size: number }> = {
-    windows: { src: "/images/os/windows-logo.png", size: 12 },
-    mac: { src: "/images/os/apple-logo.png", size: 14 },
-    linux: { src: "/images/os/linux-logo.png", size: 15 },
+    windows: { src: "/images/os/windows-logo.png", size: 14 },
+    mac: { src: "/images/os/apple-logo.png", size: 16 },
+    linux: { src: "/images/os/linux-logo.png", size: 17 },
 };
 
 export function OsIcon({ os }: { os: DesktopOs }) {
