@@ -284,7 +284,7 @@ export default function LaptopDesktop() {
                 ))}
                 <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-white/60" />
                 <span className="relative">
-                    <span className={`block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-white bg-[url(/images/logo.png)] bg-center bg-[length:70%] bg-no-repeat shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${open ? "lp-dock-bounce" : ""}`} />
+                    <span className={`block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${open ? "lp-dock-bounce" : ""}`} />
                     <RunningDot on={open} />
                 </span>
             </div>
