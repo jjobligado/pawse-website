@@ -32,9 +32,16 @@ import { onSmoothScroll } from "@/lib/smooth-scroll";
  * degrees: the deck tips away and the lid leans back), levelling out exactly at
  * contact; it also shrinks a touch as it moves away from you (LAND_SHRINK). Its
  * shadow lies on the mat and sharpens as it comes down. The window, being farther
- * away, trails behind (WINDOW_LAG of the lowering). Everything follows the
- * scroll position alone (no timed bounce at touch-down), so scrolling stays smooth
- * through the contact point at any speed.
+ * away, trails behind (WINDOW_LAG of the lowering). The motion follows the
+ * scroll position alone, so scrolling stays smooth through the contact point at
+ * any speed, and scrolling back plays it in reverse.
+ *
+ * Soft landing: just past touch-down the laptop presses into the felt (the mat
+ * sinks a touch under it and the contact shadow spreads), then rises back with
+ * one small rebound (landingDip). That is scroll-driven too. The one timed part
+ * is a puff of pixel dust from under the laptop's front edge and corners, played
+ * once as it touches down while scrolling down (re-armed once you scroll back up
+ * past most of the landing).
  */
 /**
  * Share (0–1) of an offset applied at progress t (0–1). Its rate follows sin²: it
@@ -78,6 +85,62 @@ const SHADOW_SPREAD = 1.04;
 const MIN_LAND_PER_WIDTH = 0.45;
 /** An element's layout width, ignoring transforms. */
 const rect0Width = (el: HTMLElement) => el.offsetWidth;
+/**
+ * Soft landing (see landingDip). The lowering eases out, so the laptop looks
+ * settled a little before the ramp's end: it "touches down" once it is within
+ * CONTACT_GAP px of the mat (see contactProgress). The press lasts DIP_SPAN of
+ * landing progress and goes DIP_DEPTH deep (× the laptop's width); the mat
+ * sinks MAT_SINK of that.
+ */
+const CONTACT_GAP = 4;
+const DIP_SPAN = 0.16;
+const DIP_DEPTH = 0.006;
+const MAT_SINK = 0.6;
+/** Landing progress below which the dust puff re-arms (after scrolling back up). */
+const PUFF_REARM = 0.8;
+
+/**
+ * The landing progress at which the laptop is within CONTACT_GAP px of the mat.
+ * Near its end smoothRamp leaves 1 − (4π²/6)·(1 − t)³ of the way to go, so that
+ * is solved for t.
+ */
+function contactProgress(land: number): number {
+    return land > 0 ? 1 - Math.cbrt(CONTACT_GAP / (((4 * Math.PI * Math.PI) / 6) * land)) : 1;
+}
+
+/**
+ * The press into the felt and its rebound, as a share of DIP_DEPTH, at landing
+ * progress u (unclamped), starting at touch-down (`from`): one smooth hump
+ * down, one small one back up (a third as high), then 0.
+ */
+function landingDip(u: number, from: number): number {
+    const x = (u - from) / DIP_SPAN;
+    if (x <= 0 || x >= 1) return 0;
+    return x < 0.55 ? Math.sin((Math.PI * x) / 0.55) : -0.35 * Math.sin((Math.PI * (x - 0.55)) / 0.45);
+}
+
+/**
+ * The dust puffed from under the laptop: felt fuzz and a little desk dust.
+ * Each grain starts on the deck's front edge (x: % across it) or up its sides
+ * (y: % of the deck's height above the front edge), and drifts out and up by
+ * dx/dy, with size s (both in % of the laptop's width), after d ms. The left
+ * half is listed; the right half mirrors it.
+ */
+const DUST_COLORS = ["#B4C4D3", "#93A7BB", "#CDBBA2", "#E8EEF3"];
+const DUST_LEFT = [
+    { x: -2, y: 70, dx: -3, dy: -3, s: 1, d: 60, c: 0 },
+    { x: -1, y: 45, dx: -4.5, dy: -2, s: 1.4, d: 20, c: 1 },
+    { x: 0, y: 25, dx: -5.5, dy: -4, s: 1.2, d: 0, c: 3 },
+    { x: 1, y: 10, dx: -4, dy: -6.5, s: 1.6, d: 10, c: 0 },
+    { x: 3, y: 2, dx: -6, dy: -1.5, s: 1, d: 40, c: 2 },
+    { x: 6, y: 0, dx: -2.5, dy: -7.5, s: 1.3, d: 30, c: 1 },
+    { x: 11, y: 0, dx: -3.5, dy: -4, s: 0.9, d: 70, c: 3 },
+    { x: 17, y: 0, dx: -1.5, dy: -6, s: 1.2, d: 50, c: 0 },
+    { x: 26, y: 0, dx: -2, dy: -3, s: 0.9, d: 90, c: 2 },
+    { x: 36, y: 0, dx: -0.5, dy: -4.5, s: 1, d: 60, c: 1 },
+];
+const DUST = DUST_LEFT.flatMap((g) => [g, { ...g, x: 100 - g.x, dx: -g.dx, d: g.d + 25, c: (g.c + 1) % DUST_COLORS.length }]);
+
 /** The sticky header's height: "middle of the screen" means the middle of what's visible below it. */
 const HEADER_HEIGHT = 64;
 
@@ -171,6 +234,7 @@ export default function HeroSection() {
     const laptopParallaxRef = useRef<HTMLDivElement>(null);
     const laptopShadowRef = useRef<HTMLDivElement>(null);
     const castShadowRef = useRef<HTMLDivElement>(null);
+    const dustRef = useRef<HTMLDivElement>(null);
     const deskRef = useRef<HTMLDivElement>(null);
     const deskEdgeRef = useRef<HTMLDivElement>(null);
     const windowRef = useRef<HTMLDivElement>(null);
@@ -247,6 +311,11 @@ export default function HeroSection() {
 
         let frame = 0;
         let lastScroll = -1;
+        // The dust puff: the last landing progress seen, and whether it may play again.
+        let lastProgress = Number.NaN;
+        let puffArmed = true;
+        // Landing progress at touch-down (see contactProgress), set with the landing.
+        let touchDown = 1;
         // How far the laptop is lowered onto the desk (the section's --land; 0 on phones).
         let land = 0;
         // Scroll position where the lowering begins (chosen so the scene is centred
@@ -381,7 +450,29 @@ export default function HeroSection() {
                 const sceneMiddle = edge ? (top + land + edgeBottom) / 2 : top + land + rect.height / 2;
                 start = Math.max(sceneMiddle - land - screenMiddle - land / 2, 0);
             }
+            touchDown = contactProgress(land);
             lastScroll = -1;
+        };
+
+        /**
+         * Plays the dust puff along the deck's front edge. The deck is drawn in 3D,
+         * so its edge is measured on screen now (once per puff) and mapped back into
+         * the laptop's own (scaled-about-the-bottom) coordinates.
+         */
+        const puffDust = (laptop: HTMLElement, sc: number) => {
+            const dust = dustRef.current;
+            const deckEl = laptop.querySelector<HTMLElement>("[data-laptop-deck]");
+            if (!dust || !deckEl || reduceMotion) return;
+            const box = laptop.getBoundingClientRect();
+            const deck = deckEl.getBoundingClientRect();
+            dust.style.top = `calc(100% + ${((deck.top - box.bottom) / sc).toFixed(1)}px)`;
+            dust.style.height = `${(deck.height / sc).toFixed(1)}px`;
+            dust.style.left = `calc(50% + ${((deck.left - (box.left + box.width / 2)) / sc).toFixed(1)}px)`;
+            dust.style.width = `${(deck.width / sc).toFixed(1)}px`;
+            // Restart the animation even if it is still playing.
+            dust.classList.remove("is-puffing");
+            void dust.offsetWidth;
+            dust.classList.add("is-puffing");
         };
 
         const apply = () => {
@@ -394,8 +485,13 @@ export default function HeroSection() {
             // window scrolls away, then eases back into the scroll as the desk meets it.
             const laptop = laptopParallaxRef.current;
             if (!laptop) return;
-            const progress = land > 0 ? Math.min(Math.max((raw - start) / (2 * land), 0), 1) : 1;
+            const unclamped = land > 0 ? (raw - start) / (2 * land) : 1;
+            const progress = Math.min(Math.max(unclamped, 0), 1);
             const eased = smoothRamp(progress);
+            // Soft landing: the press into the felt and its rebound, in px.
+            const laptopWidth = cam / CAM_PER_WIDTH;
+            const dip = land > 0 ? landingDip(unclamped, touchDown) : 0;
+            const press = dip * DIP_DEPTH * laptopWidth;
             const lowered = land * eased;
             // Held front-up in the air, levelling out as it meets the mat.
             const approach = APPROACH_TILT * (1 - eased);
@@ -404,7 +500,7 @@ export default function HeroSection() {
             // back into the scroll (the space they trail into is reserved under the desk).
             const hold = land > 0 ? land * smoothRamp((raw - start - land) / (2 * land)) : 0;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + hold).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+            laptop.style.transform = `translate3d(0, ${(lowered + hold + press).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
             laptop.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
@@ -423,6 +519,19 @@ export default function HeroSection() {
             // Shadows, lying on the mat in the laptop's footprint: a soft one that
             // sharpens and darkens as the laptop comes down, then a tight contact
             // shadow in the last stretch.
+            // The felt sinks under the laptop as it presses in (never rising above rest).
+            sectionRef.current?.style.setProperty("--mat-sink", `${(Math.max(press, 0) * MAT_SINK).toFixed(2)}px`);
+
+            // The dust puffs once as the laptop touches down while scrolling down.
+            if (land > 0) {
+                if (unclamped < PUFF_REARM) puffArmed = true;
+                if (puffArmed && lastProgress < touchDown && unclamped >= touchDown) {
+                    puffArmed = false;
+                    puffDust(laptop, sc);
+                }
+                lastProgress = unclamped;
+            }
+
             const cast = castShadowRef.current;
             if (cast) {
                 // High up it is a faint, wide blur; it gathers and darkens as the laptop
@@ -435,7 +544,6 @@ export default function HeroSection() {
                 // contact shadow, a little larger than the base and longest on the
                 // viewer's side, never a solid block.
                 const lift = 1 - eased;
-                const laptopWidth = cam / CAM_PER_WIDTH;
                 cast.style.transform = `translateY(${((SHADOW_REST_THROW + lift * SHADOW_THROW) * laptopWidth).toFixed(1)}px) scale(${(1.04 + 0.2 * lift).toFixed(3)}, ${(1.08 + 0.36 * lift).toFixed(3)})`;
                 cast.style.borderRadius = `${(7 + 27 * lift).toFixed(1)}% / ${(11 + 34 * lift).toFixed(1)}%`;
             }
@@ -444,6 +552,8 @@ export default function HeroSection() {
                 // Smoothstep over the last 30%, so it fades in without a visible kick.
                 const near = Math.min(Math.max((progress - 0.7) / 0.3, 0), 1);
                 contact.style.opacity = (near * near * (3 - 2 * near)).toFixed(3);
+                // Pressed into the felt, the contact shadow spreads a little.
+                contact.style.transform = dip > 0 ? `scale(${(1 + 0.035 * dip).toFixed(4)}, ${(1 + 0.08 * dip).toFixed(4)})` : "";
             }
         };
 
@@ -766,6 +876,25 @@ export default function HeroSection() {
                         </Laptop>
                     </div>
                 </div>
+                {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
+                <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
+                    {DUST.map((g, i) => (
+                        <span
+                            key={i}
+                            style={
+                                {
+                                    left: `${g.x}%`,
+                                    bottom: `${g.y}%`,
+                                    background: DUST_COLORS[g.c],
+                                    "--s": `${g.s}em`,
+                                    "--dx": `${g.dx}em`,
+                                    "--dy": `${g.dy}em`,
+                                    "--d": `${g.d}ms`,
+                                } as React.CSSProperties
+                            }
+                        />
+                    ))}
+                </div>
             </div>
 
             {/*
@@ -811,8 +940,8 @@ export default function HeroSection() {
                   Clipped to the front band, so the copy never peeks out along the sides.
                 */}
                 <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
-                <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(clamp(3px,0.5cqw,7px))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.07)] sm:[--foot:calc(var(--lw)*0.12)] lg:[--foot:calc(var(--lw)*0.2)] origin-bottom [transform:rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
+                <div className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.07)] sm:[--foot:calc(var(--lw)*0.12)] lg:[--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
                         <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525)" surface="felt" />

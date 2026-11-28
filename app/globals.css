@@ -1627,3 +1627,37 @@ body {
   clip-path: polygon(0 0, 100% 0, 97% 18%, 100% 36%, 96% 54%, 100% 72%, 97% 88%, 100% 100%, 0 100%, 3% 84%, 0 66%, 4% 48%, 0 30%, 3% 14%);
 }
 
+
+/*
+ * Desk soft landing: pixel dust puffed from under the laptop as it touches the
+ * mat (hero-section.tsx). The grains wait unseen until the hero adds
+ * .is-puffing, then each drifts out and up, shrinking, and fades. Under reduced
+ * motion the laptop never lands, so they never show.
+ */
+.desk-dust > span {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  translate: -50% 50%;
+}
+
+@keyframes desk-dust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-dust.is-puffing > span {
+    animation: desk-dust 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) both;
+  }
+}
