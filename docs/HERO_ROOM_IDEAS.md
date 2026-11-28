@@ -3,14 +3,15 @@
 A backlog of ideas for the hero "room": the window view, the laptop and the desk.
 Started 2026-11-27. Nothing here is built unless it is marked as being built.
 
-Status key: **Loved** = picked to build next · **Parked** = keep for later · **Not chosen** = kept for reference
+Status key: **Building** = being built now · **Loved** = picked to build next · **Parked** = keep for later · **Not chosen** = kept for reference
 
 ---
 
 ## Window view
 
-The depth-plane perspective fix is done (`fix/window-view-depth`). Ideas 2–6 are built on stacked
-branches, waiting to be merged (Nov 27). The scroll perspective was then reworked
+The depth-plane perspective fix is done (`fix/window-view-depth`). The built ideas (W2, W4, W5, W6) were
+collected on `experiment/sky-updates` and merged into `develop/landing-page` on Nov 28, together with
+dawn as a fifth time of day and the fix that keeps the sun and moon fully in view. The scroll perspective was then reworked
 (`fix/sky-independent-depth`). The sky backdrop holds still, and each cloud, the sun, the moon, the
 birds, the hills, the town and each visitor moves on its own depth and curve, so nothing slides as one block.
 
@@ -26,18 +27,34 @@ birds, the hills, the town and each visitor moves on its own depth and curve, so
 
 ---
 
+## Hero refinements (merged Nov 28)
+
+`feat/hero-refinements`, merged into `develop/landing-page`:
+- "Done" and its underline are back to the CTA blue (#2394DF) in every time of day, with a 1px white outline at 50% so the word holds against every sky.
+- The mat's front lip follows its rounded corners instead of sticking out at the sides.
+
 ## Laptop and desk
+
+The laptop screen demo (a coded replica of PAWSE in use) is **skipped for now** (Nov 28).
+
+### Building (`experiment/desk-updates`, Nov 28)
+
+Ideas 2, 3, 5 and 11 are being built together on one branch, one commit per idea, checked one at a time.
+The desk props (6, 7) come after the user is happy with these.
+
+| # | Idea | Notes |
+|---|------|-------|
+| 2 | **A soft landing:** when the laptop lands on the desk, the felt mat dips slightly and a puff of pixel dust rises from under it, then it settles with a tiny bounce | Motion · the dip and bounce follow the scroll; the dust puff plays once at touch-down |
+| 3 | **The camera leans in:** after the landing, the viewing angle drops partway toward eye level with the screen and the laptop grows a little, as if you sat down | Motion · subtle version (user choice): the gap before How It Works stays the same |
+| 11 | **Lean to look for the desk (scroll-driven):** the desk's viewing angle follows the scroll position, like the window view, so the desk and the window feel like one room in 3D. Not mouse-driven (decided Nov 27). The desk's parts (laptop, mat, props, light) each move on their own, not as one block | Perspective · built with 3 |
 
 ### Loved
 
 | # | Idea | Notes |
 |---|------|-------|
-| 2 | **A soft landing:** when the laptop lands on the desk, the felt mat dips slightly and a puff of pixel dust rises from under it, then it settles with a tiny bounce | Motion |
-| 3 | **The camera leans in:** over the desk section the viewing angle slowly drops from looking down on the desk to eye level with the screen, as if you sat down. Ends with the screen filling the frame, leading into How It Works | Motion |
 | 5 | **The window light moves across the desk:** the window's rectangle of light (with the shadow of the bars between the panes) sits on the desk, slides with the sun's position, and turns blue-white at night | Motion · pairs with W6 |
 | 6 | **Desk props that follow the time of day:** a mug that steams in the morning and turns into tea at night; a small desk lamp that switches on at dusk; a sticky note on the bezel whose text changes by time ("drink water", "go to bed") | Design and props |
 | 7 | **Things that show progress:** a stack of pixel notebooks that grows as you scroll; a small desk plant that sprouts a new leaf with each completed section | Design and props |
-| 11 | **Lean to look for the desk (scroll-driven):** the desk's viewing angle follows the scroll position, like the window view, so the desk and the window feel like one room in 3D. Not mouse-driven (decided Nov 27). The desk's parts (laptop, mat, props, light) each move on their own, not as one block | Perspective · uses the window's scroll perspective |
 
 ### Not chosen (for reference)
 
