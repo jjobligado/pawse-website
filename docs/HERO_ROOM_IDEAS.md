@@ -37,16 +37,17 @@ birds, the hills, the town and each visitor moves on its own depth and curve, so
 
 The laptop screen demo (a coded replica of PAWSE in use) is **skipped for now** (Nov 28).
 
-### Building (`experiment/desk-updates`, Nov 28)
+### Built (`experiment/desk-updates`, merged Nov 28)
 
-Ideas 2, 3, 5 and 11 are being built together on one branch, one commit per idea, checked one at a time.
-The desk props (6, 7) come after the user is happy with these.
+Ideas 2, 3, 5 and 11 were built together on one branch, one commit per idea, checked one at a time.
+After the landing, the scene holds still on screen until the lean is complete, then scrolls on to
+How It Works. Every screen size settles at the same eye-level angle (77°). The desk props (6, 7) are next.
 
 | # | Idea | Notes |
 |---|------|-------|
 | 2 | **A soft landing:** when the laptop lands on the desk, the felt mat dips slightly and a puff of pixel dust rises from under it, then it settles with a tiny bounce | Motion · the dip and bounce follow the scroll; the dust puff plays once at touch-down |
-| 3 | **The camera leans in:** after the landing, the viewing angle drops partway toward eye level with the screen and the laptop grows a little, as if you sat down | Motion · subtle version (user choice): the gap before How It Works stays the same |
-| 11 | **Lean to look for the desk (scroll-driven):** the desk's viewing angle follows the scroll position, like the window view, so the desk and the window feel like one room in 3D. Not mouse-driven (decided Nov 27). The desk's parts (laptop, mat, props, light) each move on their own, not as one block | Perspective · built with 3 |
+| 3 | **The camera leans in:** after the landing, the viewing angle drops toward eye level with the screen and the desk and laptop grow a little, as if you sat down | Motion · subtle version (user choice); the scene is held on screen until the lean is complete |
+| 11 | **Lean to look for the desk (scroll-driven):** the desk's viewing angle follows the scroll position, like the window view, so the desk and the window feel like one room in 3D. Not mouse-driven (decided Nov 27) | Perspective · built with 3: the desk tilts as one real surface (back compresses most, front edge least) and the laptop rides on its spot on the mat |
 
 ### Loved
 
