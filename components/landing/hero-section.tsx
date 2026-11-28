@@ -84,6 +84,34 @@ const HEADER_HEIGHT = 64;
 // "Done"'s colour (--hero-done-sky) and the window's light on the wall
 // (--wall-light, --wall-a) come per time of day from lib/sky-phase.ts.
 
+/** Light through one open casement's glass: dimmer than the open air, crossed by its glazing bars (1 upright, 2 across). */
+const PANE_LIGHT =
+    "h-full flex-[22] bg-[rgb(var(--wall-light)/calc(var(--wall-a)*1.3))] [mask-image:linear-gradient(90deg,#000_calc(50%_-_2.5%),transparent_calc(50%_-_2.5%),transparent_calc(50%_+_2.5%),#000_calc(50%_+_2.5%)),linear-gradient(180deg,#000_calc(33%_-_2%),transparent_calc(33%_-_2%),transparent_calc(33%_+_2%),#000_calc(33%_+_2%),#000_calc(66%_-_2%),transparent_calc(66%_-_2%),transparent_calc(66%_+_2%),#000_calc(66%_+_2%))] [mask-composite:intersect]";
+
+/**
+ * The window's light lying on a desk surface (the desk top, or the mat on it):
+ * the bright open middle of the window, with the two casements' glass on either
+ * side, their glazing bars leaving thin shadows. It slides opposite the sun or
+ * moon (--body-t, like the wall light) and slants with it, takes the time of
+ * day's tint (--wall-light: warm by day, blue-white at night), and fades toward
+ * the viewer as it spreads. The geometry (--lp-*) is set once on the desk, so
+ * the copy on the mat lines up with the one on the desk top; `top` places this
+ * copy on its own surface. On the wood it screens (lightens like real light); on
+ * the pale felt, screening barely shows, so there it lays a plain warm tint.
+ */
+function WindowLight({ top, screen = false }: { top: string; screen?: boolean }) {
+    return (
+        <div
+            className={`absolute left-1/2 w-[var(--lp-w)] h-[var(--lp-h)] flex blur-[2px] ${screen ? "mix-blend-screen" : ""} [mask-image:linear-gradient(180deg,#000_10%,rgb(0_0_0/0.55)_60%,transparent)]`}
+            style={{ top, transform: "translateX(calc(-50% + var(--lp-x))) skewX(var(--lp-skew))" }}
+        >
+            <div className={PANE_LIGHT} />
+            <div className="h-full flex-[56] bg-[rgb(var(--wall-light)/calc(var(--wall-a)*2))]" />
+            <div className={PANE_LIGHT} />
+        </div>
+    );
+}
+
 export default function HeroSection() {
     const sectionRef = useRef<HTMLElement>(null);
     const laptopParallaxRef = useRef<HTMLDivElement>(null);
@@ -698,13 +726,17 @@ export default function HeroSection() {
             <div
                 ref={deskRef}
                 aria-hidden="true"
-                className="relative z-0 w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_+_var(--land))] pointer-events-none select-none [perspective:var(--cam)]"
+                className="relative z-0 w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_+_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
             >
                 {/* Desk top */}
                 <div className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
                     <div className="absolute inset-0 rounded-t-[6px] bg-[linear-gradient(180deg,rgb(40_20_10/0.22)_0%,transparent_12%,rgb(255_236_210/0.2)_42%,transparent_78%,rgb(30_14_4/0.08)_100%)]" />
-                    {/* The window's light landing on the desk: a soft pool toward the back, in the desk's perspective */}
-                    <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_55%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*1.1)),rgb(var(--wall-light)/calc(var(--wall-a)*0.35))_55%,transparent_100%)]" />
+                    {/* Soft light bounced around the room, toward the back of the desk */}
+                    <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_60%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*0.5)),rgb(var(--wall-light)/calc(var(--wall-a)*0.15))_55%,transparent_100%)]" />
+                    {/* The window's patch of light, in the desk's perspective (kept on the desk) */}
+                    <div className="absolute inset-0 overflow-hidden rounded-t-[6px]">
+                        <WindowLight top="var(--lp-top)" screen />
+                    </div>
                 </div>
                 {/* Front edge: highlight on top, dark underside, like the sill */}
                 <div ref={deskEdgeRef} className="wood-h [--wood:#9A6B45] absolute inset-x-0 top-full h-[clamp(10px,1.7cqw,24px)] rounded-b-[6px] shadow-[inset_0_1px_0_rgb(255_226_196/0.45),inset_0_-1px_0_rgb(30_14_4/0.5),0_2px_3px_rgb(40_20_10/0.25)]" />
@@ -726,6 +758,10 @@ export default function HeroSection() {
                 <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
                 <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(clamp(3px,0.5cqw,7px))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
                 <div className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.07)] sm:[--foot:calc(var(--lw)*0.12)] lg:[--foot:calc(var(--lw)*0.2)] origin-bottom [transform:rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
+                    <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525)" />
+                    </div>
                     <div className="absolute inset-[clamp(6px,1.2cqw,16px)] rounded-[clamp(10px,2.2cqw,22px)] border-2 border-dashed border-[rgb(70_105_140/0.28)]" />
                     {/*
                       Shadows in the laptop's footprint, lying on the mat (so they share its
