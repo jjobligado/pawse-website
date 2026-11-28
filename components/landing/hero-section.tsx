@@ -42,6 +42,15 @@ import { onSmoothScroll } from "@/lib/smooth-scroll";
  * is a puff of pixel dust from under the laptop's front edge and corners, played
  * once as it touches down while scrolling down (re-armed once you scroll back up
  * past most of the landing).
+ *
+ * Leaning in: once the laptop has landed, the camera keeps settling, as if you
+ * sat down at the desk. Over the rest of the desk beat its angle drops toward
+ * eye level (--pitch rises by --pitch-lean) and it moves a little closer (the
+ * desk and the laptop grow by LEAN_ZOOM). Nothing is offset by hand: the desk
+ * tilts as one real surface, so its back compresses most, the front edge
+ * hardly moves, the light patch and the shadows foreshorten with it, and the
+ * laptop rides on the spot of the mat it rests on (hingeShift). The window,
+ * farther away, keeps its own slower motion.
  */
 /**
  * Share (0–1) of an offset applied at progress t (0–1). Its rate follows sin²: it
@@ -96,6 +105,16 @@ const CONTACT_GAP = 4;
 const DIP_SPAN = 0.16;
 const DIP_DEPTH = 0.006;
 const MAT_SINK = 0.6;
+/**
+ * Leaning in (see the header): how much closer the camera comes (the desk and
+ * laptop grow by this share), and how long the lean lasts after touch-down,
+ * as one landing length plus this share of the screen's height. The angle it
+ * gains comes per screen size from the section's --pitch-lean (degrees).
+ */
+const LEAN_ZOOM = 0.1;
+const LEAN_SCREENS = 0.5;
+const PITCH_LEAN = 8;
+
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
 
@@ -329,6 +348,25 @@ export default function HeroSection() {
         let pitchTo = DESK_PITCH_TO;
         // The desk's camera distance (--cam, px); the deck's camera sits twice as far back.
         let cam = 0;
+        // Leaning in: degrees gained; how far back along the mat (px, before the tilt)
+        // the laptop's hinge rests; the desk's half-height (its camera's centre, above
+        // its front edge); and where the hinge sits in the desk's box, landed (px from its top).
+        let pitchLean = PITCH_LEAN;
+        let hingeDepth = 0;
+        let deskHalf = 0;
+        let deskAnchor = 0;
+        /**
+         * Height on screen (px, up is negative) of a point `h` px back along the
+         * mat, relative to the mat's front edge, with the desk tilted by `deg`: the
+         * mat turns about its front edge, under the desk's camera (distance cam,
+         * centred deskHalf above the edge).
+         */
+        const matHeight = (h: number, deg: number) => {
+            const r = (deg * Math.PI) / 180;
+            return -deskHalf + (-h * Math.cos(r) + deskHalf) * (cam / (cam + h * Math.sin(r)));
+        };
+        /** How far (px) the hinge's resting spot moves down the screen as the desk tilts from the landed angle to `deg`. */
+        const hingeShift = (deg: number) => (hingeDepth > 0 ? matHeight(hingeDepth, deg) - matHeight(hingeDepth, pitchTo) : 0);
         /**
          * Where the deck's perspective origin goes (px below the hinge, in the
          * laptop's units at scale sc) so that its sides recede toward the same
@@ -336,9 +374,9 @@ export default function HeroSection() {
          * distance d recedes toward a point d·cot θ above that camera's origin; the
          * desk's origin is its centre (vanish), the deck's camera is at 2·cam.
          */
-        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number) => {
+        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number, shift = 0) => {
             const cot = (deg: number) => 1 / Math.tan((deg * Math.PI) / 180);
-            return (vanish - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
+            return (vanish - shift - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
         };
         const readLand = () => {
             const section = sectionRef.current;
@@ -352,6 +390,7 @@ export default function HeroSection() {
             land = styles ? parseFloat(styles.getPropertyValue("--land")) || 0 : 0;
             pitchFrom = styles ? parseFloat(styles.getPropertyValue("--pitch-from")) || DESK_PITCH_FROM : DESK_PITCH_FROM;
             pitchTo = styles ? parseFloat(styles.getPropertyValue("--pitch-to")) || DESK_PITCH_TO : DESK_PITCH_TO;
+            pitchLean = styles ? parseFloat(styles.getPropertyValue("--pitch-lean")) || 0 : 0;
             if (laptop) {
                 // Measure resting places without the scroll transforms on them,
                 // with the desk at its landed camera angle.
@@ -436,6 +475,14 @@ export default function HeroSection() {
                     }
                 }
 
+                // For leaning in: where the hinge rests on the mat (the back of the
+                // laptop's footprint, measured before the tilt) and in the desk's box.
+                const cast = castShadowRef.current;
+                const mat = cast?.parentElement;
+                hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop : 0;
+                deskHalf = deskRect ? deskRect.height / 2 : 0;
+                deskAnchor = deskRect ? rect.bottom + land - deskRect.top : 0;
+
                 laptop.style.transform = laptopTransform;
                 if (windowRef.current) windowRef.current.style.transform = windowTransform;
                 if (desk) desk.style.transform = deskTransform;
@@ -495,18 +542,29 @@ export default function HeroSection() {
             const lowered = land * eased;
             // Held front-up in the air, levelling out as it meets the mat.
             const approach = APPROACH_TILT * (1 - eased);
-            const pitch = pitchFrom - (pitchFrom - pitchTo) * eased;
+            // Leaning in, from touch-down through the rest of the desk beat.
+            const leanT = land > 0 ? (raw - start - 2 * land) / (land + LEAN_SCREENS * window.innerHeight) : 0;
+            const leanC = Math.min(Math.max(leanT, 0), 1);
+            const lean = leanC * leanC * (3 - 2 * leanC);
+            const pitch = pitchFrom - (pitchFrom - pitchTo) * eased + pitchLean * lean;
+            const zoom = 1 + LEAN_ZOOM * lean;
+            const shift = lean > 0 ? hingeShift(pitch) : 0;
             // The rest: the desk rises and slows into the standing laptop, then both ease
             // back into the scroll (the space they trail into is reserved under the desk).
             const hold = land > 0 ? land * smoothRamp((raw - start - land) / (2 * land)) : 0;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + hold + press).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+            laptop.style.transform = `translate3d(0, ${(lowered + hold + press + shift).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * zoom).toFixed(4)})`;
             laptop.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
             // deck is never seen from below.
-            laptop.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, sc).toFixed(1)}px`);
-            if (deskRef.current) deskRef.current.style.transform = `translate3d(0, ${hold.toFixed(2)}px, 0)`;
+            laptop.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, sc, shift).toFixed(1)}px`);
+            const desk = deskRef.current;
+            if (desk) {
+                // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
+                desk.style.transformOrigin = `50% ${(deskAnchor + shift).toFixed(1)}px`;
+                desk.style.transform = `translate3d(0, ${hold.toFixed(2)}px, 0)${zoom > 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
+            }
 
             // The window is farther away, so it trails the lowering a little.
             if (windowRef.current) {
@@ -595,7 +653,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] sm:[--land:140px] lg:[--land:220px] xl:[--land:260px] lg:short:[--land:180px] motion-reduce:[--land:0px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:58] [--pitch-to:58] [--pitch:58deg] sm:[--pitch-from:70] sm:[--pitch-to:62] sm:[--pitch:62deg] lg:[--pitch-from:76] lg:[--pitch-to:68] lg:[--pitch:68deg]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] sm:[--land:140px] lg:[--land:220px] xl:[--land:260px] lg:short:[--land:180px] motion-reduce:[--land:0px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:58] [--pitch-to:58] [--pitch:58deg] sm:[--pitch-from:70] sm:[--pitch-to:62] sm:[--pitch:62deg] lg:[--pitch-from:76] lg:[--pitch-to:68] lg:[--pitch:68deg] [--pitch-lean:5] sm:[--pitch-lean:7] lg:[--pitch-lean:9]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
