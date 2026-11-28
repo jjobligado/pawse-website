@@ -1689,31 +1689,7 @@ body {
   60% { transform: translate(0, 0) scale(1.06) rotate(1.5deg); }
   to { opacity: 1; transform: none; }
 }
-/* Void jumps: up out of the screen in an arc, then lands with a little squash. */
-.lp-piece.lp-leap { transform-origin: 50% 100%; }
-.lp-piece.lp-leap.is-on { animation: lp-leap 0.9s both; }
-@keyframes lp-leap {
-  0% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.2); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
-  6% { opacity: 1; }
-  45% { transform: translate(calc(var(--fx) * 0.45), calc(var(--fy) * 0.45 - var(--lw) * 0.14)) scale(0.75); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  82% { transform: translate(0, 0) scale(1.07, 0.9); animation-timing-function: ease-out; }
-  100% { opacity: 1; transform: none; }
-}
-/* The bubble pops open from its tail (the app's bubble-pop). */
-.lp-bubble { visibility: hidden; transform-origin: 15% 100%; }
-.lp-bubble.is-on { visibility: visible; animation: lp-bubble-pop 0.25s ease-out 0.9s both; }
-@keyframes lp-bubble-pop {
-  0% { opacity: 0; transform: scale(0.7); }
-  70% { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 1; transform: none; }
-}
-/* The session's fish fills in. */
-.lp-fish-fill { animation: lp-fish-fill 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
-@keyframes lp-fish-fill { from { transform: scale(1.8); filter: brightness(1.6); } }
-
-/* On the screen: the ringing timer, Pawse's dock icon, the cursor */
-.lp-shake { animation: lp-shake 0.25s infinite; }
-@keyframes lp-shake { 50% { transform: rotate(3deg); } }
+/* On the screen: Pawse's dock icon and the cursor */
 .lp-dock-bounce { animation: lp-dock-bounce 0.8s ease-out both; }
 @keyframes lp-dock-bounce {
   30% { transform: translateY(-45%); }
@@ -1730,5 +1706,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-bubble.is-on, .lp-fish-fill, .lp-shake, .lp-dock-bounce, .lp-click, .lp-cursor-idle { animation: none; }
+  .lp-piece.is-on, .lp-dock-bounce, .lp-click, .lp-cursor-idle { animation: none; }
 }
