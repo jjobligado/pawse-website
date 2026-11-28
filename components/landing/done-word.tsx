@@ -15,7 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
  * "y" in "Way"; on phones, where the lines sit closer, any letter), the fish
  * moves sideways; a high fish drops to rest low only if no spot is clear at its
  * own height; failing that it is left out. Sized
- * in em (with a 9px floor), so they scale with the headline at every width.
+ * in em (with an 8px floor), so they scale with the headline at every width.
  *
  * Colour: the app's own pastel fish (cream, lime, lilac), nudged per time of
  * day like "Done" is (--fish-1/2/3, --fish-eye from lib/sky-phase.ts) so they
@@ -45,7 +45,7 @@ const FISH = [
 
 /** Fish width (em of the headline; height is half), with a floor so phones still read them. */
 const FISH_EM = 0.28;
-const FISH_MIN_PX = 9;
+const FISH_MIN_PX = 8;
 /** Clearance kept beside a letter of the line above (em), and below it (px, or em if larger). */
 const DESCENDER_PAD = 0.04;
 const ABOVE_GAP_PX = 0.3;
@@ -79,7 +79,7 @@ function FishPixels({ flip }: { flip: boolean }) {
         <svg
             viewBox="1 5 14 7"
             shapeRendering="crispEdges"
-            className={`block w-[max(9px,0.28em)] h-auto overflow-visible drop-shadow-[0_0.04em_0.05em_rgba(0,0,0,0.16)] ${flip ? "-scale-x-100" : ""}`}
+            className={`block w-[max(8px,0.28em)] h-auto overflow-visible drop-shadow-[0_0.04em_0.05em_rgba(0,0,0,0.16)] ${flip ? "-scale-x-100" : ""}`}
         >
             <path
                 fill="currentColor"
@@ -114,8 +114,9 @@ function glyphMetrics(el: Element) {
  * Where each fish goes, or null to leave it out. Heights come from the real
  * glyphs: a low fish sits its own gap above the tallest letter under it (allowing for
  * its tilt and swim), or as much of that as the line above leaves room for. Descenders in the line above block a fish only where they
- * reach down to it; a blocked fish moves to the nearest clear side, and is
- * dropped if that crowds another fish at its height or leaves the word.
+ * reach down to it; a blocked fish moves to the nearest free spot (beside what
+ * blocks it, else anywhere over the word), so every fish finds a place wherever
+ * the word has room for it.
  */
 function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
     const h1 = root.closest("h1");
@@ -172,8 +173,13 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
         }
     }
 
+    // How far right a fish's centre may go: past the word, over its own right padding,
+    // with up to half the fish hanging into the open space beyond.
+    const reach = box.width + (parseFloat(getComputedStyle(root).paddingRight) || 0) + half;
+    // Fish at the same height keep a whole fish-width (and a pixel) apart, so they never overlap.
+    const spacing = fishW + 1;
     const placed: { x: number; top: number; bottom: number }[] = [];
-    return FISH.map((f): Spot => {
+    const place = (f: (typeof FISH)[number]): Spot => {
         const tilt = half * Math.sin((Math.abs(f.rot) * Math.PI) / 180);
         // The fish's --rise (px) at a given spot, resting high, or low with a given gap.
         const riseAt = (cx: number, low: boolean, gap: number = f.gap) => {
@@ -199,11 +205,16 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
             for (let g = f.gap; g >= LOW_GAP_MIN - 1e-9; g -= LOW_GAP_STEP) if (clearAt(cx, true, g)) return g;
             return undefined;
         };
-        const clear = (cx: number, low: boolean) => (low ? lowGap(cx) !== undefined : clearAt(cx, false));
+        const riseFor = (cx: number, low: boolean) => riseAt(cx, low, low ? lowGap(cx) : undefined);
+        // Clear of the letters, over the word (or over the empty padding after it), and
+        // not piled onto a fish already placed at the same height.
+        const free = (cx: number, low: boolean) => {
+            if (cx < 0 || cx > reach) return false;
+            if (low ? lowGap(cx) === undefined : !clearAt(cx, false)) return false;
+            const me = band(riseFor(cx, low));
+            return !placed.some((p) => Math.abs(p.x - cx) < spacing && p.top < me.bottom && me.top < p.bottom);
+        };
 
-        // At its own height: its spot, else the nearest clear spot just past either side
-        // of what blocks it. Only if nothing at that height is clear does a high fish
-        // try resting low (keeping the school uneven).
         let want = (f.x / 100) * box.width;
         if (f.low) {
             // Keep a low fish off any taller letter beside the one it sits over (the D),
@@ -216,29 +227,31 @@ function placeFish(word: HTMLElement, root: HTMLElement): Spot[] | null {
                 else if (l.inkLeft >= host.right - 0.01) want = Math.min(want, l.inkLeft - half - side);
             }
         }
+        // At its own height: its spot; else just past either side of what blocks it;
+        // else the nearest free spot anywhere over the word. Only if nothing at its
+        // own height is free does a high fish rest low (keeping the school uneven).
+        const nearest = (cs: number[]) => cs.sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
+        const sweep = Array.from({ length: Math.floor(reach) + 1 }, (_, i) => i);
         let spot: { cx: number; low: boolean } | undefined;
         for (const low of f.low ? [true] : [false, true]) {
-            if (spot) break;
-            if (clear(want, low)) {
-                spot = { cx: want, low };
-                break;
+            if (free(want, low)) spot = { cx: want, low };
+            else {
+                const edge = nearest(blocked.flatMap((d) => [d.a - half, d.b + half]).filter((c) => free(c, low)));
+                const cx = edge ?? nearest(sweep.filter((c) => free(c, low)));
+                if (cx !== undefined) spot = { cx, low };
             }
-            const side = blocked
-                .flatMap((d) => [d.a - half, d.b + half])
-                .filter((c) => c >= 0 && c <= box.width && clear(c, low))
-                .sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
-            if (side !== undefined) spot = { cx: side, low };
+            if (spot) break;
         }
         if (!spot) return null;
-        const cx = spot.cx;
-        // Stay over the word, and don't pile onto a fish already placed at the same height.
-        if (cx < 0 || cx > box.width) return null;
-        const rise = riseAt(cx, spot.low, spot.low ? lowGap(cx) : undefined);
-        const me = band(rise);
-        if (placed.some((p) => Math.abs(p.x - cx) < fishW * 0.9 && p.top < me.bottom && me.top < p.bottom)) return null;
-        placed.push({ x: cx, ...me });
-        return { x: cx, rise };
-    });
+        const rise = riseFor(spot.cx, spot.low);
+        placed.push({ x: spot.cx, ...band(rise) });
+        return { x: spot.cx, rise };
+    };
+    // The low fish take their places first, so the others work around them.
+    const spots: Spot[] = FISH.map(() => null);
+    FISH.forEach((f, i) => f.low && (spots[i] = place(f)));
+    FISH.forEach((f, i) => !f.low && (spots[i] = place(f)));
+    return spots;
 }
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
