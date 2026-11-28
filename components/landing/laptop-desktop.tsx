@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { clock, reached, useLaptopShow, useSeconds } from "./laptop-show";
+import { BEATS, between, clock, reached, useSeconds, useShowTime, type Beat } from "./laptop-show";
+import ScaledTimer from "./scaled-timer";
 
 /**
  * What's on the visitor's laptop in the hero: a real-looking desktop mid-study.
  * A browser full of tabs showing a reviewer PDF, a Notes checklist, the system's
  * plain Timer counting down, and a dock with Pawse at the end. When the laptop
- * lands (laptop-show) the cursor opens Pawse from the dock and the desktop dims a
- * little while Pawse's windows pop out around the laptop (laptop-popouts).
+ * lands (laptop-show) the screen pushes in on the dock while the cursor goes for
+ * Pawse: the icon grows under it with its name above, presses, pulses a ring and
+ * bounces. The view eases back out as Void leaps out of the icon (laptop-popouts)
+ * and Pawse's small timer takes the plain timer's place, then the session plays
+ * as a time-lapse: the clock and the reviewer's pages race and the checklist ticks
+ * off, ending on the break.
  *
  * Generic on purpose (no real OS or brand marks). Sized in container-query units
  * (cqw) of the screen (100 × 62.5), so it scales like a screenshot. Exposed to
@@ -111,21 +116,53 @@ function RunningDot({ on = true }: { on?: boolean }) {
     return <span className={`absolute -bottom-[0.65cqw] left-1/2 -ml-[0.25cqw] w-[0.5cqw] h-[0.5cqw] rounded-full bg-[#3A3A3C] transition-opacity duration-300 ${on ? "" : "opacity-0"}`} />;
 }
 
+// The checklist: the first two are done already; the rest tick off through the time-lapse (ms into it).
+const CHECKLIST: { item: string; at: number }[] = [
+    { item: "Glycolysis (cytoplasm)", at: -1 },
+    { item: "ATP totals for each stage", at: -1 },
+    { item: "Krebs cycle products", at: 1200 },
+    { item: "Draw the ETC diagram", at: 2700 },
+    { item: "Flashcards, round 2", at: 4200 },
+];
+
+const SESSION = 50 * 60;
+const BREAK = 10 * 60;
+
+/** Seconds left on Pawse's clock, `e` ms into the show: a session that races to 0, then the break. */
+function pawseLeft(e: number) {
+    const raced = SESSION - (BEATS.lapse - BEATS.leap) / 1000;
+    if (e < BEATS.lapse) return SESSION - Math.max(0, e - BEATS.leap) / 1000;
+    if (e < BEATS.done) return raced * (1 - between(e, "lapse", "done"));
+    return BREAK - (e - BEATS.done) / 1000;
+}
+
 export default function LaptopDesktop() {
-    const { beat } = useLaptopShow();
+    const { beat, e, settled } = useShowTime();
     const [loaded] = useState(() => (typeof performance === "undefined" ? 0 : performance.now()));
     const elapsed = useSeconds(loaded);
 
-    const open = reached(beat, "open");
-    const cursor = reached(beat, "toDock") ? AT_PAWSE : RESTING;
-    const clicking = beat === "open";
+    const at = (b: Beat) => reached(beat, b);
+    const cursor = at("toDock") ? AT_PAWSE : RESTING;
+    // The screen pushes in on the dock while the cursor goes for Pawse, and eases back out as it opens.
+    const pushed = at("toDock") && !at("leap") && !settled;
+    const hovering = at("hover") && !at("leap");
+    const lapse = between(e, "lapse", "done");
+    const minutes = 42 + Math.round(50 * lapse);
+    const time = `${7 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")} PM`;
+    const page = 3 + Math.round(9 * lapse);
+    const ticked = (t: number) => t < 0 || e >= BEATS.lapse + t;
 
     return (
         <div
             role="img"
             aria-label="A laptop desktop mid-study: a browser full of tabs showing a biology reviewer, a notes checklist and a plain timer. The cursor opens PAWSE from the dock."
-            className="@container absolute inset-0 overflow-hidden select-none font-sans text-[#1D1D1F] bg-[radial-gradient(120%_60%_at_15%_105%,#5E8FB8_0%,#5E8FB8_38%,transparent_39%),radial-gradient(110%_55%_at_85%_110%,#7FA9CB_0%,#7FA9CB_42%,transparent_43%),radial-gradient(140%_70%_at_50%_120%,#A9C7E0_0%,#A9C7E0_50%,transparent_51%),linear-gradient(180deg,#9CC8EE_0%,#CFE3F4_45%,#F7DCC8_100%)]"
+            className="@container absolute inset-0 overflow-hidden select-none font-sans text-[#1D1D1F]"
         >
+            {/* Everything on screen, so it can push in on the dock (origin: Pawse's icon) */}
+            <div
+                className="absolute inset-0 origin-[69.4%_93.3%] transition-transform duration-[900ms] ease-[cubic-bezier(.45,0,.25,1)] bg-[radial-gradient(120%_60%_at_15%_105%,#5E8FB8_0%,#5E8FB8_38%,transparent_39%),radial-gradient(110%_55%_at_85%_110%,#7FA9CB_0%,#7FA9CB_42%,transparent_43%),radial-gradient(140%_70%_at_50%_120%,#A9C7E0_0%,#A9C7E0_50%,transparent_51%),linear-gradient(180deg,#9CC8EE_0%,#CFE3F4_45%,#F7DCC8_100%)]"
+                style={{ transform: pushed ? "scale(1.45)" : "none" }}
+            >
             {/* Menu bar */}
             <div className="absolute inset-x-0 top-0 z-[3] h-[2.8cqw] flex items-center justify-between px-[1.6cqw] bg-white/55 backdrop-blur-sm text-[1.2cqw] leading-none">
                 <span className="flex items-center gap-[1.7cqw]">
@@ -150,7 +187,7 @@ export default function LaptopDesktop() {
                         <circle cx="5" cy="5" r="3.6" fill="none" stroke="#1D1D1F" strokeWidth="1.4" />
                         <path d="m7.7 7.7 3 3" stroke="#1D1D1F" strokeWidth="1.4" strokeLinecap="round" />
                     </svg>
-                    <span className="font-medium">Fri Nov 29&nbsp;&nbsp;7:42 PM</span>
+                    <span className="font-medium tabular-nums">Fri Nov 29&nbsp;&nbsp;{time}</span>
                 </span>
             </div>
 
@@ -203,7 +240,7 @@ export default function LaptopDesktop() {
                         <span className="truncate">Bio Reviewer – Unit 3.pdf</span>
                         <span className="flex items-center gap-[1.4cqw]">
                             <span>
-                                <span className="px-[0.5cqw] py-[0.2cqw] bg-[#191B1C] rounded-[0.2cqw]">3</span> / 12
+                                <span className="px-[0.5cqw] py-[0.2cqw] bg-[#191B1C] rounded-[0.2cqw] tabular-nums">{page}</span> / 12
                             </span>
                             <span>–&nbsp;&nbsp;100%&nbsp;&nbsp;+</span>
                         </span>
@@ -238,26 +275,32 @@ export default function LaptopDesktop() {
                 <div className="px-[2.2cqw] pt-[1.6cqw] pb-[2.2cqw] text-[1.2cqw] leading-[1.75]">
                     <p className="text-[0.95cqw] text-[#9A958A]">Today at 7:30 PM</p>
                     <p className="text-[1.7cqw] font-bold leading-tight">Bio Unit 3: to review</p>
-                    {[
-                        ["Glycolysis (cytoplasm)", true],
-                        ["ATP totals for each stage", true],
-                        ["Krebs cycle products", false],
-                        ["Draw the ETC diagram", false],
-                        ["Flashcards, round 2", false],
-                    ].map(([item, done]) => (
-                        <p key={item as string} className="flex items-center gap-[0.8cqw] mt-[0.4cqw]">
-                            <span className={`w-[1.25cqw] h-[1.25cqw] shrink-0 rounded-full border-[0.15cqw] flex items-center justify-center ${done ? "bg-[#F5B300] border-[#F5B300]" : "border-[#BDB6A6]"}`}>
-                                {done && <span className="w-[0.6cqw] h-[0.35cqw] -mt-[0.15cqw] border-l-[0.17cqw] border-b-[0.17cqw] border-white -rotate-45" />}
-                            </span>
-                            <span className={done ? "text-[#9A958A] line-through" : ""}>{item}</span>
-                        </p>
-                    ))}
+                    {CHECKLIST.map(({ item, at: t }) => {
+                        const done = ticked(t);
+                        return (
+                            <p key={item} className="flex items-center gap-[0.8cqw] mt-[0.4cqw]">
+                                <span className={`w-[1.25cqw] h-[1.25cqw] shrink-0 rounded-full border-[0.15cqw] flex items-center justify-center transition-colors duration-200 ${done ? "bg-[#F5B300] border-[#F5B300]" : "border-[#BDB6A6]"} ${done && t >= 0 && !settled ? "lp-tick" : ""}`}>
+                                    {done && <span className="w-[0.6cqw] h-[0.35cqw] -mt-[0.15cqw] border-l-[0.17cqw] border-b-[0.17cqw] border-white -rotate-45" />}
+                                </span>
+                                <span className={`transition-colors duration-300 ${done ? "text-[#9A958A] line-through" : ""}`}>{item}</span>
+                            </p>
+                        );
+                    })}
                     <p className="mt-[0.9cqw] text-[#C0392B] font-medium">Quiz on Thursday, 9 AM</p>
                 </div>
             </div>
 
-            {/* The plain system timer */}
-            <div className="absolute left-[71cqw] top-[41cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden bg-[#1C1C1E]/95 text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(255_255_255/0.1)]">
+            {/* Pawse's small timer (Timer Only) takes the plain timer's place once it opens */}
+            <ScaledTimer
+                mode="timer"
+                seconds={Math.ceil(pawseLeft(e))}
+                fish={at("done") ? 1 : 0}
+                animate={!settled}
+                className={`absolute left-[71cqw] top-[42cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45)] transition-[opacity,transform] duration-500 ${at("leap") ? "" : "opacity-0 scale-90"}`}
+            />
+
+            {/* The plain system timer, until Pawse takes over */}
+            <div className={`absolute left-[71cqw] top-[41cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden bg-[#1C1C1E]/95 text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(255_255_255/0.1)] transition-[opacity,transform] duration-500 ${at("leap") ? "opacity-0 scale-90" : ""}`}>
                 <div className="relative h-[2.4cqw] flex items-center px-[1cqw]">
                     <Lights size={0.85} />
                     <span className="absolute inset-x-0 text-center text-[1cqw] font-semibold text-[#AEAEB2]">Timer</span>
@@ -271,9 +314,6 @@ export default function LaptopDesktop() {
                 </div>
             </div>
 
-            {/* Focus: the desktop dims a little once Pawse is open */}
-            <div className={`absolute inset-0 z-[2] bg-[#0C1A2B] transition-opacity duration-700 ${open ? "opacity-[0.22]" : "opacity-0"}`} />
-
             {/* Dock: 7 apps, a divider, Pawse (AT_PAWSE is measured from these sizes) */}
             <div className="absolute left-[27.5cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/40 backdrop-blur-md shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.5)]">
                 {(["files", "browser", "notes", "calendar", "music", "clock", "settings"] as const).map((app) => (
@@ -283,21 +323,37 @@ export default function LaptopDesktop() {
                     </span>
                 ))}
                 <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-white/60" />
+                {/* Pawse: grows under the cursor (like a dock magnifying) with its name above,
+                    presses on the click, pulses a ring and bounces as it launches */}
                 <span className="relative">
-                    <span className={`block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${open ? "lp-dock-bounce" : ""}`} />
-                    <RunningDot on={open} />
+                    <span
+                        className={`absolute left-1/2 bottom-[calc(100%+2cqw)] -translate-x-1/2 whitespace-nowrap rounded-[0.6cqw] bg-[#2C2C2E]/90 px-[0.9cqw] py-[0.45cqw] text-[1.15cqw] font-medium leading-none text-white transition-opacity duration-200 ${hovering && !at("open") ? "" : "opacity-0"}`}
+                    >
+                        Pawse
+                    </span>
+                    <span
+                        className={`block origin-bottom transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[0.8cqw] scale-[1.35]" : ""}`}
+                    >
+                        <span
+                            className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${at("open") && !settled ? "lp-launch" : ""}`}
+                        >
+                            {at("open") && !settled && <span className="lp-ring absolute -inset-[0.6cqw] rounded-[1.5cqw] border-[0.35cqw] border-accent" />}
+                        </span>
+                    </span>
+                    <RunningDot on={at("open")} />
                 </span>
             </div>
 
-            {/* The cursor: drifts while reading, opens Pawse, then gets out of the way */}
+            {/* The cursor: drifts while reading, goes for Pawse and rests on it, clicks, then gets out of the way */}
             <div
                 aria-hidden="true"
-                className={`absolute left-0 top-0 z-[5] transition-[transform,opacity] duration-[800ms] ease-[cubic-bezier(.45,0,.25,1)] ${reached(beat, "full") ? "opacity-0" : ""}`}
+                className={`absolute left-0 top-0 z-[5] transition-[transform,opacity] duration-[800ms] ease-[cubic-bezier(.45,0,.25,1)] ${at("leap") ? "opacity-0" : ""}`}
                 style={{ transform: `translate(${cursor.x}cqw, ${cursor.y}cqw)` }}
             >
-                <svg key={clicking ? "click" : "move"} viewBox="0 0 12 17" className={`block w-[2.2cqw] h-auto origin-top-left drop-shadow-[0_0.15cqw_0.2cqw_rgb(0_0_0/0.3)] ${clicking ? "lp-click" : beat === "study" ? "lp-cursor-idle" : ""}`}>
+                <svg key={at("open") ? "click" : "move"} viewBox="0 0 12 17" className={`block w-[3.2cqw] h-auto origin-top-left drop-shadow-[0_0.15cqw_0.2cqw_rgb(0_0_0/0.3)] ${at("open") ? "lp-click" : beat === "study" ? "lp-cursor-idle" : ""}`}>
                     <path d="M1 1v13.2l3.3-3.2 2.3 5.1 2.3-1-2.3-5H11z" fill="#111" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
                 </svg>
+            </div>
             </div>
         </div>
     );

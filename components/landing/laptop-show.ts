@@ -4,27 +4,31 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * The hero laptop's one-shot show, shared by the screen (laptop-desktop) and the
- * Pawse windows that pop out around the laptop (laptop-popouts).
+ * cat that leaps out of it (laptop-popouts).
  *
  * The hero starts it as the laptop lands on the desk (play), and re-arms it when
  * you scroll back up above the landing (reset), so it plays once per landing.
  * With reduced motion it jumps straight to the end (settle).
  *
  * Beats (ms after play):
- *    0  studying: a browser full of tabs, notes and a plain timer
- * 1600  the cursor heads for Pawse in the dock
- * 2400  click: Pawse opens and the desktop dims a little
- * 2700  the full timer window pops out and lands on the laptop's left edge
- * 3250  then the Timer Only window, on the right edge
- * 3800  then the Cat Only window, below it; they stay, the clocks ticking
+ *    0  studying: a browser full of tabs, notes and the system's plain timer
+ * 1500  the cursor heads for Pawse in the dock; the screen pushes in on the dock
+ * 2300  it hovers: the icon grows and its name shows
+ * 2900  click: the icon presses, a ring pulses out, it bounces
+ * 3300  the view eases back out; Void leaps out of the icon onto the keyboard,
+ *       and Pawse's small timer takes the plain timer's place
+ * 4600  time-lapse through the session: the clock and pages race, the
+ *       checklist ticks off
+ * 9800  done: every item ticked, a fish earned, Void's break; it stays here
  */
 export const BEATS = {
     study: 0,
-    toDock: 1600,
-    open: 2400,
-    full: 2700,
-    timerOnly: 3250,
-    catOnly: 3800,
+    toDock: 1500,
+    hover: 2300,
+    open: 2900,
+    leap: 3300,
+    lapse: 4600,
+    done: 9800,
 } as const;
 
 export type Beat = keyof typeof BEATS;
@@ -114,3 +118,24 @@ export const clock = (seconds: number) => {
     const s = Math.max(0, Math.round(seconds));
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
+
+/**
+ * Milliseconds into the show (−1 before it plays), refreshed often while the
+ * time-lapse runs and a few times a second otherwise.
+ */
+export function useShowTime(): { beat: Beat; e: number; settled: boolean } {
+    const { beat, start, settled } = useLaptopShow();
+    const [now, setNow] = useState(0);
+    const fast = beat === "lapse";
+    useEffect(() => {
+        const tick = () => setNow(performance.now());
+        tick();
+        const id = window.setInterval(tick, fast ? 40 : 250);
+        return () => window.clearInterval(id);
+    }, [fast, beat]);
+    const e = beat === "study" && !settled ? -1 : Math.max(0, now - start);
+    return { beat, e, settled };
+}
+
+/** Progress (0–1) of `e` between two beats. */
+export const between = (e: number, from: Beat, to: Beat) => Math.min(Math.max((e - BEATS[from]) / (BEATS[to] - BEATS[from]), 0), 1);
