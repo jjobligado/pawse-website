@@ -10,16 +10,17 @@
  * after that press, so effects always follow the pointer, never lead it.
  *
  * Two timelines:
- * - idle: before Pawse, looping every IDLE_CYCLE ms from when the show was armed
- *   (laptop-show). Studying slowly: reading, wandering up to tabs, clicking off
- *   to the video, eyeing what's up next, clicking back.
- * - the show: ms since it started (laptop-show's BEATS). The pointer goes for
- *   Pawse in the dock, then (back on the reviewer) races through the time-lapse.
+ * - idle: before Pawse, looping every IDLE_CYCLE ms of the show's clock (laptop-show's
+ *   vnow). Studying slowly: reading, wandering up to tabs, clicking off to the
+ *   video, eyeing what's up next, clicking back. It carries on into the show's
+ *   first beat, until the pointer heads for the dock.
+ * - the show: ms since it started playing (laptop-show's BEATS). The pointer goes
+ *   for Pawse in the dock, then (back on the reviewer) races through the time-lapse.
  *
  * Positions are in the screen's cqw (100 × 62.5).
  */
 
-import { BEATS } from "./laptop-show";
+import { BEATS, laptopShow } from "./laptop-show";
 
 export type Kind = "pdf" | "slides" | "video" | "doc" | "search" | "mail" | "cards" | "lms";
 export type Look = "arrow" | "hand" | "text";
@@ -105,6 +106,10 @@ const VIDEO_TAB = 2;
 /** When a tab is gone (ms into the time-lapse). */
 export const closedAt = (i: number) => TABS[i].close + CLICK_TO_EFFECT;
 export const SENT_AT = LAPSE.submit + CLICK_TO_EFFECT;
+
+// Resuming mid-time-lapse goes back to the start of the task it was on: the
+// summary, the flashcards, the assignment (each opens as the tab before it closes).
+laptopShow.setLapseChapters([closedAt(2), closedAt(5), closedAt(7)]);
 
 /** The flashcards after `lt` ms of the time-lapse: how many clicks have landed (0–6). */
 export const cardClicks = (lt: number) => LAPSE.cards.filter((t) => lt >= t + CLICK_TO_EFFECT).length;
@@ -242,24 +247,25 @@ function showPath(fromVideo: boolean): Stop[] {
     return [...path, ...LAPSE_STOPS];
 }
 
-/** Idle time (ms after arming) at which the pointer heads for the dock. */
-export const frozenIdle = (start: number, armed: number) => start + BEATS.toDock - armed;
+/** The idle clock's reading when the pointer heads for the dock (the show started playing at `playAt`). */
+export const frozenIdle = (playAt: number) => playAt + BEATS.toDock;
 
 /** The tab showing between the dock click and the time-lapse (show ms `e`). */
-export function preLapseShow(e: number, start: number, armed: number): number {
-    const was = idleScene(frozenIdle(start, armed)).show;
+export function preLapseShow(e: number, playAt: number): number {
+    const was = idleScene(frozenIdle(playAt)).show;
     return was !== 0 && e < BACK_TO_REVIEWER + CLICK_TO_EFFECT ? was : 0;
 }
 
 /**
- * The pointer at `now` (performance.now()), given the show's state: idle until
- * it heads for the dock, then the show's path (from where idle left it).
+ * The pointer at clock reading `v` (laptop-show's vnow), given when the show
+ * started playing (null: not yet): idle until it heads for the dock, then the
+ * show's path (from where idle left it).
  */
-export function pointerAt(now: number, playing: boolean, start: number, armed: number): PointerState {
-    if (!playing || now - start < BEATS.toDock) return idlePointer(now - armed);
-    const t0 = frozenIdle(start, armed);
+export function pointerAt(v: number, playAt: number | null): PointerState {
+    if (playAt === null || v - playAt < BEATS.toDock) return idlePointer(v);
+    const t0 = frozenIdle(playAt);
     const from = idlePointer(t0);
-    return walk(showPath(idleScene(t0).show !== 0), now - start, { ...from, press: 0, hidden: false });
+    return walk(showPath(idleScene(t0).show !== 0), v - playAt, { ...from, press: 0, hidden: false });
 }
 
 /** In development: warn if a stop leaves before the previous click's press is over (the click would barely show). */

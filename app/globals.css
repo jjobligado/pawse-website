@@ -1703,6 +1703,16 @@ body {
   100% { opacity: 1; transform: none; }
 }
 
+/* Void hopping back home into the dock icon (the laptop lifts off the desk, or
+   Replay): a small hop up, then shrinking into the icon. It stays hidden after. */
+.lp-piece.lp-leap.is-home { visibility: visible; animation: lp-home 0.6s both; }
+@keyframes lp-home {
+  0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1); }
+  30% { transform: translate(calc(var(--fx) * 0.25), calc(var(--fy) * 0.25 - var(--lw) * 0.08)) scale(0.9); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.15); visibility: hidden; }
+}
+
 /* On the screen: Pawse's icon launching, the cursor, the checklist */
 /* Pressed (darker, smaller), then the launch bounce. */
 .lp-launch { animation: lp-launch 1.1s ease-out both; }
@@ -1714,6 +1724,16 @@ body {
   70% { transform: translateY(-18%); }
   86%, 100% { transform: none; }
 }
+/* Pawse's icon catching Void as it hops home: a dip and a little bounce. */
+.lp-catch { animation: lp-catch 0.5s ease-out 0.5s both; }
+@keyframes lp-catch {
+  0% { transform: none; }
+  30% { transform: scale(0.86); }
+  60% { transform: translateY(-22%); }
+  100% { transform: none; }
+}
+/* The visitor paused the show: every looping animation on the screen holds still. */
+.lp-paused *, .lp-paused { animation-play-state: paused !important; }
 /* A ring pulsing out of the icon on the click. */
 .lp-ring { animation: lp-ring 0.7s ease-out both; }
 @keyframes lp-ring {
@@ -1741,5 +1761,5 @@ body {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-catch, .lp-piece.lp-leap.is-home, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }

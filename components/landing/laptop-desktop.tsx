@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- a pixel sprite frame, scaled with sharp pixels */
 
 import { useEffect, useRef, useState } from "react";
-import { BEATS, between, clock, reached, useShowTime, type Beat } from "./laptop-show";
+import { BEATS, between, clock, reached, useShowTime, vnow, type Beat } from "./laptop-show";
 import {
     BROWSER_X,
     LAPSE,
@@ -716,7 +716,7 @@ function AssignmentPage({ sent }: { sent: boolean }) {
  * lag behind. Its looks (arrow, pointing hand, I-beam) all have their hotspot at
  * (0, 0), where a click dips it. Paused while the screen is off-screen.
  */
-function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start: number; armed: number; off: boolean }) {
+function ScreenPointer({ playAt, running, off }: { playAt: number | null; running: boolean; off: boolean }) {
     const boxRef = useRef<HTMLDivElement>(null);
     const dipRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
@@ -729,7 +729,7 @@ function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start
         let shown: Look | null = null;
         const frame = () => {
             raf = 0;
-            const p = pointerAt(performance.now(), playing, start, armed);
+            const p = pointerAt(vnow(), playAt);
             box.style.transform = `translate(${p.x.toFixed(2)}cqw, ${p.y.toFixed(2)}cqw)`;
             box.style.opacity = p.hidden ? "0" : "1";
             dip.style.transform = p.press > 0 ? `scale(${(1 - 0.2 * p.press).toFixed(3)})` : "";
@@ -737,11 +737,12 @@ function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start
                 shown = p.look;
                 arts.forEach((a) => (a.style.display = a.dataset.look === p.look ? "block" : "none"));
             }
-            if (visible) raf = requestAnimationFrame(frame);
+            // Only keep drawing while the show's clock runs and the screen is in view.
+            if (visible && running) raf = requestAnimationFrame(frame);
         };
         const io = new IntersectionObserver(([entry]) => {
             visible = !!entry?.isIntersecting;
-            if (visible && !raf) raf = requestAnimationFrame(frame);
+            if (visible && running && !raf) raf = requestAnimationFrame(frame);
         });
         io.observe(box.parentElement ?? box);
         raf = requestAnimationFrame(frame);
@@ -749,7 +750,7 @@ function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start
             if (raf) cancelAnimationFrame(raf);
             io.disconnect();
         };
-    }, [playing, start, armed, off]);
+    }, [playAt, running, off]);
 
     const shadow = "drop-shadow-[0_0.15cqw_0.2cqw_rgb(0_0_0/0.3)]";
     return (
@@ -776,22 +777,22 @@ function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start
     );
 }
 
-/** Before Pawse, the idle scene (tab showing, tab hovered, whole seconds), from when the show was armed; held at `frozen` once set. */
-function useIdleScene(armed: number, frozen: number | null) {
+/** Before Pawse, the idle scene (tab showing, tab hovered, whole seconds) on the show's clock; held at `frozen` once set. */
+function useIdleScene(frozen: number | null, running: boolean) {
     const [scene, setScene] = useState<{ show: number; hover?: number; sec: number }>({ show: 0, sec: 0 });
     useEffect(() => {
         const tick = () => {
-            const t = frozen ?? performance.now() - armed;
+            const t = frozen ?? vnow();
             const s = idleScene(t);
             const sec = Math.max(0, Math.floor(t / 1000));
             // Re-render only when something visible changes.
             setScene((p) => (p.show === s.show && p.hover === s.hover && p.sec === sec ? p : { ...s, sec }));
         };
         tick();
-        if (frozen !== null) return;
+        if (frozen !== null || !running) return;
         const id = window.setInterval(tick, 40);
         return () => window.clearInterval(id);
-    }, [armed, frozen]);
+    }, [frozen, running]);
     return scene;
 }
 
@@ -825,6 +826,31 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
                     <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-[#4A3712] text-[#FF9F0A] flex items-center justify-center text-[0.75cqw]">Pause</span>
                 </span>
             </div>
+        </div>
+    );
+}
+
+/** How long Pawse's notification shows when the session ends (a Mac banner's few seconds). */
+const NOTICE_MS = 4500;
+
+/**
+ * Pawse's notification as the focus session ends: a Mac banner sliding in at the
+ * top right (the app really sends one; no sound on a web page).
+ */
+function SessionNotice({ on }: { on: boolean }) {
+    return (
+        <div
+            className={`absolute right-[1.4cqw] top-[3.6cqw] z-[6] w-[31cqw] flex items-start gap-[1cqw] rounded-[1.4cqw] bg-[#F4F4F6]/95 px-[1.2cqw] py-[1.1cqw] shadow-[0_1cqw_3cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.9,.3,1.1)] ${on ? "" : "translate-x-[110%] opacity-0"}`}
+        >
+            <span className="w-[3.2cqw] h-[3.2cqw] shrink-0 rounded-[0.8cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated]" />
+            <span className="min-w-0 leading-snug">
+                <span className="flex justify-between text-[0.85cqw] text-[#6E6E73]">
+                    <span className="font-semibold tracking-wide">PAWSE</span>
+                    <span>now</span>
+                </span>
+                <span className="block text-[1.15cqw] font-semibold text-[#1D1D1F]">Focus session complete</span>
+                <span className="block text-[1.05cqw] text-[#3C3C43]">50 minutes with Void. Time for a 10-minute break!</span>
+            </span>
         </div>
     );
 }
@@ -870,23 +896,25 @@ function NotesWindow({ ticked, settled }: { ticked: (t: number) => boolean; sett
 }
 
 export default function LaptopDesktop() {
-    const { beat, e, start, armed, settled } = useShowTime();
+    const { beat, e, show } = useShowTime();
+    const settled = show.settled;
 
     const at = (b: Beat) => reached(beat, b);
     // ms into the time-lapse (negative before it).
     const lt = e < 0 ? -1 : e - BEATS.lapse;
     const lapsing = at("lapse");
-    const playing = e >= 0 || settled;
+    // Void has hopped home into the dock icon while the laptop is lifted off the desk.
+    const voidHome = at("leap") && !show.landed && !settled;
 
     // Before Pawse: the idle scene, frozen where it was once the pointer heads for the dock.
-    const idle = useIdleScene(armed, at("toDock") ? frozenIdle(start, armed) : null);
+    const idle = useIdleScene(at("toDock") ? frozenIdle(show.playAt) : null, show.running);
     // The Clock timer counts down from when the show was armed (wrapping, never stuck at 0:00), and stops when Pawse opens.
     const plainLeft = PLAIN_FROM - (idle.sec % (PLAIN_FROM - 60));
 
     // The tabs still open; the leftmost is the one showing.
     const open = TABS.filter((_, i) => !(lt >= closedAt(i)));
     const w = tabWidth(open.length);
-    const showing = lapsing || settled ? TABS.indexOf(open[0]) : at("leap") ? preLapseShow(e, start, armed) : idle.show;
+    const showing = lapsing || settled ? TABS.indexOf(open[0]) : at("leap") ? preLapseShow(e, show.playAt) : idle.show;
     const tab = TABS[showing];
     const hovered = !at("toDock") ? idle.hover : undefined;
 
@@ -916,7 +944,7 @@ export default function LaptopDesktop() {
         <div
             role="img"
             aria-label="A laptop desktop mid-study: a browser crowded with tabs, a notes checklist with two items done and a plain timer. The pointer opens PAWSE from the dock; then the session time-lapses as each task is finished and its tab closed, until every item is ticked and the assignment is submitted."
-            className="@container absolute inset-0 overflow-hidden select-none font-sans text-[#1D1D1F]"
+            className={`@container absolute inset-0 overflow-hidden select-none font-sans text-[#1D1D1F] ${show.userPaused ? "lp-paused" : ""}`}
         >
             {/* Everything on screen, so it can push in on the dock (origin: Pawse's icon, AT_PAWSE) */}
             <div
@@ -1008,7 +1036,7 @@ export default function LaptopDesktop() {
                         </span>
                         <span className={`block origin-bottom transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[0.8cqw] scale-[1.35]" : ""}`}>
                             <span
-                                className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${at("open") && !settled ? "lp-launch" : ""}`}
+                                className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${voidHome ? "lp-catch" : at("open") && !settled ? "lp-launch" : ""}`}
                             >
                                 {at("open") && !settled && <span className="lp-ring absolute -inset-[0.6cqw] rounded-[1.5cqw] border-[0.35cqw] border-accent" />}
                             </span>
@@ -1020,7 +1048,10 @@ export default function LaptopDesktop() {
                 </div>
 
                 {/* The pointer: wanders while studying slowly, opens Pawse, then races through the tasks */}
-                <ScreenPointer playing={playing} start={start} armed={armed} off={settled || at("done")} />
+                <ScreenPointer playAt={show.mode === "play" ? show.playAt : null} running={show.running} off={settled || at("done")} />
+
+                {/* Pawse's notification as the session ends */}
+                <SessionNotice on={e >= BEATS.done && e < BEATS.done + NOTICE_MS && !settled} />
             </div>
         </div>
     );

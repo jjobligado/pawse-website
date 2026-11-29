@@ -9,6 +9,7 @@ import { Laptop, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } fro
 import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
+import LaptopControl from "./laptop-control";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
@@ -147,6 +148,10 @@ const PUFF_REARM = 0.8;
  * even if the visitor stops scrolling right at touch-down.
  */
 const SHOW_AFTER_DUST = 800;
+/** Landing progress below touch-down at which the laptop counts as lifted off (so a tiny scroll back doesn't pause it). */
+const LIFT_GAP = 0.02;
+/** Share of the laptop on screen for its show to run (it pauses below this). */
+const SHOW_VISIBLE = 0.35;
 
 /**
  * The landing progress at which the laptop is within CONTACT_GAP px of the mat.
@@ -693,22 +698,23 @@ export default function HeroSection() {
                     puffDust(laptop, sc * laptopZoom);
                 }
                 lastProgress = unclamped;
-                // The laptop show plays once the laptop has settled on the mat and the
-                // dust has puffed (straight away if it landed without a puff, e.g. the
-                // page opened scrolled past it), and re-arms with the dust.
+                // The laptop show plays (or resumes) once the laptop has settled on the
+                // mat and the dust has puffed (straight away if it landed without a
+                // puff, e.g. the page opened scrolled past it). As soon as the laptop
+                // lifts off again it pauses, keeping its state, and Void hops home.
                 if (unclamped >= touchDown) {
                     if (!showTimer) {
                         const wait = puffedAt ? puffedAt + SHOW_AFTER_DUST - performance.now() : 0;
-                        if (wait <= 0) laptopShow.play();
+                        if (wait <= 0) laptopShow.land();
                         else showTimer = window.setTimeout(() => {
                             showTimer = 0;
-                            laptopShow.play();
+                            laptopShow.land();
                         }, wait);
                     }
-                } else if (unclamped < PUFF_REARM) {
+                } else if (unclamped < touchDown - LIFT_GAP) {
                     cancelShow();
-                    puffedAt = 0;
-                    laptopShow.reset();
+                    laptopShow.lift();
+                    if (unclamped < PUFF_REARM) puffedAt = 0;
                 }
             }
 
@@ -749,15 +755,16 @@ export default function HeroSection() {
         const observer = new ResizeObserver(handleResize);
         if (sectionRef.current) observer.observe(sectionRef.current);
 
-        // Without a landing (phones), the laptop show plays once most of the laptop
-        // is in view, and re-arms after it has left the screen.
+        // The laptop show only runs while enough of the laptop is on screen to
+        // watch (it pauses off-screen). Without a landing, being in view is landing.
         const showObserver = new IntersectionObserver(
             ([entry]) => {
-                if (land > 0 || reduceMotion || !entry) return;
-                if (entry.intersectionRatio >= 0.6) laptopShow.play();
-                else if (!entry.isIntersecting) laptopShow.reset();
+                if (!entry) return;
+                const watchable = entry.intersectionRatio >= SHOW_VISIBLE;
+                laptopShow.setVisible(watchable);
+                if (land <= 0 && !reduceMotion && watchable) laptopShow.land();
             },
-            { threshold: [0, 0.6] },
+            { threshold: [0, SHOW_VISIBLE] },
         );
         if (laptopParallaxRef.current) showObserver.observe(laptopParallaxRef.current);
 
@@ -1072,6 +1079,8 @@ export default function HeroSection() {
                 </div>
                 {/* Pawse popping out around the laptop once it lands */}
                 <LaptopPopouts />
+                {/* Pause / Play / Replay for the laptop demo, on the mat under the laptop */}
+                <LaptopControl />
                 {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
                 <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
                     {DUST.map((g, i) => (
