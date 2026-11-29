@@ -139,8 +139,14 @@ const PITCH_END = 77;
 
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
-/** How much landing progress before touch-down the laptop show starts (see laptop-show). */
-const SHOW_EARLY = 0.2;
+/**
+ * The laptop show (laptop-show) waits until the laptop is down on the mat and the
+ * dust it puffed has had its moment: SHOW_AFTER_DUST ms after the puff (the puff
+ * lasts about 1s), so the screen comes alive only once the landing has settled.
+ * It doesn't wait for the scroll to finish the press and rebound, so it starts
+ * even if the visitor stops scrolling right at touch-down.
+ */
+const SHOW_AFTER_DUST = 800;
 
 /**
  * The landing progress at which the laptop is within CONTACT_GAP px of the mat.
@@ -359,6 +365,14 @@ export default function HeroSection() {
         // The dust puff: the last landing progress seen, and whether it may play again.
         let lastProgress = Number.NaN;
         let puffArmed = true;
+        // When the dust last puffed (performance.now(); 0: not this landing), and the
+        // pending start of the laptop show, if it is waiting for the dust.
+        let puffedAt = 0;
+        let showTimer = 0;
+        const cancelShow = () => {
+            if (showTimer) window.clearTimeout(showTimer);
+            showTimer = 0;
+        };
         // Landing progress at touch-down (see contactProgress), set with the landing.
         let touchDown = 1;
         // How far the laptop is lowered onto the desk (the section's --land; 0 on phones).
@@ -675,14 +689,27 @@ export default function HeroSection() {
                 if (unclamped < PUFF_REARM) puffArmed = true;
                 if (puffArmed && lastProgress < touchDown && unclamped >= touchDown) {
                     puffArmed = false;
+                    puffedAt = performance.now();
                     puffDust(laptop, sc * laptopZoom);
                 }
                 lastProgress = unclamped;
-                // The laptop show plays as it lands (a little before contact: it already
-                // looks landed there, and the show's first seconds stay on the screen),
-                // and re-arms with the dust.
-                if (unclamped >= touchDown - SHOW_EARLY) laptopShow.play();
-                else if (unclamped < PUFF_REARM) laptopShow.reset();
+                // The laptop show plays once the laptop has settled on the mat and the
+                // dust has puffed (straight away if it landed without a puff, e.g. the
+                // page opened scrolled past it), and re-arms with the dust.
+                if (unclamped >= touchDown) {
+                    if (!showTimer) {
+                        const wait = puffedAt ? puffedAt + SHOW_AFTER_DUST - performance.now() : 0;
+                        if (wait <= 0) laptopShow.play();
+                        else showTimer = window.setTimeout(() => {
+                            showTimer = 0;
+                            laptopShow.play();
+                        }, wait);
+                    }
+                } else if (unclamped < PUFF_REARM) {
+                    cancelShow();
+                    puffedAt = 0;
+                    laptopShow.reset();
+                }
             }
 
             const cast = castShadowRef.current;
@@ -746,6 +773,7 @@ export default function HeroSection() {
             unsubscribe();
             observer.disconnect();
             showObserver.disconnect();
+            cancelShow();
             window.removeEventListener("scroll", handleScroll);
             window.removeEventListener("resize", handleResize);
             if (frame) window.cancelAnimationFrame(frame);
