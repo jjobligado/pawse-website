@@ -44,7 +44,7 @@ export default function LaptopPopouts() {
     const pose = !done ? "focus" : !settled && e - BEATS.done < breakMs("void") ? "break" : "idle";
 
     return (
-        <div aria-hidden="true" className="absolute inset-0 z-30 pointer-events-none select-none [--ox:0.685] [--oy:0.58]">
+        <div aria-hidden="true" className="absolute inset-0 z-30 pointer-events-none select-none [--ox:0.655] [--oy:0.58]">
             <div className={`lp-piece lp-leap [--x:0.77] [--y:0.52] [--w:0.2] [--r:1] aspect-square ${reached(beat, "leap") ? "is-on" : ""}`}>
                 {pose === "focus" && <Strip src="/sprites/void-body-focus-sheet.png" frames={5} ms={1500} play={!settled} />}
                 {pose === "break" && <Strip src="/sprites/void-body-break-sheet.png" frames={7} ms={breakMs("void")} once />}

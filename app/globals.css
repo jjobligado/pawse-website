@@ -1369,6 +1369,8 @@ body {
 .at-win.is-cat.is-hover .at-time { opacity: 1; }
 .at-win.is-cat.is-hover .at-sprite { filter: blur(4px); }
 .at-win.is-timer .at-time { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; transition: filter 250ms ease, opacity 250ms ease; }
+/* The pixel font leaves room after each glyph, so centred digits sit a little left: nudge them back. */
+.at-win.is-timer .at-digits { translate: 0.055em 0; }
 .at-win.is-timer.is-hover .at-time { filter: blur(3px); opacity: 0.45; }
 .at-win.is-cat .at-controls,
 .at-win.is-timer .at-controls {
@@ -1730,10 +1732,16 @@ body {
 .lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
 .lp-pages.is-fast { animation-duration: 0.3s; }
 @keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
+/* The video playing on (before Pawse, while it distracts). */
+.lp-video-progress { transform-origin: left; transform: scaleX(0.34); animation: lp-video-progress 60s linear both; }
+@keyframes lp-video-progress { from { transform: scaleX(0.34); } to { transform: scaleX(1); } }
+/* The text caret in the summary. */
+.lp-caret { animation: lp-caret 1s steps(1) infinite; }
+@keyframes lp-caret { 50% { opacity: 0; } }
 /* The next flashcard flipping in. */
 .lp-flip { animation: lp-flip 0.18s ease-out both; }
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-click, .lp-pages, .lp-flip { animation: none; }
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-click, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }

@@ -43,6 +43,8 @@ const LAST: Beat = ORDER[ORDER.length - 1];
 type Mode = "idle" | "play" | "settled";
 let mode: Mode = "idle";
 let started = 0;
+// When the show was last (re)armed: the plain timer counts down from here until Pawse opens.
+let armedAt = 0;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -56,6 +58,7 @@ export const laptopShow = {
     reset() {
         if (mode !== "play") return;
         mode = "idle";
+        armedAt = performance.now();
         emit();
     },
     settle() {
@@ -78,7 +81,7 @@ const getServerMode = (): Mode => "idle";
  * keeps its own timers, all measured from the same start, so the screen and the
  * windows stay in step.
  */
-export function useLaptopShow(): { beat: Beat; start: number; settled: boolean } {
+export function useLaptopShow(): { beat: Beat; start: number; armed: number; settled: boolean } {
     const m = useSyncExternalStore(subscribe, getMode, getServerMode);
     const [state, setState] = useState<{ beat: Beat; start: number }>({ beat: "study", start: 0 });
 
@@ -100,7 +103,7 @@ export function useLaptopShow(): { beat: Beat; start: number; settled: boolean }
         return () => timers.forEach((t) => window.clearTimeout(t));
     }, [m]);
 
-    return { ...state, settled: m === "settled" };
+    return { ...state, armed: armedAt, settled: m === "settled" };
 }
 
 /** True once the show has reached `beat`. */
@@ -128,8 +131,8 @@ export const clock = (seconds: number) => {
  * Milliseconds into the show (−1 before it plays), refreshed often while the
  * time-lapse runs and a few times a second otherwise.
  */
-export function useShowTime(): { beat: Beat; e: number; start: number; settled: boolean } {
-    const { beat, start, settled } = useLaptopShow();
+export function useShowTime(): { beat: Beat; e: number; start: number; armed: number; settled: boolean } {
+    const { beat, start, armed, settled } = useLaptopShow();
     const [now, setNow] = useState(0);
     const fast = beat === "lapse";
     useEffect(() => {
@@ -139,7 +142,7 @@ export function useShowTime(): { beat: Beat; e: number; start: number; settled: 
         return () => window.clearInterval(id);
     }, [fast, beat]);
     const e = beat === "study" && !settled ? -1 : Math.max(0, now - start);
-    return { beat, e, start, settled };
+    return { beat, e, start, armed, settled };
 }
 
 /** Progress (0–1) of `e` between two beats. */
