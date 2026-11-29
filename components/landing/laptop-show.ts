@@ -17,9 +17,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * 2900  click: the icon presses, a ring pulses out, it bounces
  * 3300  the view eases back out; Void leaps out of the icon onto the keyboard,
  *       and Pawse's small timer takes the plain timer's place
- * 4600  time-lapse through the session: the clock and pages race, the
- *       checklist ticks off
- * 9800  done: every item ticked, a fish earned, Void's break; it stays here
+ * 4600  time-lapse through the session: the cursor races through the crowded
+ *       tabs, finishing each task (reviewer, diagram, flashcards, lab report)
+ *       and closing its tab; the checklist ticks off as it goes
+ * 11000 done: one tab left (the submitted lab report), every item ticked, a
+ *       fish earned, Void's break; it stays here
+ *
+ * Before it plays (idle) the screen shows the slow study: the page creeping
+ * by and the cursor hopping between tabs it can't even read.
  */
 export const BEATS = {
     study: 0,
@@ -28,7 +33,7 @@ export const BEATS = {
     open: 2900,
     leap: 3300,
     lapse: 4600,
-    done: 9800,
+    done: 11000,
 } as const;
 
 export type Beat = keyof typeof BEATS;
@@ -123,7 +128,7 @@ export const clock = (seconds: number) => {
  * Milliseconds into the show (−1 before it plays), refreshed often while the
  * time-lapse runs and a few times a second otherwise.
  */
-export function useShowTime(): { beat: Beat; e: number; settled: boolean } {
+export function useShowTime(): { beat: Beat; e: number; start: number; settled: boolean } {
     const { beat, start, settled } = useLaptopShow();
     const [now, setNow] = useState(0);
     const fast = beat === "lapse";
@@ -134,7 +139,7 @@ export function useShowTime(): { beat: Beat; e: number; settled: boolean } {
         return () => window.clearInterval(id);
     }, [fast, beat]);
     const e = beat === "study" && !settled ? -1 : Math.max(0, now - start);
-    return { beat, e, settled };
+    return { beat, e, start, settled };
 }
 
 /** Progress (0–1) of `e` between two beats. */

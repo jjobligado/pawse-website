@@ -1723,12 +1723,17 @@ body {
 @keyframes lp-tick { from { transform: scale(1.6); } }
 .lp-click { animation: lp-click 0.25s ease-out; }
 @keyframes lp-click { 40% { transform: scale(0.8); } }
-.lp-cursor-idle { animation: lp-cursor-idle 6s ease-in-out infinite; }
-@keyframes lp-cursor-idle {
-  33% { transform: translate(2.5cqw, -2cqw); }
-  66% { transform: translate(-1cqw, 1.5cqw); }
-}
+/* The reviewer's pages scrolling by: two alike pages, so moving up by one (half
+   the stack, a % of itself, which every browser animates on the compositor)
+   loops seamlessly. Creeping while studying with the plain timer, flying in
+   the time-lapse. */
+.lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
+.lp-pages.is-fast { animation-duration: 0.3s; }
+@keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
+/* The next flashcard flipping in. */
+.lp-flip { animation: lp-flip 0.18s ease-out both; }
+@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-click, .lp-cursor-idle { animation: none; }
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-click, .lp-pages, .lp-flip { animation: none; }
 }
