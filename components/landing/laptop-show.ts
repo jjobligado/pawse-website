@@ -20,7 +20,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * 4600  time-lapse through the session: the cursor races through the crowded
  *       tabs, finishing each task (reviewer, diagram, flashcards, lab report)
  *       and closing its tab; the checklist ticks off as it goes
- * 11000 done: one tab left (the submitted lab report), every item ticked, a
+ * 12000 done: one tab left (the submitted lab report), every item ticked, a
  *       fish earned, Void's break; it stays here
  *
  * Before it plays (idle) the screen shows the slow study: the page creeping
@@ -33,7 +33,7 @@ export const BEATS = {
     open: 2900,
     leap: 3300,
     lapse: 4600,
-    done: 11000,
+    done: 12000,
 } as const;
 
 export type Beat = keyof typeof BEATS;
@@ -134,7 +134,8 @@ export const clock = (seconds: number) => {
 export function useShowTime(): { beat: Beat; e: number; start: number; armed: number; settled: boolean } {
     const { beat, start, armed, settled } = useLaptopShow();
     const [now, setNow] = useState(0);
-    const fast = beat === "lapse";
+    // Often while the screen changes quickly (back to the reviewer, the time-lapse).
+    const fast = beat === "leap" || beat === "lapse";
     useEffect(() => {
         const tick = () => setNow(performance.now());
         tick();

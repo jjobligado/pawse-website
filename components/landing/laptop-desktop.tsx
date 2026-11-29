@@ -2,7 +2,25 @@
 
 /* eslint-disable @next/next/no-img-element -- a pixel sprite frame, scaled with sharp pixels */
 
-import { BEATS, between, clock, reached, useSeconds, useShowTime, type Beat } from "./laptop-show";
+import { useEffect, useRef, useState } from "react";
+import { BEATS, between, clock, reached, useShowTime, type Beat } from "./laptop-show";
+import {
+    BROWSER_X,
+    LAPSE,
+    SENT_AT,
+    TAB_ROOM,
+    TAB_X,
+    TABS,
+    cardClicks,
+    closedAt,
+    frozenIdle,
+    idleScene,
+    pointerAt,
+    preLapseShow,
+    tabWidth,
+    type Kind,
+    type Look,
+} from "./laptop-script";
 import ScaledTimer from "./scaled-timer";
 
 /**
@@ -24,132 +42,21 @@ import ScaledTimer from "./scaled-timer";
  * and the tabs it needed as Notes ticks it off, until one tab is left: the
  * submitted assignment.
  *
- * Real apps' layouts, never their names or marks. Sized in container-query units
+ * The pointer, its clicks and what they cause follow one script (laptop-script),
+ * so they never drift apart. Real apps' layouts, never their names or marks. Sized in container-query units
  * (cqw) of the screen (100 × 62.5), so it scales like a screenshot. Everything is
  * worked out from the show's clock (e), so a reduced-motion visitor (settled) sees
  * the finished screen. Exposed to assistive tech as one labelled image.
  */
 
-type Kind = "pdf" | "slides" | "video" | "doc" | "search" | "mail" | "cards" | "lms";
-type Tab = { title: string; host: string; icon: Kind; close: number };
-
-/**
- * The browser's tabs, left to right. `close` is when the time-lapse closes the tab
- * (ms into it). They close from the left, so the open tab is always the leftmost:
- * closing it opens its neighbour, as a browser does, and the next tab's close
- * button slides under the pointer.
- */
-const TABS: Tab[] = [
-    { title: "PSYC 101 Reviewer – Unit 3.pdf", host: "lms.university.edu", icon: "pdf", close: 1400 },
-    { title: "Lecture 6: Memory & Learning", host: "slides.example.com", icon: "slides", close: 1600 },
-    { title: "How Memory Works (in 5 Minutes)", host: "video.example.com", icon: "video", close: 1800 },
-    { title: "Summary: Why Breaks Help Memory", host: "docs.example.com", icon: "doc", close: 3350 },
-    { title: "spacing effect – Search", host: "search.example.com", icon: "search", close: 3550 },
-    { title: "Inbox (12)", host: "mail.university.edu", icon: "mail", close: 3750 },
-    { title: "Flashcards · PSYC 101", host: "cards.example.com", icon: "cards", close: 5150 },
-    { title: "Past Exam 2025.pdf", host: "lms.university.edu", icon: "pdf", close: 5350 },
-    { title: "Assignment 3 – Submit", host: "lms.university.edu", icon: "lms", close: Infinity },
-];
-const VIDEO_TAB = 2;
-
-/** When each task's work runs (ms into the time-lapse), between the tab closes. */
-const WORK = {
-    reviewer: [0, 1150],
-    summary: [1850, 3100],
-    cards: [3800, 4900],
-    submit: 5850,
-} as const;
-
 // The Notes checklist: the first two are done already; the rest tick off as each task finishes (ms into the time-lapse).
 const CHECKLIST: { item: string; at: number }[] = [
     { item: "Lecture 6 notes", at: -1 },
     { item: "Watch the memory video", at: -1 },
-    { item: "Finish the Unit 3 reviewer", at: TABS[0].close },
-    { item: "Write the 1-page summary", at: TABS[3].close },
-    { item: "Flashcards, round 2", at: TABS[6].close },
-    { item: "Submit Assignment 3", at: WORK.submit },
-];
-
-/*
- * Where things sit on the screen (cqw), for the pointer to aim at. The browser's
- * box is at (2.2, 4.4): a 4.2-high toolbar, then the tab bar (2.8 high), then the
- * page from PAGE_Y. Tabs share the tab bar equally, up to TAB_MAX each; a tab's
- * close button is at its left end, as in Safari.
- */
-const BROWSER_X = 2.2;
-const TAB_X = 2.7;
-const TAB_ROOM = 62;
-const TAB_MAX = 20;
-const TAB_Y = 10;
-const PAGE_Y = 11.4;
-const tabWidth = (open: number) => Math.min(TAB_ROOM / Math.max(open, 1), TAB_MAX);
-const tabCentre = (i: number) => ({ x: TAB_X + (i + 0.5) * tabWidth(TABS.length), y: TAB_Y });
-/** The leftmost tab's close button. */
-const CLOSE = { x: TAB_X + 1.05, y: TAB_Y };
-/** A point on the page, in screen cqw. */
-const onPage = (x: number, y: number) => ({ x: BROWSER_X + x, y: PAGE_Y + y });
-
-/*
- * The dock, centred: 7 apps, a divider, Pawse, a divider, the Trash (icons 4.4
- * wide, 1 apart, 0.8 padding; 51.5 in all). Pawse's centre is where the pointer
- * clicks, the push-in's origin and where Void leaps from (laptop-popouts --ox).
- */
-const AT_PAWSE = { x: 66.2, y: 58.5 };
-const READING = { x: 33, y: 33 };
-
-// Hit targets on the pages (see each page's layout).
-const AT_UP_NEXT = onPage(45, 19.6);
-const AT_TYPING = onPage(31, 21);
-const AT_KNOW = onPage(41, 31.2);
-const AT_SUBMIT = onPage(21, 31.3);
-
-/** The flashcards' steps in the time-lapse: term, definition, term, … (a Know click moves to the next term). */
-const CARD_STEPS = 10;
-
-type Pointer = "arrow" | "hand" | "text";
-type Way = { t: number; x: number; y: number; click?: boolean; pointer?: Pointer };
-
-/** The pointer's path through the time-lapse (ms into it): where it is from each time on, its look, and its clicks. */
-const LAPSE_PATH: Way[] = (() => {
-    const way: Way[] = [
-        // Scrolling the reviewer, fast.
-        { t: 0, ...READING },
-        { t: 500, x: READING.x + 1.5, y: READING.y + 1.5 },
-    ];
-    TABS.forEach((tab) => {
-        if (!Number.isFinite(tab.close)) return;
-        // Over to the leftmost tab's close button (the next tab slides under it), click.
-        way.push({ t: tab.close - 220, ...CLOSE }, { t: tab.close - 70, ...CLOSE, click: true });
-    });
-    // The summary: an I-beam resting in the page while it types.
-    way.push({ t: WORK.summary[0] + 40, ...AT_TYPING, pointer: "text" });
-    // The flashcards: flip, Know, flip, Know, …
-    const [from, to] = WORK.cards;
-    way.push({ t: from - 40, ...AT_KNOW, pointer: "hand" });
-    for (let s = 2; s < CARD_STEPS; s += 2) way.push({ t: from + ((to - from) * s) / CARD_STEPS - 60, ...AT_KNOW, pointer: "hand", click: true });
-    // The assignment: Submit.
-    way.push({ t: TABS[7].close + 200, ...AT_SUBMIT, pointer: "hand" }, { t: WORK.submit - 70, ...AT_SUBMIT, pointer: "hand", click: true });
-    return way.sort((a, b) => a.t - b.t);
-})();
-
-/**
- * Before Pawse: one step a second, round and round. Reading slowly, wandering up
- * to tabs it can't read, clicking off to the video and eyeing what's up next,
- * then back. `tab` is the tab hovered; `show` the tab open from that step on.
- */
-const IDLE: { x: number; y: number; tab?: number; click?: boolean; show?: number; pointer?: Pointer }[] = [
-    { x: 33, y: 31 },
-    { x: 34.5, y: 32.5 },
-    { x: 35.5, y: 33.5 },
-    { ...tabCentre(4), tab: 4 },
-    { ...tabCentre(6), tab: 6 },
-    { ...tabCentre(VIDEO_TAB), tab: VIDEO_TAB, click: true, show: VIDEO_TAB },
-    { x: 30, y: 26, show: VIDEO_TAB },
-    { ...AT_UP_NEXT, show: VIDEO_TAB, pointer: "hand" },
-    { ...AT_UP_NEXT, show: VIDEO_TAB, pointer: "hand" },
-    { ...tabCentre(0), tab: 0, click: true },
-    { x: 32, y: 30 },
-    { x: 34, y: 31 },
+    { item: "Finish the Unit 3 reviewer", at: closedAt(0) },
+    { item: "Write the 1-page summary", at: closedAt(3) },
+    { item: "Flashcards, round 2", at: closedAt(6) },
+    { item: "Submit Assignment 3", at: SENT_AT },
 ];
 
 /** The Clock timer before Pawse: where it started, and its length (for the ring). */
@@ -318,10 +225,19 @@ function RunningDot({ on = true }: { on?: boolean }) {
 /* ------------------------------------------------------------------ */
 
 /** A PDF as the browser shows it: grey surround, the page, and the floating page/zoom pill. */
-function PdfFrame({ children, page, pages }: { children: React.ReactNode; page: number; pages: number }) {
+function PdfFrame({ children, page, pages, scrolling = false }: { children: React.ReactNode; page: number; pages: number; scrolling?: boolean }) {
     return (
         <div className="absolute inset-0 bg-[#8C8C8C] overflow-hidden">
             {children}
+            {/* The overlay scrollbar, shown while scrolling (as on a Mac), its thumb at the page being read */}
+            {scrolling && (
+                <span className="absolute right-[0.4cqw] top-[0.6cqw] bottom-[0.6cqw] w-[0.8cqw]">
+                    <span
+                        className="absolute inset-x-0 h-[9%] rounded-full bg-black/45 transition-[top] duration-100 ease-linear"
+                        style={{ top: `${((page - 1) / (pages - 1)) * 91}%` }}
+                    />
+                </span>
+            )}
             <span className="absolute left-1/2 bottom-[1.6cqw] -translate-x-1/2 flex items-center gap-[1.2cqw] h-[2.8cqw] px-[1.4cqw] rounded-[0.8cqw] bg-[#3A3A3C]/85 text-[1cqw] text-white shadow-[0_0.3cqw_1cqw_rgb(0_0_0/0.3)]">
                 <span className="text-[1.3cqw] leading-none">−</span>
                 <span className="text-[1.3cqw] leading-none">+</span>
@@ -385,7 +301,7 @@ const REVIEWER_SHEET = (
 /** The reviewer, creeping by (before Pawse) or flying by (the time-lapse). */
 function ReviewerPage({ page, speed }: { page: number; speed: "slow" | "fast" | "still" }) {
     return (
-        <PdfFrame page={page} pages={12}>
+        <PdfFrame page={page} pages={12} scrolling={speed !== "still"}>
             <div className="absolute left-1/2 -translate-x-1/2 top-[1.6cqw] w-[40cqw]">
                 <div className={speed === "still" ? "" : `lp-pages ${speed === "fast" ? "is-fast" : ""}`}>
                     {REVIEWER_SHEET}
@@ -681,18 +597,21 @@ function DocPage({ p, settled }: { p: number; settled: boolean }) {
 }
 
 const CARDS = [
-    ["Sensory memory", "Holds what you see and hear for about a second."],
-    ["Short-term memory", "Holds about 7 items for 20–30 seconds."],
     ["Long-term memory", "Stores information for days to a lifetime."],
     ["Spacing effect", "Study spread out with breaks sticks better than cramming."],
     ["Retrieval practice", "Testing yourself to pull information back out."],
 ];
 
-/** Flashcards in the time-lapse: `step` goes term, definition, term, … (CARD_STEPS in all). */
-function CardsPage({ step }: { step: number }) {
-    const card = CARDS[Math.floor(step / 2) % CARDS.length];
-    const back = step % 2 === 1;
-    const count = 1 + Math.round((19 * step) / (CARD_STEPS - 1));
+/**
+ * The last three flashcards of round 2, `clicks` clicks in (laptop-script): a click
+ * on the card flips it to the definition, a click on Know moves to the next card.
+ */
+function CardsPage({ clicks }: { clicks: number }) {
+    const known = Math.floor(clicks / 2);
+    const done = known >= CARDS.length;
+    const card = CARDS[Math.min(known, CARDS.length - 1)];
+    const back = clicks % 2 === 1;
+    const count = 20 - CARDS.length + known;
     return (
         <div className="absolute inset-0 bg-[#F6F7FB] text-[#1D2433]">
             <div className="absolute inset-x-0 top-0 h-[3.4cqw] flex items-center gap-[1cqw] px-[2cqw] bg-white border-b-[0.08cqw] border-[#E6E8F0]">
@@ -704,13 +623,22 @@ function CardsPage({ step }: { step: number }) {
             <span className="absolute left-[2cqw] right-[2cqw] top-[4.4cqw] h-[0.4cqw] rounded-full bg-[#E1E4ED]">
                 <span className="block h-full rounded-full bg-[#7B61FF] transition-[width] duration-150" style={{ width: `${(count / 20) * 100}%` }} />
             </span>
+            {/* The card (the script's AT_CARD is in its lower middle) */}
             <div
-                key={step}
-                className="lp-flip absolute left-[12.5cqw] top-[6.6cqw] w-[38cqw] h-[20.4cqw] rounded-[1.2cqw] bg-white shadow-[0_0.5cqw_1.6cqw_rgb(40_50_90/0.15)] flex items-center justify-center px-[3cqw] text-center"
+                key={clicks}
+                className={`${clicks > 0 ? "lp-flip" : ""} absolute left-[12.5cqw] top-[6.6cqw] w-[38cqw] h-[20.4cqw] rounded-[1.2cqw] bg-white shadow-[0_0.5cqw_1.6cqw_rgb(40_50_90/0.15)] flex items-center justify-center px-[3cqw] text-center`}
             >
-                <span className="absolute left-[1.6cqw] top-[1.2cqw] text-[0.9cqw] font-semibold text-[#586380]">{back ? "Definition" : "Term"}</span>
-                <span className={back ? "text-[1.55cqw] leading-snug" : "text-[2.3cqw] font-bold"}>{back ? card[1] : card[0]}</span>
+                {done ? (
+                    <span className="text-[2cqw] font-bold text-[#18AE79]">Round 2 done: 20 / 20 ✓</span>
+                ) : (
+                    <>
+                        <span className="absolute left-[1.6cqw] top-[1.2cqw] text-[0.9cqw] font-semibold text-[#586380]">{back ? "Definition" : "Term"}</span>
+                        <span className={back ? "text-[1.55cqw] leading-snug" : "text-[2.3cqw] font-bold"}>{back ? card[1] : card[0]}</span>
+                        <span className="absolute inset-x-0 bottom-[1.2cqw] text-[0.85cqw] text-[#9AA1B5]">{back ? "Know it? Mark it below" : "Click the card to flip"}</span>
+                    </>
+                )}
             </div>
+            {/* Buttons (the script's AT_KNOW is Know's centre) */}
             <span className="absolute left-[14cqw] top-[29.4cqw] w-[16cqw] h-[3.6cqw] rounded-full border-[0.15cqw] border-[#F2994A] text-[#C4600F] text-[1.1cqw] font-semibold flex items-center justify-center">✗&nbsp; Still learning</span>
             <span className="absolute left-[33cqw] top-[29.4cqw] w-[16cqw] h-[3.6cqw] rounded-full bg-[#18AE79] text-white text-[1.1cqw] font-semibold flex items-center justify-center">✓&nbsp; Know</span>
         </div>
@@ -782,35 +710,89 @@ function AssignmentPage({ sent }: { sent: boolean }) {
 /* The desktop                                                         */
 /* ------------------------------------------------------------------ */
 
-/** The pointer: the arrow, the pointing hand (over a page's buttons), or the I-beam (in text). Its hotspot is at (0, 0). */
-function PointerArt({ pointer, click }: { pointer: Pointer; click: boolean }) {
+/**
+ * The pointer, moved every frame from the script (laptop-script) on the show's
+ * own clock, so it is exactly where the screen expects it: no CSS transitions to
+ * lag behind. Its looks (arrow, pointing hand, I-beam) all have their hotspot at
+ * (0, 0), where a click dips it. Paused while the screen is off-screen.
+ */
+function ScreenPointer({ playing, start, armed, off }: { playing: boolean; start: number; armed: number; off: boolean }) {
+    const boxRef = useRef<HTMLDivElement>(null);
+    const dipRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const box = boxRef.current;
+        const dip = dipRef.current;
+        if (off || !box || !dip) return;
+        const arts = dip.querySelectorAll<HTMLElement>("[data-look]");
+        let raf = 0;
+        let visible = true;
+        let shown: Look | null = null;
+        const frame = () => {
+            raf = 0;
+            const p = pointerAt(performance.now(), playing, start, armed);
+            box.style.transform = `translate(${p.x.toFixed(2)}cqw, ${p.y.toFixed(2)}cqw)`;
+            box.style.opacity = p.hidden ? "0" : "1";
+            dip.style.transform = p.press > 0 ? `scale(${(1 - 0.2 * p.press).toFixed(3)})` : "";
+            if (p.look !== shown) {
+                shown = p.look;
+                arts.forEach((a) => (a.style.display = a.dataset.look === p.look ? "block" : "none"));
+            }
+            if (visible) raf = requestAnimationFrame(frame);
+        };
+        const io = new IntersectionObserver(([entry]) => {
+            visible = !!entry?.isIntersecting;
+            if (visible && !raf) raf = requestAnimationFrame(frame);
+        });
+        io.observe(box.parentElement ?? box);
+        raf = requestAnimationFrame(frame);
+        return () => {
+            if (raf) cancelAnimationFrame(raf);
+            io.disconnect();
+        };
+    }, [playing, start, armed, off]);
+
     const shadow = "drop-shadow-[0_0.15cqw_0.2cqw_rgb(0_0_0/0.3)]";
-    if (pointer === "hand") {
-        return (
-            <svg viewBox="0 0 16 18" className={`block w-[3.4cqw] h-auto -translate-x-[37.5%] -translate-y-[8%] origin-[37.5%_8%] ${shadow} ${click ? "lp-click" : ""}`}>
-                <path
-                    d="M6 1.5c.8 0 1.4.6 1.4 1.4v5.2l.5-.1c.7-.2 1.4.2 1.6.9l.1.3.4-.1c.7-.2 1.4.2 1.6.9l.1.3.3-.1c.8-.2 1.6.3 1.7 1.1l.3 2.3c.2 1.6-.3 3.2-1.4 4.3l-.4.5H6.9l-.5-.6-3.8-4.6c-.5-.6-.4-1.5.2-2 .6-.4 1.4-.3 1.9.2l.9 1V2.9c0-.8.6-1.4 1.4-1.4z"
-                    fill="#fff"
-                    stroke="#111"
-                    strokeWidth="1"
-                    strokeLinejoin="round"
-                />
-            </svg>
-        );
-    }
-    if (pointer === "text") {
-        return (
-            <svg viewBox="0 0 8 18" className={`block w-[1.1cqw] h-auto -translate-x-1/2 -translate-y-1/2 ${shadow}`}>
-                <path d="M1.5 1.5h5M4 1.5v15M1.5 16.5h5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M1.5 1.5h5M4 1.5v15M1.5 16.5h5" fill="none" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
-            </svg>
-        );
-    }
     return (
-        <svg viewBox="0 0 12 17" className={`block w-[3.2cqw] h-auto origin-top-left ${shadow} ${click ? "lp-click" : ""}`}>
-            <path d="M1 1v13.2l3.3-3.2 2.3 5.1 2.3-1-2.3-5H11z" fill="#111" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
-        </svg>
+        <div ref={boxRef} aria-hidden="true" className={`absolute left-0 top-0 z-[5] transition-opacity duration-150 ${off ? "opacity-0" : ""}`}>
+            <div ref={dipRef} className="relative origin-top-left">
+                <svg data-look="arrow" viewBox="0 0 12 17" className={`absolute left-0 top-0 w-[3.2cqw] h-auto ${shadow}`}>
+                    <path d="M1 1v13.2l3.3-3.2 2.3 5.1 2.3-1-2.3-5H11z" fill="#111" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
+                </svg>
+                <svg data-look="hand" viewBox="0 0 16 18" style={{ display: "none" }} className={`absolute left-0 top-0 w-[3.4cqw] h-auto -translate-x-[37.5%] -translate-y-[8%] ${shadow}`}>
+                    <path
+                        d="M6 1.5c.8 0 1.4.6 1.4 1.4v5.2l.5-.1c.7-.2 1.4.2 1.6.9l.1.3.4-.1c.7-.2 1.4.2 1.6.9l.1.3.3-.1c.8-.2 1.6.3 1.7 1.1l.3 2.3c.2 1.6-.3 3.2-1.4 4.3l-.4.5H6.9l-.5-.6-3.8-4.6c-.5-.6-.4-1.5.2-2 .6-.4 1.4-.3 1.9.2l.9 1V2.9c0-.8.6-1.4 1.4-1.4z"
+                        fill="#fff"
+                        stroke="#111"
+                        strokeWidth="1"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+                <svg data-look="text" viewBox="0 0 8 18" style={{ display: "none" }} className={`absolute left-0 top-0 w-[1.1cqw] h-auto -translate-x-1/2 -translate-y-1/2 ${shadow}`}>
+                    <path d="M1.5 1.5h5M4 1.5v15M1.5 16.5h5" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+                    <path d="M1.5 1.5h5M4 1.5v15M1.5 16.5h5" fill="none" stroke="#111" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+            </div>
+        </div>
     );
+}
+
+/** Before Pawse, the idle scene (tab showing, tab hovered, whole seconds), from when the show was armed; held at `frozen` once set. */
+function useIdleScene(armed: number, frozen: number | null) {
+    const [scene, setScene] = useState<{ show: number; hover?: number; sec: number }>({ show: 0, sec: 0 });
+    useEffect(() => {
+        const tick = () => {
+            const t = frozen ?? performance.now() - armed;
+            const s = idleScene(t);
+            const sec = Math.max(0, Math.floor(t / 1000));
+            // Re-render only when something visible changes.
+            setScene((p) => (p.show === s.show && p.hover === s.hover && p.sec === sec ? p : { ...s, sec }));
+        };
+        tick();
+        if (frozen !== null) return;
+        const id = window.setInterval(tick, 40);
+        return () => window.clearInterval(id);
+    }, [armed, frozen]);
+    return scene;
 }
 
 /** The Clock app's timer: an orange ring running down around the time, the end time, Cancel and Pause. */
@@ -889,41 +871,24 @@ function NotesWindow({ ticked, settled }: { ticked: (t: number) => boolean; sett
 
 export default function LaptopDesktop() {
     const { beat, e, start, armed, settled } = useShowTime();
-    const sinceArmed = useSeconds(armed);
 
     const at = (b: Beat) => reached(beat, b);
     // ms into the time-lapse (negative before it).
     const lt = e < 0 ? -1 : e - BEATS.lapse;
     const lapsing = at("lapse");
+    const playing = e >= 0 || settled;
 
-    // Before Pawse: the idle wander, frozen where it was once the pointer heads for the dock.
-    const idleSec = at("toDock") ? Math.max(0, Math.floor((start + BEATS.toDock - armed) / 1000)) : sinceArmed;
-    const idle = IDLE[idleSec % IDLE.length];
+    // Before Pawse: the idle scene, frozen where it was once the pointer heads for the dock.
+    const idle = useIdleScene(armed, at("toDock") ? frozenIdle(start, armed) : null);
     // The Clock timer counts down from when the show was armed (wrapping, never stuck at 0:00), and stops when Pawse opens.
-    const plainLeft = PLAIN_FROM - (idleSec % (PLAIN_FROM - 60));
+    const plainLeft = PLAIN_FROM - (idle.sec % (PLAIN_FROM - 60));
 
     // The tabs still open; the leftmost is the one showing.
-    const open = TABS.filter((t) => !(lt >= t.close));
+    const open = TABS.filter((_, i) => !(lt >= closedAt(i)));
     const w = tabWidth(open.length);
-    const showing = at("leap") ? TABS.indexOf(open[0]) : (idle.show ?? 0);
+    const showing = lapsing || settled ? TABS.indexOf(open[0]) : at("leap") ? preLapseShow(e, start, armed) : idle.show;
     const tab = TABS[showing];
-    const hovered = !at("toDock") ? idle.tab : undefined;
-
-    // The pointer: where it is, how it looks, and its latest click (remounted to replay it).
-    let pointer: { x: number; y: number; pointer?: Pointer } = idle;
-    let clickKey = "move";
-    if (at("leap") && !lapsing) pointer = READING;
-    else if (at("toDock") && !at("leap")) {
-        pointer = AT_PAWSE;
-        if (at("open")) clickKey = "dock";
-    } else if (lapsing) {
-        LAPSE_PATH.forEach((way, i) => {
-            if (way.t > lt) return;
-            pointer = way;
-            if (way.click && lt - way.t < 300) clickKey = `lapse-${i}`;
-        });
-    } else if (idle.click) clickKey = `idle-${idleSec}`;
-    const look = pointer.pointer ?? "arrow";
+    const hovered = !at("toDock") ? idle.hover : undefined;
 
     // The screen pushes in on the dock while the pointer goes for Pawse, and eases back out as it opens.
     const pushed = at("toDock") && !at("leap") && !settled;
@@ -933,19 +898,18 @@ export default function LaptopDesktop() {
     const lapse = between(e, "lapse", "done");
     const minutes = 42 + Math.round(50 * lapse);
     const time = `${7 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")} PM`;
-    const page = 3 + Math.round(9 * span(lt, WORK.reviewer));
-    const step = Math.min(Math.floor(span(lt, WORK.cards) * CARD_STEPS), CARD_STEPS - 1);
+    const page = 3 + Math.round(9 * span(lt, LAPSE.reviewer));
     const ticked = (t: number) => t < 0 || lt >= t;
 
     let content: React.ReactNode;
     if (showing === 0) content = <ReviewerPage page={page} speed={settled ? "still" : lapsing ? "fast" : "slow"} />;
     else if (tab.icon === "slides") content = LECTURE_PAGE;
     else if (tab.icon === "video") content = VIDEO_PAGE;
-    else if (tab.icon === "doc") content = <DocPage p={span(lt, WORK.summary)} settled={settled} />;
+    else if (tab.icon === "doc") content = <DocPage p={span(lt, LAPSE.typing)} settled={settled} />;
     else if (tab.icon === "search") content = SEARCH_PAGE;
     else if (tab.icon === "mail") content = MAIL_PAGE;
-    else if (tab.icon === "cards") content = <CardsPage step={step} />;
-    else if (tab.icon === "lms") content = <AssignmentPage sent={lt >= WORK.submit} />;
+    else if (tab.icon === "cards") content = <CardsPage clicks={cardClicks(lt)} />;
+    else if (tab.icon === "lms") content = <AssignmentPage sent={lt >= SENT_AT} />;
     else content = PAST_EXAM;
 
     return (
@@ -1056,13 +1020,7 @@ export default function LaptopDesktop() {
                 </div>
 
                 {/* The pointer: wanders while studying slowly, opens Pawse, then races through the tasks */}
-                <div
-                    aria-hidden="true"
-                    className={`absolute left-0 top-0 z-[5] transition-[transform,opacity] ease-[cubic-bezier(.45,0,.25,1)] ${lapsing ? "duration-200" : "duration-[800ms]"} ${at("done") || settled ? "opacity-0" : ""}`}
-                    style={{ transform: `translate(${pointer.x}cqw, ${pointer.y}cqw)` }}
-                >
-                    <PointerArt key={`${look}-${clickKey}`} pointer={look} click={clickKey !== "move"} />
-                </div>
+                <ScreenPointer playing={playing} start={start} armed={armed} off={settled || at("done")} />
             </div>
         </div>
     );

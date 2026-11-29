@@ -1723,8 +1723,6 @@ body {
 /* A checklist item ticking off. */
 .lp-tick { animation: lp-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
 @keyframes lp-tick { from { transform: scale(1.6); } }
-.lp-click { animation: lp-click 0.25s ease-out; }
-@keyframes lp-click { 40% { transform: scale(0.8); } }
 /* The reviewer's pages scrolling by: two alike pages, so moving up by one (half
    the stack, a % of itself, which every browser animates on the compositor)
    loops seamlessly. Creeping while studying with the plain timer, flying in
@@ -1743,5 +1741,5 @@ body {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-click, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }
