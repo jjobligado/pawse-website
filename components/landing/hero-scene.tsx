@@ -281,7 +281,7 @@ function SunAndMoon() {
     return (
         <>
             {/* Sun: one body on its arc, its colour warming at morning and dusk (crossfaded) */}
-            <div className="absolute w-0 h-0" style={{ ...SUN_PATH, ...depth(15, "early", 0, true) }}>
+            <div className="absolute w-0 h-0" style={{ ...SUN_PATH, ...depth(10, "early", 0, true) }}>
                 {(["dawn", "morning", "day", "dusk"] as const).map(glow)}
                 {(["dawn", "morning", "day", "dusk"] as const).map((p) => (
                     <PixelArt
@@ -294,7 +294,7 @@ function SunAndMoon() {
             </div>
 
             {/* Night: the moon on its own arc (at dawn it is setting) */}
-            <div className="absolute w-0 h-0" style={{ ...MOON_PATH, ...depth(14, "lag", 0, true) }}>
+            <div className="absolute w-0 h-0" style={{ ...MOON_PATH, ...depth(9.5, "lag", 0, true) }}>
                 {glow("night")}
                 <div className={`${fade} ${show("night")} ${SHOW_IN.dawn}`}>
                     <PixelArt
@@ -500,7 +500,7 @@ function SkylineLayer({ part }: { part: "hills" | "town" }) {
     const town = part === "town";
     const fill = town ? "var(--sky-roof)" : "var(--sky-hill)";
     return (
-        <div className="absolute inset-0" style={town ? depth(3) : depth(5)}>
+        <div className="absolute inset-0" style={town ? depth(4) : depth(7)}>
             <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
                 <svg
                     viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
@@ -602,21 +602,21 @@ export function WindowSky({
             <SunAndMoon />
 
             {/* Far: small clouds, the plane and the birds */}
-            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s]" style={depth(12.5, "late", 2.5)}>
+            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s]" style={depth(9, "late", 2.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[96px] h-auto opacity-90" />
             </div>
-            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s]" style={depth(11, "lag", -1.5)}>
+            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s]" style={depth(8.5, "lag", -1.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[80px] h-auto opacity-80" />
             </div>
             {/* Now and then a plane crosses, high up (not at night) */}
-            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden" style={depth(13)}>
+            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden" style={depth(9)}>
                 <div className="relative">
                     <span className="absolute right-full top-[45%] mr-[2px] h-[2px] w-[90px] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.75))]" />
                     <PixelArt rows={PLANE} palette={{ B: "#7E98B8", W: "#DCE8F5" }} className="w-[30px] h-auto" />
                 </div>
             </div>
             {/* Birds: morning to dusk, none at night */}
-            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden" style={depth(11.5, "early", 3)}>
+            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden" style={depth(8, "early", 3)}>
                 <div className="flex gap-3 items-start">
                     <Bird className="w-[15px]" />
                     <Bird className="w-[12px] mt-2 [animation-delay:-180ms]" />
@@ -624,10 +624,10 @@ export function WindowSky({
             </div>
 
             {/* Nearer: the big clouds (still behind the hills and town, so they shift more than those) */}
-            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s]" style={depth(9, "lag", -2)}>
+            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s]" style={depth(7.5, "lag", -2)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[168px] lg:w-[196px] h-auto" />
             </div>
-            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s]" style={depth(8, "late", 1.5)}>
+            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s]" style={depth(7, "late", 1.5)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[140px] lg:w-[168px] h-auto" />
             </div>
 
