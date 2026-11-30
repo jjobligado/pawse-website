@@ -257,7 +257,7 @@ export default function ContactSection() {
                                             rows={5}
                                             value={message}
                                             onChange={(e) => updateMessage(e.target.value)}
-                                            placeholder="How can we help? For bugs, include what happened and your PAWSE version."
+                                            placeholder="Tell us what's on your mind. For bug reports, please include what happened and your PAWSE version."
                                             maxLength={5000}
                                             disabled={isSending}
                                             aria-required="true"
