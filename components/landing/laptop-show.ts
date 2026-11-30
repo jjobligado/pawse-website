@@ -115,6 +115,14 @@ export const laptopShow = {
     lift() {
         if (!landed) return;
         landed = false;
+        // Lifted before Pawse has opened (the screen still pushed in on the dock):
+        // back to before it played, so the screen isn't left frozen zoomed in;
+        // landing again plays it from the touch-down.
+        if (mode === "play" && vnow() - playAt < BEATS.leap) {
+            mode = "idle";
+            playAt = 0;
+            wasAway = false;
+        }
         update();
     },
     /** Whether enough of the laptop is on screen to watch. */
