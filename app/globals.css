@@ -226,7 +226,7 @@ body {
 
 /*
  * Hero scene (window, sill, laptop). One authored entrance: the sky settles,
- * the cats hop onto the sill, the laptop rises. Then only slow ambient drift.
+ * the laptop rises. Then only slow ambient drift.
  * All of it is transform/opacity, and every class starts with `animate-` so the
  * reduced-motion rule above freezes it in its final, visible state.
  */
@@ -243,30 +243,6 @@ body {
 
 .animate-hero-sky {
   animation: hero-sky-settle 0.9s var(--ease-emphasized) both;
-}
-
-/* A small hop: up, land with a squash, settle. Starts already near its spot. */
-@keyframes cat-hop {
-  0% {
-    opacity: 0;
-    transform: translateY(-18px) scale(0.96);
-  }
-  55% {
-    opacity: 1;
-    transform: translateY(2px) scale(1.04, 0.96);
-  }
-  80% {
-    transform: translateY(-1px) scale(0.99, 1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-cat-hop {
-  transform-origin: bottom center;
-  animation: cat-hop 0.6s var(--ease-emphasized) 0.6s both;
 }
 
 @keyframes hero-laptop-rise {

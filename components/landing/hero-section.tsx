@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { otherDownloads, usePlatform } from "@/hooks/use-platform";
 import { useSendToDesktop } from "@/hooks/use-send-to-desktop";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
-import SpriteCat from "./sprite-cat";
-import { Laptop, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
-import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
+import { Laptop, SillPlant, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
 import { laptopShow } from "./laptop-show";
@@ -1037,18 +1035,9 @@ export default function HeroSection() {
 
                     </div>
 
-                {/* The sill, where Ginger naps and Tux has his coffee: ambient cats that only loop their idle animation (no hover, click or action) */}
+                {/* The sill, with just the plant on it */}
                 <WindowSill className="z-30">
-                    {/* Cats from md, where the sill has room beside the laptop; on phones and small tablets they're left out so the scene doesn't feel cramped */}
-                    <div className="hidden md:block absolute bottom-[calc(100%-10px)] sm:bottom-[calc(100%-15px)] lg:bottom-[calc(100%-20px)] xl:bottom-[calc(100%-22px)] left-[1.5%] lg:left-[4%] animate-cat-hop [animation-delay:0.95s]">
-                        <SillShadow />
-                        <SpriteCat {...CATS.ginger} interactive={false} className={GINGER_SIZE} />
-                    </div>
                     <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[64px] h-auto" />
-                    <div className="hidden md:block absolute bottom-[calc(100%-9px)] sm:bottom-[calc(100%-14px)] lg:bottom-[calc(100%-20px)] xl:bottom-[calc(100%-22px)] right-[1.5%] xl:right-[6.5%] animate-cat-hop [animation-delay:1.12s]">
-                        <SillShadow />
-                        <SpriteCat {...CATS.tux} interactive={false} className={CAT_SIZE} />
-                    </div>
                 </WindowSill>
                 {/*
                   Light from the window spilling onto the wall below the sill, tinted by
