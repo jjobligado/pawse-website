@@ -342,9 +342,9 @@ function Stars() {
  *
  * The curves (see useWindowLook):
  * - even:  the plain look, in step with the scroll;
- * - early: reacts mostly while the window is near the middle of the screen;
- * - late:  hardly moves at first, then catches up toward the edges;
- * - lag:   the plain look, eased, so it trails the scroll a little and settles.
+ * - early: moves more while the window is near the middle of the screen;
+ * - late:  moves less at first, then catches up toward the edges;
+ * - lag:   the plain look, eased and capped, so it trails the scroll a touch.
  *
  * Anything new in the view should take a `depth()` of its own. Things on the
  * glass itself (prints, glints) are not in the view and do not shift.
@@ -361,9 +361,11 @@ const CURVE_VAR: Record<Curve, string> = {
  * The style that shifts one thing in the view by its depth (cqh), curve and
  * sideways drift (cqw). With `sinkOnly` it only moves down, never up, for the
  * sun and moon: an upward shift would push them under the top of the window.
+ * The sink variants ease in past the middle (see sink()) rather than starting
+ * with a kink.
  */
 function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false): React.CSSProperties {
-    const look = sinkOnly ? `max(var(${CURVE_VAR[curve]}, 0), 0)` : `var(${CURVE_VAR[curve]}, 0)`;
+    const look = `var(${CURVE_VAR[curve]}${sinkOnly ? "-sink" : ""}, 0)`;
     return {
         translate: `${drift ? `calc(${look} * ${drift}cqw)` : "0"} calc(${look} * ${d}cqh)`,
         willChange: "translate",
@@ -371,10 +373,30 @@ function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false): R
 }
 
 /**
+ * How long (s) --look-lag takes to close most of the gap (time constant), and
+ * the most it may trail --look. Lenis already smooths the page, so the lag is
+ * kept short and capped: it adds a touch of give, never a glide after you stop.
+ */
+const LAG_TIME = 0.08;
+const LAG_MAX = 0.05;
+
+/**
+ * For the sun and moon (which only sink): 0 above the middle, then a soft
+ * quadratic start over SINK_EASE of look before following it at full rate,
+ * so they ease into motion instead of starting with a jolt.
+ */
+const SINK_EASE = 0.2;
+const sink = (x: number) => (x <= 0 ? 0 : x < SINK_EASE ? (x * x) / (2 * SINK_EASE) : x - SINK_EASE / 2);
+
+/**
  * Keeps the look variables on `ref` in step with the window's place on the
  * screen: --look and its two curves are written in the frame the page moves,
  * and --look-lag eases after them in one rAF loop that stops once it has
  * caught up, so a still page costs nothing.
+ *
+ * The curves are blended with the plain look so no element ever moves much
+ * faster or slower than the scroll (early: 1.5x at the middle, 0.5x at the
+ * edges; late: 0.7x to 1.6x). Steeper curves made the sky skid on fast scrolls.
  */
 function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
     useEffect(() => {
@@ -383,15 +405,27 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
 
         let frame = 0;
         let lagFrame = 0;
+        let lastTime = 0;
         let visible = false;
         let look = 0;
         let lag = 0;
-        const ease = () => {
-            lag += (look - lag) * 0.09;
+        const writeLag = () => {
+            el.style.setProperty("--look-lag", lag.toFixed(4));
+            el.style.setProperty("--look-lag-sink", sink(lag).toFixed(4));
+        };
+        const ease = (now: number) => {
+            // Time-based, so it behaves the same at 60Hz and 120Hz
+            const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
+            lastTime = now;
+            lag += (look - lag) * (1 - Math.exp(-dt / LAG_TIME));
+            lag = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
             const settled = Math.abs(look - lag) < 0.0005;
             if (settled) lag = look;
-            el.style.setProperty("--look-lag", lag.toFixed(4));
-            lagFrame = settled ? 0 : requestAnimationFrame(ease);
+            writeLag();
+            if (settled) {
+                lagFrame = 0;
+                lastTime = 0;
+            } else lagFrame = requestAnimationFrame(ease);
         };
         const apply = () => {
             frame = 0;
@@ -401,9 +435,18 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
             // -1 just below the screen, 0 centred, 1 just above it
             look = Math.min(1, Math.max(-1, (half - (rect.top + rect.height / 2)) / (half + rect.height / 2)));
             const out = 1 - (1 - Math.abs(look)) ** 2;
+            const early = 0.5 * look + 0.5 * Math.sign(look) * out;
             el.style.setProperty("--look", look.toFixed(4));
-            el.style.setProperty("--look-early", (Math.sign(look) * out).toFixed(4));
-            el.style.setProperty("--look-late", (look ** 3).toFixed(4));
+            el.style.setProperty("--look-sink", sink(look).toFixed(4));
+            el.style.setProperty("--look-early", early.toFixed(4));
+            el.style.setProperty("--look-early-sink", sink(early).toFixed(4));
+            el.style.setProperty("--look-late", (0.7 * look + 0.3 * look ** 3).toFixed(4));
+            // Clamp the lag at once, so even a sudden jump never leaves it far behind
+            const clamped = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
+            if (clamped !== lag) {
+                lag = clamped;
+                writeLag();
+            }
             if (!lagFrame) lagFrame = requestAnimationFrame(ease);
         };
         const schedule = () => {
