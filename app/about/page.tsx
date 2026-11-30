@@ -125,7 +125,7 @@ export default function AboutPage() {
                         />
                         <IdleCat
                             src="/sprites/tux-body-idle-sheet.png"
-                            frames={4}
+                            frames={5}
                         />
                         <IdleCat
                             src="/sprites/void-body-idle-sheet.png"

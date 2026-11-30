@@ -1412,7 +1412,6 @@ body {
 .at-option.is-hot { filter: brightness(0.95); }
 .at-option.is-down, .at-btn.is-down, .at-ctl.is-down { transform: scale(0.95); }
 
-@keyframes at-idle-4 { to { background-position: -256px 0; } }
 @keyframes at-idle-5 { to { background-position: -320px 0; } }
 /* Break strips, played once (Void 7, Ginger 9, Tux 10 frames) */
 @keyframes at-strip-7 { to { background-position: -448px 0; } }
