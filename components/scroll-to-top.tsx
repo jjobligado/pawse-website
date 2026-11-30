@@ -12,13 +12,14 @@ import { jumpToTop } from "@/lib/smooth-scroll";
  */
 export default function ScrollToTop() {
     const pathname = usePathname();
-    const isFirstRender = useRef(true);
+    // The path last scrolled for. Compared rather than a "first run" flag, so a
+    // repeated effect run (React's dev double-invoke) on a refresh isn't taken for
+    // a page change and doesn't undo the browser's restored scroll.
+    const lastPath = useRef(pathname);
 
     useEffect(() => {
-        if (isFirstRender.current) {
-            isFirstRender.current = false;
-            return;
-        }
+        if (lastPath.current === pathname) return;
+        lastPath.current = pathname;
         if (window.location.hash) return;
         jumpToTop();
     }, [pathname]);

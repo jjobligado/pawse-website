@@ -1369,6 +1369,8 @@ body {
 .at-win.is-cat.is-hover .at-time { opacity: 1; }
 .at-win.is-cat.is-hover .at-sprite { filter: blur(4px); }
 .at-win.is-timer .at-time { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; transition: filter 250ms ease, opacity 250ms ease; }
+/* The pixel font leaves room after each glyph, so centred digits sit a little left: nudge them back. */
+.at-win.is-timer .at-digits { translate: 0.055em 0; }
 .at-win.is-timer.is-hover .at-time { filter: blur(3px); opacity: 0.45; }
 .at-win.is-cat .at-controls,
 .at-win.is-timer .at-controls {
@@ -1660,4 +1662,84 @@ body {
   .desk-dust.is-puffing > span {
     animation: desk-dust 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) both;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero laptop show (laptop-desktop, laptop-popouts, laptop-show)      */
+/* ------------------------------------------------------------------ */
+
+/* On the screen: Pawse's icon launching, the cursor, the checklist */
+
+/* The visitor paused the show: every looping animation on the screen holds still. */
+.lp-paused *, .lp-paused { animation-play-state: paused !important; }
+/* Pawse's dock icon launching (laptop-popouts): pressed, then three hops; a cat
+   is flung out at each peak (20%, 50%, 78% of 1.3s: its FLING_AT). */
+.lp-fling { animation: lp-fling 1.3s ease-out both; }
+@keyframes lp-fling {
+  0% { transform: scale(0.88); filter: brightness(0.75); animation-timing-function: ease-out; }
+  8% { transform: none; filter: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { transform: translateY(-40%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(-34%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { transform: translateY(-26%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { transform: none; }
+}
+/* Pawse's icon catching a cat as it hops back in: a dip and a little bounce. */
+.lp-catch { animation: lp-catch 0.45s ease-out both; }
+@keyframes lp-catch {
+  0% { transform: none; }
+  30% { transform: scale(1.08, 0.82); }
+  65% { transform: translateY(-14%); }
+  100% { transform: none; }
+}
+/* Landing on its spot: a squash, then a little stretch back up. */
+.lp-land { animation: lp-land 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.2) both; }
+@keyframes lp-land {
+  0% { transform: scale(1.14, 0.8); }
+  55% { transform: scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+/* Pawse's name in the dock riding the icon's three launch hops (lp-fling: 40%,
+   34% and 26% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
+.lp-label-launch { animation: lp-label-launch 1.3s both; }
+@keyframes lp-label-launch {
+  0%, 8% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { translate: -50% -2.38cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { translate: -50% -2.02cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { translate: -50% -1.55cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { translate: -50% 0; }
+}
+/* Confetti from the Submit button: bursts up and out, then tumbles down and fades. */
+.lp-confetti { opacity: 0; animation-name: lp-confetti; animation-fill-mode: both; }
+@keyframes lp-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  25% { opacity: 1; transform: translate(calc(var(--dx) * 0.7), var(--up)) rotate(calc(var(--spin) * 0.3)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) + var(--fall))) rotate(var(--spin)) rotateX(540deg); }
+}
+/* A checklist item ticking off. */
+.lp-tick { animation: lp-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes lp-tick { from { transform: scale(1.6); } }
+/* The reviewer's pages scrolling by: two alike pages, so moving up by one (half
+   the stack, a % of itself, which every browser animates on the compositor)
+   loops seamlessly. Creeping while studying with the plain timer, flying in
+   the time-lapse. */
+.lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
+.lp-pages.is-fast { animation-duration: 0.3s; }
+@keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
+/* The video playing on (before Pawse, while it distracts). */
+.lp-video-progress { transform-origin: left; transform: scaleX(0.34); animation: lp-video-progress 60s linear both; }
+@keyframes lp-video-progress { from { transform: scaleX(0.34); } to { transform: scaleX(1); } }
+/* The text caret in the summary. */
+.lp-caret { animation: lp-caret 1s steps(1) infinite; }
+@keyframes lp-caret { 50% { opacity: 0; } }
+/* The next flashcard flipping in. */
+.lp-flip { animation: lp-flip 0.18s ease-out both; }
+@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }

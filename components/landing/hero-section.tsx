@@ -8,6 +8,9 @@ import SpriteCat from "./sprite-cat";
 import { Laptop, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
 import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
 import LaptopDesktop from "./laptop-desktop";
+import LaptopPopouts from "./laptop-popouts";
+import LaptopControl from "./laptop-control";
+import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
 import { onSmoothScroll } from "@/lib/smooth-scroll";
@@ -137,6 +140,17 @@ const PITCH_END = 77;
 
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
+/**
+ * The laptop show (laptop-show) starts as the laptop touches down on the mat, with
+ * the dust puff: SHOW_AFTER_DUST ms after it (0: at once), so the pointer goes for
+ * Pawse the moment it lands. It doesn't wait for the scroll to finish the press
+ * and rebound, so it starts even if the visitor stops scrolling right at touch-down.
+ */
+const SHOW_AFTER_DUST = 0;
+/** Landing progress below touch-down at which the laptop counts as lifted off (so a tiny scroll back doesn't pause it). */
+const LIFT_GAP = 0.02;
+/** Share of the laptop on screen for its show to run (it pauses below this). */
+const SHOW_VISIBLE = 0.35;
 
 /**
  * The landing progress at which the laptop is within CONTACT_GAP px of the mat.
@@ -347,12 +361,22 @@ export default function HeroSection() {
         // With reduced motion nothing moves (--land is 0 and the sky stays put), but the
         // deck is still fitted to the desk below.
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // The laptop show (laptop-show): with reduced motion it is simply already done.
+        if (reduceMotion) laptopShow.settle();
 
         let frame = 0;
         let lastScroll = -1;
         // The dust puff: the last landing progress seen, and whether it may play again.
         let lastProgress = Number.NaN;
         let puffArmed = true;
+        // When the dust last puffed (performance.now(); 0: not this landing), and the
+        // pending start of the laptop show, if it is waiting for the dust.
+        let puffedAt = 0;
+        let showTimer = 0;
+        const cancelShow = () => {
+            if (showTimer) window.clearTimeout(showTimer);
+            showTimer = 0;
+        };
         // Landing progress at touch-down (see contactProgress), set with the landing.
         let touchDown = 1;
         // How far the laptop is lowered onto the desk (the section's --land; 0 on phones).
@@ -669,9 +693,28 @@ export default function HeroSection() {
                 if (unclamped < PUFF_REARM) puffArmed = true;
                 if (puffArmed && lastProgress < touchDown && unclamped >= touchDown) {
                     puffArmed = false;
+                    puffedAt = performance.now();
                     puffDust(laptop, sc * laptopZoom);
                 }
                 lastProgress = unclamped;
+                // The laptop show plays (or resumes) once the laptop has settled on the
+                // mat and the dust has puffed (straight away if it landed without a
+                // puff, e.g. the page opened scrolled past it). As soon as the laptop
+                // lifts off again it pauses, keeping its state, and Void hops home.
+                if (unclamped >= touchDown) {
+                    if (!showTimer) {
+                        const wait = puffedAt ? puffedAt + SHOW_AFTER_DUST - performance.now() : 0;
+                        if (wait <= 0) laptopShow.land();
+                        else showTimer = window.setTimeout(() => {
+                            showTimer = 0;
+                            laptopShow.land();
+                        }, wait);
+                    }
+                } else if (unclamped < touchDown - LIFT_GAP) {
+                    cancelShow();
+                    laptopShow.lift();
+                    if (unclamped < PUFF_REARM) puffedAt = 0;
+                }
             }
 
             const cast = castShadowRef.current;
@@ -711,6 +754,19 @@ export default function HeroSection() {
         const observer = new ResizeObserver(handleResize);
         if (sectionRef.current) observer.observe(sectionRef.current);
 
+        // The laptop show only runs while enough of the laptop is on screen to
+        // watch (it pauses off-screen). Without a landing, being in view is landing.
+        const showObserver = new IntersectionObserver(
+            ([entry]) => {
+                if (!entry) return;
+                const watchable = entry.intersectionRatio >= SHOW_VISIBLE;
+                laptopShow.setVisible(watchable);
+                if (land <= 0 && !reduceMotion && watchable) laptopShow.land();
+            },
+            { threshold: [0, SHOW_VISIBLE] },
+        );
+        if (laptopParallaxRef.current) showObserver.observe(laptopParallaxRef.current);
+
         readLand();
         apply();
         // Lenis moves the page inside its own animation frame: update in that same
@@ -722,6 +778,8 @@ export default function HeroSection() {
         return () => {
             unsubscribe();
             observer.disconnect();
+            showObserver.disconnect();
+            cancelShow();
             window.removeEventListener("scroll", handleScroll);
             window.removeEventListener("resize", handleResize);
             if (frame) window.cancelAnimationFrame(frame);
@@ -1018,6 +1076,10 @@ export default function HeroSection() {
                         </Laptop>
                     </div>
                 </div>
+                {/* Pawse popping out around the laptop once it lands */}
+                <LaptopPopouts />
+                {/* Pause / Play / Replay for the laptop demo, on the mat under the laptop */}
+                <LaptopControl />
                 {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
                 <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
                     {DUST.map((g, i) => (
@@ -1083,7 +1145,8 @@ export default function HeroSection() {
                 */}
                 <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
                 <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div data-desk-mat className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                    {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
                         <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525)" surface="felt" />
