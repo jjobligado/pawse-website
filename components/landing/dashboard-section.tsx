@@ -5,10 +5,10 @@ import Section, { SECTION_GAP } from "./section";
 import { SectionHeader, SectionSubtitle, SectionTitle } from "./section-heading";
 
 const FEATURES = [
-    "Total focus time, counted for you",
-    "Every session you finish",
-    "Your most-picked companion",
-    "The days you focus best",
+    "See how today's focus compares to your average.",
+    "Keep a streak going by focusing a little every day.",
+    "Find out which companion you choose most often.",
+    "Spot the days of the week when you focus best.",
 ];
 
 export default function DashboardSection() {
