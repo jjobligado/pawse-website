@@ -66,12 +66,24 @@ const PLAIN_LENGTH = 25 * 60;
 const SESSION = 50 * 60;
 const BREAK = 10 * 60;
 
-/** Seconds left on Pawse's clock, `e` ms into the show: a session that races to 0, then the break. */
+/** The last seconds Pawse's timer counts down (readably) once the work is done. */
+const FINAL_SECONDS = 10;
+/** How long it holds at 00:00 (its notification sliding in) before the break starts. */
+const ZERO_HOLD = 1800;
+
+/**
+ * Seconds left on Pawse's clock, `e` ms into the show: real time until the
+ * time-lapse, racing through it to FINAL_SECONDS left as the work finishes, then
+ * counting those down to exactly 00:00 at the done beat, holding there, then the break.
+ */
 function pawseLeft(e: number) {
     const raced = SESSION - (BEATS.lapse - BEATS.leap) / 1000;
     if (e < BEATS.lapse) return SESSION - Math.max(0, e - BEATS.leap) / 1000;
-    if (e < BEATS.done) return raced * (1 - between(e, "lapse", "done"));
-    return BREAK - (e - BEATS.done) / 1000;
+    const lt = e - BEATS.lapse;
+    if (lt < LAPSE.countdown) return FINAL_SECONDS + (raced - FINAL_SECONDS) * (1 - lt / LAPSE.countdown);
+    if (e < BEATS.done) return FINAL_SECONDS * (1 - (lt - LAPSE.countdown) / (LAPSE.length - LAPSE.countdown));
+    if (e < BEATS.done + ZERO_HOLD) return 0;
+    return BREAK - (e - BEATS.done - ZERO_HOLD) / 1000;
 }
 
 const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
@@ -957,8 +969,6 @@ export default function LaptopDesktop() {
     // ms into the time-lapse (negative before it).
     const lt = e < 0 ? -1 : e - BEATS.lapse;
     const lapsing = at("lapse");
-    // Void has hopped home into the dock icon while the laptop is lifted off the desk.
-    const voidHome = at("leap") && !show.landed && !settled;
 
     // Before Pawse: the idle scene, frozen where it was once the pointer heads for the dock.
     const idle = useIdleScene(at("toDock") ? frozenIdle(show.playAt) : null, show.running);
@@ -1080,12 +1090,14 @@ export default function LaptopDesktop() {
                 {/* Pawse's small timer (Timer Only) takes the Clock timer's place once it opens */}
                 <ScaledTimer
                     mode="timer"
-                    seconds={Math.ceil(pawseLeft(e))}
+                    seconds={settled ? 0 : Math.ceil(pawseLeft(e))}
                     fish={at("done") ? 1 : 0}
                     animate={!settled}
                     className={`absolute left-[71cqw] top-[43cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45)] transition-[opacity,transform] duration-500 ${at("leap") ? "" : "opacity-0 scale-90"}`}
                 />
                 <ClockTimer left={plainLeft} gone={at("leap")} />
+                {/* Where the cats come out of Pawse, on the screen (filled by laptop-popouts) */}
+                <div data-lp-screen-cats className="absolute inset-0 z-[2] pointer-events-none" />
 
                 {/* Dock, centred (AT_PAWSE is measured from these sizes) */}
                 <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/35 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.55),inset_0_0.08cqw_0_rgb(255_255_255/0.7)]">
@@ -1107,7 +1119,7 @@ export default function LaptopDesktop() {
                         </span>
                         <span className={`block origin-bottom transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[0.8cqw] scale-[1.35]" : ""}`}>
                             <span
-                                className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${voidHome ? "lp-catch" : at("open") && !settled ? "lp-launch" : ""}`}
+                                className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${at("open") && !settled ? "lp-launch" : ""}`}
                             />
                         </span>
                         <RunningDot on={at("open")} />

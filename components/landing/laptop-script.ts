@@ -81,8 +81,10 @@ export const LAPSE = {
     cards: [4150, 4490, 4830, 5170, 5510, 5850],
     /** Submit is pressed. */
     submit: 6850,
-    /** The whole time-lapse; the show's done beat follows it. */
-    length: 7400,
+    /** After Submit, Pawse's timer stops racing and counts its last seconds down to 00:00 (the done beat). */
+    countdown: 7150,
+    /** The whole time-lapse; the show's done beat follows it (BEATS.done = BEATS.lapse + length). */
+    length: 8600,
 };
 
 /**
@@ -267,6 +269,9 @@ export function pointerAt(v: number, playAt: number | null): PointerState {
     const from = idlePointer(t0);
     return walk(showPath(idleScene(t0).show !== 0), v - playAt, { ...from, press: 0, hidden: false });
 }
+
+/** In development: the done beat must follow the time-lapse. */
+if (process.env.NODE_ENV !== "production" && BEATS.done !== BEATS.lapse + LAPSE.length) console.warn("laptop-script: BEATS.done should be BEATS.lapse + LAPSE.length");
 
 /** In development: warn if a stop leaves before the previous click's press is over (the click would barely show). */
 if (process.env.NODE_ENV !== "production") {
