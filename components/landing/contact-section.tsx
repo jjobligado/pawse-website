@@ -142,8 +142,9 @@ export default function ContactSection() {
                         Contact Us
                     </SectionTitle>
                     <SectionSubtitle className="max-w-[420px] text-center lg:text-left text-balance">
-                        Have questions, feedback, or need support? Reach out and our
-                        team will get back to you.
+                        Questions, feedback of any kind, or a collaboration idea?
+                        We&apos;d love to hear it all. Send us a message and we&apos;ll
+                        reply by email.
                     </SectionSubtitle>
 
                     <EmailNote className="hidden lg:block pt-2" />
