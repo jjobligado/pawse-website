@@ -845,7 +845,7 @@ export default function HeroSection() {
 
                 {/* Download Options */}
                 <div id="hero-cta" className="sm:relative scroll-mt-24 w-full -mx-6 md:-mx-10 pt-2 flex flex-col justify-center items-center gap-4 animate-hero-fade-up-3">
-                    {/* CTA row: Download button with Tux beside it */}
+                    {/* CTA row: Download button */}
                     <div className="relative w-full max-w-chrome flex items-center justify-center">
                         <div className="relative inline-flex items-center justify-center">
                             {/* Plain <a>, not next/link: Link prefetches its href as a page, but installers are files */}
@@ -1035,7 +1035,11 @@ export default function HeroSection() {
 
                     </div>
 
-                {/* The sill, with just the plant on it */}
+                {/*
+                  The sill, with just the plant on it. No cats on the hero sill (user
+                  decision, Dec 1): don't add SpriteCat or SillShadow back here. The
+                  download banner's sill keeps its cats.
+                */}
                 <WindowSill className="z-30">
                     <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[64px] h-auto" />
                 </WindowSill>
