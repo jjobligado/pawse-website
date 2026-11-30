@@ -93,7 +93,7 @@ const CATS: Cat[] = [
         sx: 81.5,
         peek: 500,
         jump: 1500,
-        spots: [{ on: "deck", x: 85, y: 80, w: 0.18, show: "block" }],
+        spots: [{ on: "deck", x: 85, y: 80, w: 0.155, show: "block" }],
     },
     {
         cat: "ginger",
@@ -104,8 +104,8 @@ const CATS: Cat[] = [
         peek: 640,
         jump: 1900,
         spots: [
-            { on: "mat", x: 5, y: 52, w: 0.16, show: "hidden sm:block" },
-            { on: "deck", x: 15, y: 80, w: 0.17, show: "sm:hidden" },
+            { on: "mat", x: 6, y: 52, w: 0.19, show: "hidden sm:block" },
+            { on: "deck", x: 15, y: 80, w: 0.15, show: "sm:hidden" },
         ],
     },
     {
@@ -117,8 +117,8 @@ const CATS: Cat[] = [
         peek: 780,
         jump: 2300,
         spots: [
-            { on: "mat", x: 95, y: 52, w: 0.16, show: "hidden sm:block" },
-            { on: "deck", x: 52, y: 80, w: 0.14, show: "sm:hidden" },
+            { on: "mat", x: 94, y: 52, w: 0.19, show: "hidden sm:block" },
+            { on: "deck", x: 52, y: 80, w: 0.15, show: "sm:hidden" },
         ],
     },
 ];
@@ -383,8 +383,6 @@ export default function LaptopPopouts() {
                                                 style={{
                                                     width: `calc(var(--lw) * ${s.w})`,
                                                     left: `calc(var(--lw) * ${-s.w / 2})`,
-                                                    // The sprites' feet sit a little above the frame's bottom edge.
-                                                    marginBottom: `calc(var(--lw) * ${-s.w * 0.06})`,
                                                     transform: `rotateX(calc(-1 * ${surface === "deck" ? "var(--deck-pitch, var(--pitch, 68deg))" : "var(--pitch, 68deg)"}))`,
                                                 }}
                                             >
