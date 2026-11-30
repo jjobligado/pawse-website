@@ -1,7 +1,7 @@
 /**
  * The hero's "room": a window onto the sky with a sill in front, and the
- * visitor's laptop peeking up from below. Pixel art is used for the things the
- * cats would see (clouds, sun, birds, skyline, plant); the room itself (frame,
+ * visitor's laptop peeking up from below. Pixel art is used for the view and the
+ * sill's plant (clouds, sun, birds, skyline, plant); the room itself (frame,
  * sill, laptop) is drawn smooth, so the pixel world reads as the view outside.
  *
  * Every pixel graphic here is authored as a character grid and rendered as
@@ -626,7 +626,7 @@ export const FRAME = {
 /**
  * Soft paw prints left on the glass of the open panels (from lg up). They sit in
  * the panel's own plane, so they swing with it. Decoration: they only fade in,
- * after the cats have landed on the sill.
+ * once the window has settled.
  */
 const PANEL_PRINTS = [
     { x: 30, y: 46, rot: -14, big: true, delay: 1.7 },
@@ -727,7 +727,7 @@ function Hinge({ side, at }: { side: "left" | "right"; at: "top" | "bottom" }) {
  * The window, at every screen size: a walnut frame around the whole sky (head
  * under the header, jambs at the edges, a bottom rail on the sill) with its two
  * casement panels opened out on iron hinges. The middle is open air, so nothing
- * crosses the copy. The sill is drawn by the hero, since the cats sit on it.
+ * crosses the copy. The sill is drawn by each scene, since what sits on it differs.
  */
 export function WindowFrame({ alwaysOpen = false }: { alwaysOpen?: boolean } = {}) {
     const jamb = "absolute inset-y-0 w-[clamp(9px,1.45vw,20px)] wood-v";
@@ -788,8 +788,9 @@ function Bird({ className = "" }: { className?: string }) {
 /**
  * The window sill: a deep walnut board, a little wider than the window, seen
  * slightly from above (its top, lit by the window, then its rounded front edge),
- * casting a shadow on the wall. `children` sit on it (cats, plant), positioned
- * against the board.
+ * casting a shadow on the wall. `children` sit on it, positioned against the
+ * board: the plant in the hero (no cats there, decided Dec 1), the plant and the
+ * three cats in the download banner.
  */
 export function WindowSill({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
     return (
@@ -804,7 +805,7 @@ export function WindowSill({ children, className = "" }: { children?: React.Reac
     );
 }
 
-/** Soft contact shadow under a cat sitting on the sill. */
+/** Soft contact shadow under a cat sitting on the sill (download banner only). */
 export function SillShadow() {
     return (
         <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 bottom-[3px] sm:bottom-1 lg:bottom-1.5 w-3/4 h-2 sm:h-2.5 lg:h-3 rounded-[50%] bg-[rgb(40_20_10/0.3)] blur-[2px]" />
