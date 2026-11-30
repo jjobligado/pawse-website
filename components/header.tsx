@@ -99,7 +99,7 @@ export default function Header() {
                 <HomeLink className="flex items-center gap-2 sm:gap-2.5 shrink-0 rounded transition-[translate,opacity] duration-(--duration-short) ease-out motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4">
                     <Image
                         src="/images/logo.png"
-                        alt="Pawse Logo"
+                        alt=""
                         width={216}
                         height={156}
                         className="h-[17px] sm:h-[21px] w-auto object-contain [image-rendering:pixelated]"
@@ -108,6 +108,7 @@ export default function Header() {
                     <span className="font-pixel text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
                         PAWSE
                     </span>
+                    <span className="sr-only"> home</span>
                 </HomeLink>
 
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}

@@ -134,7 +134,7 @@ export default function Footer() {
 
                             <p className={`mt-3 text-body-sm leading-relaxed text-pretty transition-colors duration-1000 ${metaText}`}>
                                 A calm Pomodoro timer for your desktop, with a pixel cat
-                                who works alongside you. Free and offline.
+                                who focuses alongside you. Free to download, and works offline.
                             </p>
 
                             <FooterLink

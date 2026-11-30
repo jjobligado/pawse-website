@@ -153,7 +153,7 @@ export default function ContactSection() {
                 <div className="w-full lg:w-[60%] max-w-[760px] mx-auto lg:mx-0 flex flex-col gap-8 md:gap-10">
                     <div className="flex flex-col gap-4">
                         <h3 className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-ink-soft">
-                            Send a message
+                            Send Us a Message
                         </h3>
 
                         {status.state === "sent" ? (
@@ -175,7 +175,7 @@ export default function ContactSection() {
                                     tabIndex={-1}
                                     className="font-pixel text-2xl font-semibold text-ink focus:outline-none"
                                 >
-                                    Message sent
+                                    Message Sent
                                 </h4>
                                 <p role="status" className="max-w-[420px] text-body-sm text-muted leading-relaxed">
                                     Thanks{name.trim() ? `, ${name.trim()}` : ""}. We&apos;ve
@@ -187,7 +187,7 @@ export default function ContactSection() {
                                     onClick={handleReset}
                                     className="mt-2 rounded-pill bg-[#EAF5FD] px-4 py-1.5 text-sm font-medium text-[#1A6CA3] ring-1 ring-inset ring-[#CFE6F8] transition-colors duration-150 hover:bg-[#DDEFFC] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
                                 >
-                                    Send another message
+                                    Send Another Message
                                 </button>
                             </div>
                         ) : (
@@ -313,7 +313,7 @@ export default function ContactSection() {
                                             />
                                         )}
                                         <span className={buttonLabelClasses("md")}>
-                                            {isSending ? "Sending..." : "Send Message"}
+                                            {isSending ? "Sending…" : "Send Message"}
                                         </span>
                                     </button>
                                 </form>
