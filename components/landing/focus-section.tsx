@@ -8,10 +8,9 @@ export default function FocusSection() {
             titleLines={["Your Quiet", "Co-Working Space"]}
             media={<FocusDemo />}
         >
-            No jarring alarms. No visual clutter. While your timer counts down, your
-            companion settles into their own low-stimulation routine—whether
-            that&apos;s reading a book, napping, or making biscuits. Just quiet,
-            uninterrupted focus.
+            No harsh alarms. No clutter. While your timer counts down, your companion
+            settles into a calm routine: reading, napping, or kneading a blanket. Just
+            quiet, steady focus.
         </SplitFeature>
     );
 }

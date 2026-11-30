@@ -5,10 +5,10 @@ import Section, { SECTION_GAP } from "./section";
 import { SectionHeader, SectionSubtitle, SectionTitle } from "./section-heading";
 
 const FEATURES = [
-    "Every minute you focus, tracked automatically.",
-    "See how many sessions you've wrapped up.",
-    "Your most-picked companion, revealed.",
-    "Spot the days you focus best.",
+    "Total focus time, counted for you",
+    "Every session you finish",
+    "Your most-picked companion",
+    "The days you focus best",
 ];
 
 export default function DashboardSection() {
@@ -17,8 +17,8 @@ export default function DashboardSection() {
             <SectionHeader>
                 <SectionTitle>Watch Your Focus Habit Grow</SectionTitle>
                 <SectionSubtitle className="text-center text-balance">
-                    Every session adds to the bigger picture, tracked automatically and
-                    kept right on your device.
+                    Every session adds to the bigger picture, and it all stays on your
+                    device.
                 </SectionSubtitle>
             </SectionHeader>
 
