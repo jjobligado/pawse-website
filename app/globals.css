@@ -1669,30 +1669,29 @@ body {
 /* ------------------------------------------------------------------ */
 
 /* On the screen: Pawse's icon launching, the cursor, the checklist */
-/* Pressed (darker, smaller), then the launch bounce. */
-.lp-launch { animation: lp-launch 1.1s ease-out both; }
-@keyframes lp-launch {
-  0% { transform: scale(0.88); filter: brightness(0.75); }
-  14% { transform: none; filter: none; }
-  34% { transform: translateY(-40%); }
-  52% { transform: none; }
-  70% { transform: translateY(-18%); }
-  86%, 100% { transform: none; }
-}
+
 /* The visitor paused the show: every looping animation on the screen holds still. */
 .lp-paused *, .lp-paused { animation-play-state: paused !important; }
-/* The cats coming out of Pawse (laptop-popouts). Peeking over its window: the
-   head-peek strip, once. */
-.lp-peek { animation: sprite-loop 480ms steps(4) 1 both; }
-/* Sitting on the window, then crouching to jump. */
-.lp-screen-cat [data-sit] { transform-origin: 50% 100%; transition: transform 0.18s ease-out; }
-.lp-screen-cat.is-crouching [data-sit] { transform: scale(1.12, 0.78); }
-/* A glint on the screen's glass where a cat jumps through it. */
-.lp-glint { visibility: visible; animation: lp-glint 0.5s ease-out both; }
-@keyframes lp-glint {
-  0% { opacity: 0; transform: scale(0.4); }
-  25% { opacity: 0.9; }
-  100% { opacity: 0; transform: scale(1.5); }
+/* Pawse's dock icon launching (laptop-popouts): pressed, then three hops; a cat
+   is flung out at each peak (20%, 50%, 78% of 1.3s: its FLING_AT). */
+.lp-fling { animation: lp-fling 1.3s ease-out both; }
+@keyframes lp-fling {
+  0% { transform: scale(0.88); filter: brightness(0.75); animation-timing-function: ease-out; }
+  8% { transform: none; filter: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { transform: translateY(-40%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(-34%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { transform: translateY(-26%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { transform: none; }
+}
+/* Pawse's icon catching a cat as it hops back in: a dip and a little bounce. */
+.lp-catch { animation: lp-catch 0.45s ease-out both; }
+@keyframes lp-catch {
+  0% { transform: none; }
+  30% { transform: scale(1.08, 0.82); }
+  65% { transform: translateY(-14%); }
+  100% { transform: none; }
 }
 /* Landing on its spot: a squash, then a little stretch back up. */
 .lp-land { animation: lp-land 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.2) both; }
@@ -1701,15 +1700,17 @@ body {
   55% { transform: scale(0.96, 1.05); }
   100% { transform: none; }
 }
-/* Pawse's name in the dock riding the icon's launch bounce (lp-launch's lifts:
-   40% and 18% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
-.lp-label-launch { animation: lp-label-launch 1.1s ease-out both; }
+/* Pawse's name in the dock riding the icon's three launch hops (lp-fling: 40%,
+   34% and 26% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
+.lp-label-launch { animation: lp-label-launch 1.3s both; }
 @keyframes lp-label-launch {
-  0%, 14% { translate: -50% 0; }
-  34% { translate: -50% -2.38cqw; }
-  52% { translate: -50% 0; }
-  70% { translate: -50% -1.07cqw; }
-  86%, 100% { translate: -50% 0; }
+  0%, 8% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { translate: -50% -2.38cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { translate: -50% -2.02cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { translate: -50% -1.55cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { translate: -50% 0; }
 }
 /* Confetti from the Submit button: bursts up and out, then tumbles down and fades. */
 .lp-confetti { opacity: 0; animation-name: lp-confetti; animation-fill-mode: both; }
@@ -1740,5 +1741,5 @@ body {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-launch, .lp-label-launch, .lp-confetti, .lp-peek, .lp-glint, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }

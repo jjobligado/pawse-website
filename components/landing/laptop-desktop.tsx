@@ -32,7 +32,7 @@ import ScaledTimer from "./scaled-timer";
  * a video and its "Up next" list, a Notes checklist with only two items done.
  *
  * Then the pointer opens Pawse from the dock (laptop-show): the screen pushes in
- * on the dock, the icon grows, presses and bounces, Void, Ginger and Tux leap out
+ * on the dock, the icon grows, presses and hops, flinging out Void, Ginger and Tux
  * (laptop-popouts), Pawse's small timer takes the Clock timer's place and the menu
  * bar names Pawse.
  *
@@ -1096,17 +1096,15 @@ export default function LaptopDesktop() {
                     className={`absolute left-[71cqw] top-[43cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45)] transition-[opacity,transform] duration-500 ${at("leap") ? "" : "opacity-0 scale-90"}`}
                 />
                 <ClockTimer left={plainLeft} gone={at("leap")} />
-                {/* Where the cats come out of Pawse, on the screen (filled by laptop-popouts) */}
-                <div data-lp-screen-cats className="absolute inset-0 z-[2] pointer-events-none" />
 
                 {/* Dock, centred (AT_PAWSE is measured from these sizes) */}
                 <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/35 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.55),inset_0_0.08cqw_0_rgb(255_255_255/0.7)]">
                     {DOCK_APPS}
                     <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-black/15" />
                     {/* Pawse: grows under the pointer (like a dock magnifying) with its name above,
-                        presses on the click and bounces as it launches. The name rides with the
-                        icon (the same lift as the icon's top, on the same curve, and the same
-                        bounce), so the grown icon never covers it. */}
+                        presses on the click and hops three times as it launches. The name rides
+                        with the icon (the same lift as the icon's top, on the same curve, and the
+                        same hops), so the grown icon never covers it. */}
                     <span className="relative">
                         <span
                             className={`absolute left-1/2 bottom-[calc(100%+1.2cqw)] z-[1] transition-[translate,opacity] duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[2.34cqw]" : "opacity-0"}`}
@@ -1118,9 +1116,14 @@ export default function LaptopDesktop() {
                             </span>
                         </span>
                         <span className={`block origin-bottom transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[0.8cqw] scale-[1.35]" : ""}`}>
-                            <span
-                                className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${at("open") && !settled ? "lp-launch" : ""}`}
-                            />
+                            {/* Its launch hops (flinging out the cats) and the dips catching them back
+                                are played on this wrapper by laptop-popouts, so they match the cats */}
+                            <span data-lp-dock-hop className="block origin-bottom">
+                                <span
+                                    data-lp-dock-icon
+                                    className="relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)]"
+                                />
+                            </span>
                         </span>
                         <RunningDot on={at("open")} />
                     </span>

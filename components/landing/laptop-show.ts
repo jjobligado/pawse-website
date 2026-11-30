@@ -21,15 +21,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  *    0  the laptop touches down (the dust puffs): the pointer heads straight for
  *       Pawse in the dock; the screen pushes in on the dock
  *  650  it hovers: the icon grows and its name rises with it
- * 1050  click: the icon presses and bounces
- * 1450  the view eases back out and Pawse's small timer takes the plain timer's
- *       place; Void, Ginger and Tux peek over it, climb on top, and one by one
- *       jump out of the screen (laptop-popouts: Void onto the keyboard, the
- *       other two onto the desk)
- * 4750  time-lapse through the session: the pointer races through the crowded
+ * 1050  click: the icon presses and hops three times, flinging out Void, Ginger
+ *       and Tux, one per hop, through the glass onto their spots (laptop-popouts:
+ *       Void onto the keyboard, the other two onto the desk)
+ * 1450  the view eases back out and Pawse's small timer takes the plain timer's place
+ * 3400  time-lapse through the session: the pointer races through the crowded
  *       tabs, finishing each task and closing its tab; the checklist ticks off;
  *       after Submit, Pawse's timer counts its last seconds down
- * 13350 done: Pawse's timer reads 00:00 and its notification slides in (only if
+ * 12000 done: Pawse's timer reads 00:00 and its notification slides in (only if
  *       the visitor watched it get there); a fish earned, the cats' breaks, then
  *       the break timer; it stays here
  */
@@ -39,8 +38,8 @@ export const BEATS = {
     hover: 650,
     open: 1050,
     leap: 1450,
-    lapse: 4750,
-    done: 13350,
+    lapse: 3400,
+    done: 12000,
 } as const;
 
 export type Beat = keyof typeof BEATS;

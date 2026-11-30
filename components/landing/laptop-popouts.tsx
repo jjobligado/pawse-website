@@ -8,34 +8,38 @@ import { breakMs, type TimerCat } from "@/components/app-ui/timer-window";
 import { BEATS, reached, useShowTime } from "./laptop-show";
 
 /**
- * Void, Ginger and Tux coming out of Pawse and out of the laptop, once it opens
- * (laptop-show's leap beat):
+ * Void, Ginger and Tux flung out of Pawse's dock icon when it's clicked
+ * (laptop-show's open beat), and back into it when they leave.
  *
- * 1. On the screen: as Pawse's small timer window appears, the three peek over its
- *    top edge (head-peek strips), climb up and sit on it, small, as part of the app.
- * 2. One by one each crouches and jumps out through the glass (a glint where it
- *    leaves): it grows as it comes toward you and arcs down onto its spot.
- * 3. On the spot: Void on the keyboard deck's palm rest, Ginger and Tux on the felt
- *    mat either side of the laptop (on phones, where the mat is hidden behind the
- *    laptop, Ginger takes the deck's left end and Tux the trackpad). There they stand
- *    IN the deck's and the mat's own 3D planes, as upright cards (billboards) with
- *    a contact shadow lying on the surface, so as the camera pitches, the scene
- *    zooms and the mat sinks while scrolling, they stay on their spot with the
- *    right perspective, size and depth.
+ * Intro, the launch fling: the click sets off the icon's launch bounce, three
+ * hops, and each hop flings a cat out at its peak (Void, then Ginger, then Tux).
+ * Each leaves the icon tiny, arcs out through the screen's glass, growing as it
+ * comes toward you, and lands on its spot with a squash.
  *
- * The three copies of each cat (on the screen, in the air, on its spot) are
- * rendered into their places with portals: the screen slot (laptop-desktop's
- * [data-lp-screen-cats]), the deck ([data-laptop-deck]) and the mat
- * ([data-desk-mat]) in the hero, and the page (the flight, fixed, so it can cross
- * from the laptop's layer to the desk's). The flight is measured from the live
- * positions of where it leaves and lands, every frame, so it stays true even if
- * the page scrolls mid-jump.
+ * Outro, the same in reverse (the laptop lifts off the desk, or Replay): Tux,
+ * then Ginger, then Void hop back along their arcs, shrinking into the icon,
+ * which dips to catch each one. On landing again they're flung out again.
  *
- * When the laptop lifts off the desk (scrolling back up) or the show is replayed,
- * the cats hop back into the screen; on landing again they come out again. With
- * reduced motion they simply sit on their spots. Each does its focus loop through
- * the session, its own break once at the end (Void's shadow poof, Ginger's
- * zoomies, Tux's grooming), then idles.
+ * Their spots: Void on the keyboard deck's palm rest, Ginger and Tux on the felt
+ * mat either side of the laptop (on phones, where the mat is hidden behind the
+ * laptop, Ginger takes the deck's left end and Tux the trackpad). There they stand
+ * IN the deck's and the mat's own 3D planes, as upright cards (billboards) with a
+ * contact shadow lying on the surface, so as the camera pitches, the scene zooms
+ * and the mat sinks while scrolling, they stay on their spot with the right
+ * perspective, size and depth. Sizes are set so all three look about the same
+ * on screen (Void a touch bigger, being nearer).
+ *
+ * Each cat has two copies, rendered into place with portals: on its spot (the
+ * deck, [data-laptop-deck], or the mat, [data-desk-mat]) and in the air (fixed to
+ * the page, so it can cross from the laptop's layer to the desk's). The flight is
+ * measured every frame from the live positions of the dock icon
+ * ([data-lp-dock-icon], in laptop-desktop) and the spot, so it stays true even if
+ * the page scrolls mid-jump. The icon's hops and catches play on its wrapper
+ * ([data-lp-dock-hop]), from here, so they always match the cats.
+ *
+ * With reduced motion they simply sit on their spots. Each does its focus loop
+ * through the session, its own break once at the end (Void's shadow poof,
+ * Ginger's zoomies, Tux's grooming), then idles.
  *
  * Decorative: the laptop screen's label describes the scene.
  */
@@ -76,23 +80,16 @@ type Cat = {
     focus: [number, number];
     idle: [number, number];
     brk: number;
-    /** On the screen: its centre across the screen (cqw), sitting on Pawse's timer window. */
-    sx: number;
-    /** ms after Pawse opens (its window appearing): it peeks, then jumps. */
-    peek: number;
-    jump: number;
     spots: Spot[];
 };
 
+/** In fling order (the outro runs it backwards). */
 const CATS: Cat[] = [
     {
         cat: "void",
         focus: [5, 1500],
         idle: [5, 750],
         brk: 7,
-        sx: 81.5,
-        peek: 500,
-        jump: 1500,
         spots: [{ on: "deck", x: 85, y: 80, w: 0.155, show: "block" }],
     },
     {
@@ -100,9 +97,6 @@ const CATS: Cat[] = [
         focus: [3, 900],
         idle: [5, 750],
         brk: 9,
-        sx: 74.8,
-        peek: 640,
-        jump: 1900,
         spots: [
             { on: "mat", x: 6, y: 52, w: 0.19, show: "hidden sm:block" },
             { on: "deck", x: 15, y: 80, w: 0.15, show: "sm:hidden" },
@@ -113,9 +107,6 @@ const CATS: Cat[] = [
         focus: [5, 1500],
         idle: [4, 600],
         brk: 10,
-        sx: 88.2,
-        peek: 780,
-        jump: 2300,
         spots: [
             { on: "mat", x: 94, y: 52, w: 0.19, show: "hidden sm:block" },
             { on: "deck", x: 52, y: 80, w: 0.15, show: "sm:hidden" },
@@ -123,29 +114,20 @@ const CATS: Cat[] = [
     },
 ];
 
-/** The cats' size on the screen (cqw) and the top of Pawse's timer window they sit on (laptop-desktop). */
-const SCREEN_W = 6.4;
-const WINDOW_TOP = 43;
-const PEEK_MS = 480;
-const CROUCH_MS = 220;
+/**
+ * The icon's launch bounce (.lp-fling in globals.css, 1.3s) peaks at 20%, 50% and
+ * 78%: a cat leaves at each peak (ms after the click).
+ */
+const FLING_AT = [260, 650, 1010];
 const FLY_MS = 900;
-const HOME_MS = 550;
-
-type Stage = "hidden" | "peek" | "sit" | "crouch" | "air" | "spot";
-
-/** Where cat `c` is, `t` ms after Pawse opened. */
-function stageAt(c: Cat, t: number): Stage {
-    if (t < c.peek) return "hidden";
-    if (t < c.peek + PEEK_MS) return "peek";
-    if (t < c.jump - CROUCH_MS) return "sit";
-    if (t < c.jump) return "crouch";
-    if (t < c.jump + FLY_MS) return "air";
-    return "spot";
-}
+/** The outro: a cat leaves every HOME_GAP ms, each taking HOME_MS to reach the icon. */
+const HOME_GAP = 220;
+const HOME_MS = 600;
 
 const clamp01 = (u: number) => Math.min(Math.max(u, 0), 1);
 const easeOut = (u: number) => 1 - (1 - u) ** 3;
 const easeIn = (u: number) => u * u;
+const easeInOut = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
 
 /** A box on screen: its bottom centre and width (the cats are square). */
 type Box = { x: number; y: number; w: number };
@@ -154,11 +136,16 @@ const boxOf = (el: Element | null | undefined): Box | null => {
     const r = el.getBoundingClientRect();
     return r.width > 0 ? { x: r.left + r.width / 2, y: r.bottom, w: r.width } : null;
 };
+/** Where a cat leaves from (and goes back to): tiny, its feet in the icon's middle. */
+const iconBox = (el: Element | null | undefined): Box | null => {
+    const b = boxOf(el);
+    return b && { x: b.x, y: b.y - b.w * 0.35, w: b.w * 0.7 };
+};
 
-/** Places the flying copy between two boxes, `u` of the way, on an arc `lift` × its width high, growing or shrinking as it goes. */
+/** Places the flying copy between two boxes, `u` of the way, on an arc `lift` × the larger width high, sized `size` of the way. */
 function place(el: HTMLElement, from: Box, to: Box, u: number, size: number, lift: number, tilt: number) {
     const w = from.w + (to.w - from.w) * size;
-    const x = from.x + (to.x - from.x) * u;
+    const x = from.x + (to.x - from.x) * easeInOut(u);
     const y = from.y + (to.y - from.y) * u - lift * Math.max(from.w, to.w) * 4 * u * (1 - u);
     el.style.width = `${w.toFixed(1)}px`;
     el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - w).toFixed(1)}px, 0) rotate(${(tilt * Math.sin(Math.PI * u)).toFixed(2)}deg)`;
@@ -177,55 +164,42 @@ export default function LaptopPopouts() {
     const settled = show.settled;
     const done = reached(beat, "done");
     const play = !settled && !show.userPaused;
-    // Out while Pawse is open and the laptop is on the desk.
-    const wantOut = reached(beat, "leap") && show.landed && !settled;
+    // Out once Pawse is clicked, while the laptop is on the desk.
+    const wantOut = reached(beat, "open") && show.landed && !settled;
 
-    // The places in the hero the cats are rendered into.
+    // The places in the hero the cats are rendered into, and the dock icon they come out of.
     const rootRef = useRef<HTMLDivElement>(null);
-    const [targets, setTargets] = useState<{ screen: Element; deck: Element; mat: Element } | null>(null);
+    const [targets, setTargets] = useState<{ deck: Element; mat: Element; icon: HTMLElement; hop: HTMLElement } | null>(null);
     useLayoutEffect(() => {
         const hero = rootRef.current?.closest("section") ?? document;
-        const screen = hero.querySelector("[data-lp-screen-cats]");
         const deck = hero.querySelector("[data-laptop-deck]");
         const mat = hero.querySelector("[data-desk-mat]");
-        if (screen && deck && mat) setTargets({ screen, deck, mat });
+        const icon = hero.querySelector<HTMLElement>("[data-lp-dock-icon]");
+        const hop = hero.querySelector<HTMLElement>("[data-lp-dock-hop]");
+        if (deck && mat && icon && hop) setTargets({ deck, mat, icon, hop });
     }, []);
 
-    // Each cat's three copies.
-    const onScreen = useRef<(HTMLDivElement | null)[]>([]);
-    const glints = useRef<(HTMLSpanElement | null)[]>([]);
+    // Each cat's copies: in the air, and on its spot(s).
     const flying = useRef<(HTMLDivElement | null)[]>([]);
     const spots = useRef<(HTMLDivElement | null)[][]>(CATS.map(() => []));
 
-    // Which copy of each cat shows; the flights are drawn every frame.
     useEffect(() => {
         if (!targets) return;
-        const peekImg = (i: number) => onScreen.current[i]?.querySelector<HTMLElement>("[data-peek]");
-        const sitImg = (i: number) => onScreen.current[i]?.querySelector<HTMLElement>("[data-sit]");
+        const { icon, hop } = targets;
         const spotEls = (i: number) => spots.current[i].filter(Boolean) as HTMLDivElement[];
         // The spot in use at this screen size (the others are display: none).
         const spotOf = (i: number) => spotEls(i).find((s) => s.getClientRects().length > 0)?.querySelector("[data-card]");
         const showSpot = (i: number, on: boolean) => spotEls(i).forEach((s) => (s.style.visibility = on ? "visible" : "hidden"));
-        const showScreen = (i: number, stage: Stage | "hidden") => {
-            const el = onScreen.current[i];
-            if (!el) return;
-            el.style.visibility = stage === "peek" || stage === "sit" || stage === "crouch" ? "visible" : "hidden";
-            const p = peekImg(i);
-            const s = sitImg(i);
-            if (p) p.style.display = stage === "peek" ? "block" : "none";
-            if (s) s.style.display = stage === "sit" || stage === "crouch" ? "block" : "none";
-            el.classList.toggle("is-crouching", stage === "crouch");
-        };
-        const hideFlying = (i: number) => {
+        const isOut = (i: number) => spotEls(i).some((s) => s.style.visibility === "visible") || flying.current[i]?.style.visibility === "visible";
+        const fly = (i: number, on: boolean) => {
             const f = flying.current[i];
-            if (f) f.style.visibility = "hidden";
+            if (f) f.style.visibility = on ? "visible" : "hidden";
         };
 
         // Reduced motion: sitting on their spots, nothing else.
         if (settled) {
             CATS.forEach((_, i) => {
-                showScreen(i, "hidden");
-                hideFlying(i);
+                fly(i, false);
                 showSpot(i, true);
             });
             return;
@@ -233,64 +207,69 @@ export default function LaptopPopouts() {
 
         let raf = 0;
         const t0 = performance.now();
-        const last: (Stage | null)[] = CATS.map(() => null);
 
         if (wantOut) {
-            // Coming out (first time Pawse opens, or landing again): peek, sit, crouch, jump, land.
+            // Intro: the icon hops three times, flinging a cat out at each peak.
+            // (A cat caught mid-air by an interrupted outro starts over from the icon.)
+            const out = CATS.map((_, i) => spotEls(i).some((s) => s.style.visibility === "visible"));
+            CATS.forEach((_, i) => fly(i, false));
+            if (out.every(Boolean)) return;
+            hop.classList.remove("lp-catch");
+            replay(hop, "lp-fling");
+            const landed = [...out];
             const frame = () => {
                 const t = performance.now() - t0;
-                let busy = false;
-                CATS.forEach((c, i) => {
-                    const stage = stageAt(c, t);
-                    if (stage !== "spot") busy = true;
-                    if (stage !== last[i]) {
-                        showScreen(i, stage);
-                        if (stage === "peek") replay(peekImg(i)?.querySelector("img"), "lp-peek");
-                        if (stage === "air") replay(glints.current[i], "lp-glint");
-                        if (stage === "spot") {
-                            hideFlying(i);
-                            showSpot(i, true);
-                            spotEls(i).forEach((s) => replay(s.querySelector<HTMLElement>("[data-squash]"), "lp-land"));
-                        } else showSpot(i, false);
-                        last[i] = stage;
-                    }
+                CATS.forEach((_, i) => {
+                    if (landed[i]) return;
+                    const u = clamp01((t - FLING_AT[i]) / FLY_MS);
+                    if (t < FLING_AT[i]) return;
                     const f = flying.current[i];
-                    if (stage === "air" && f) {
-                        const from = boxOf(sitImg(i)?.parentElement);
-                        const to = boxOf(spotOf(i));
-                        if (from && to) {
-                            const u = clamp01((t - c.jump) / FLY_MS);
-                            f.style.visibility = "visible";
-                            // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
-                            place(f, from, to, u, easeOut(u) * (1 + 0.14 * Math.sin(Math.PI * u)), 0.55, to.x < from.x ? -10 : 10);
-                        }
+                    const from = iconBox(icon);
+                    const to = boxOf(spotOf(i));
+                    if (u >= 1) {
+                        fly(i, false);
+                        showSpot(i, true);
+                        spotEls(i).forEach((s) => replay(s.querySelector<HTMLElement>("[data-squash]"), "lp-land"));
+                        landed[i] = true;
+                        return;
                     }
+                    if (!f || !from || !to) return;
+                    fly(i, true);
+                    // Toward you: it grows fast as it leaves the glass, overshoots a touch, then settles onto its spot.
+                    place(f, from, to, u, easeOut(u) * (1 + 0.12 * Math.sin(Math.PI * u)), 0.6, to.x < from.x ? -12 : 12);
                 });
-                if (busy) raf = requestAnimationFrame(frame);
+                if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
             };
             raf = requestAnimationFrame(frame);
         } else {
-            // Going home (the laptop lifts off, or Replay): any cat out hops back into the screen and vanishes.
-            const out = CATS.map((_, i) => spotEls(i).some((s) => s.style.visibility === "visible") || flying.current[i]?.style.visibility === "visible");
-            CATS.forEach((_, i) => {
-                showScreen(i, "hidden");
-                if (!out[i]) hideFlying(i);
-            });
+            // Outro: Tux, Ginger, then Void hop back into the icon, which dips to catch each.
+            const order = CATS.map((_, i) => i).reverse().filter(isOut);
+            if (!order.length) return;
+            const home = new Set<number>();
             const frame = () => {
-                const u = clamp01((performance.now() - t0) / HOME_MS);
-                CATS.forEach((_, i) => {
-                    if (!out[i]) return;
+                const t = performance.now() - t0;
+                order.forEach((i, k) => {
+                    if (home.has(i)) return;
+                    const u = clamp01((t - k * HOME_GAP) / HOME_MS);
+                    if (t < k * HOME_GAP) return;
                     const f = flying.current[i];
                     const from = boxOf(spotOf(i));
-                    const to = boxOf(sitImg(i)?.parentElement);
+                    const to = iconBox(icon);
                     showSpot(i, false);
+                    if (u >= 1) {
+                        fly(i, false);
+                        hop.classList.remove("lp-fling");
+                        replay(hop, "lp-catch");
+                        home.add(i);
+                        return;
+                    }
                     if (!f || !from || !to) return;
-                    f.style.visibility = u < 1 ? "visible" : "hidden";
-                    place(f, from, to, easeIn(u), easeIn(u), 0.35, 0);
+                    fly(i, true);
+                    place(f, from, to, u, easeIn(u), 0.5, from.x < to.x ? 12 : -12);
                 });
-                if (u < 1) raf = requestAnimationFrame(frame);
+                if (home.size < order.length) raf = requestAnimationFrame(frame);
             };
-            if (out.some(Boolean)) raf = requestAnimationFrame(frame);
+            raf = requestAnimationFrame(frame);
         }
         return () => cancelAnimationFrame(raf);
     }, [targets, wantOut, settled]);
@@ -309,35 +288,6 @@ export default function LaptopPopouts() {
         <div ref={rootRef} aria-hidden="true" className="hidden">
             {targets && (
                 <>
-                    {/* On the screen: peeking over Pawse's timer window, then sitting on it */}
-                    {createPortal(
-                        CATS.map((c, i) => (
-                            <div
-                                key={c.cat}
-                                ref={(el) => {
-                                    onScreen.current[i] = el;
-                                }}
-                                className="lp-screen-cat absolute aspect-square"
-                                style={{ left: `${c.sx - SCREEN_W / 2}cqw`, top: `${WINDOW_TOP - SCREEN_W}cqw`, width: `${SCREEN_W}cqw`, visibility: "hidden" }}
-                            >
-                                <span data-peek className="absolute inset-0 overflow-hidden" style={{ display: "none" }}>
-                                    <img src={`/sprites/${c.cat}-head-peek-sheet.png`} alt="" draggable={false} className="absolute left-0 top-0 h-full w-[400%] max-w-none [image-rendering:pixelated]" />
-                                </span>
-                                <span data-sit className="absolute inset-0" style={{ display: "none" }}>
-                                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} />
-                                </span>
-                                {/* A glint on the glass where it jumps out */}
-                                <span
-                                    ref={(el) => {
-                                        glints.current[i] = el;
-                                    }}
-                                    className="absolute -inset-[40%] rounded-full opacity-0 bg-[radial-gradient(closest-side,rgb(255_255_255/0.85),rgb(255_255_255/0.25)_55%,transparent)]"
-                                />
-                            </div>
-                        )),
-                        targets.screen,
-                    )}
-
                     {/* In the air: fixed to the page, so it can cross from the laptop to the desk */}
                     {createPortal(
                         <div aria-hidden="true" className="pointer-events-none select-none">
@@ -376,7 +326,7 @@ export default function LaptopPopouts() {
                                                 className="absolute rounded-[50%] bg-[radial-gradient(closest-side,rgb(40_20_10/0.32),rgb(40_20_10/0.14)_60%,transparent)]"
                                                 style={{ width: `calc(var(--lw) * ${s.w * 0.8})`, height: `calc(var(--lw) * ${s.w * 0.4})`, left: `calc(var(--lw) * ${-s.w * 0.4})`, top: `calc(var(--lw) * ${-s.w * 0.2})` }}
                                             />
-                                            {/* The cat, stood up out of the surface's tilt to face you */}
+                                            {/* The cat, stood up out of the surface's tilt to face you (its feet touch the frame's bottom) */}
                                             <div
                                                 data-card
                                                 className="absolute bottom-0 aspect-square origin-bottom"
