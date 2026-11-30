@@ -99,8 +99,8 @@ const CATS: Cat[] = [
         brk: 9,
         spots: [
             // A little in front of Tux, so the two aren't lined up. (The mat is wider from lg: there, further out from the laptop.)
-            { on: "mat", x: 6, y: 64, w: 0.18, show: "hidden sm:block lg:hidden" },
-            { on: "mat", x: 7, y: 64, w: 0.18, show: "hidden lg:block" },
+            { on: "mat", x: 7, y: 69, w: 0.18, show: "hidden sm:block lg:hidden" },
+            { on: "mat", x: 8.5, y: 69, w: 0.18, show: "hidden lg:block" },
             { on: "deck", x: 15, y: 80, w: 0.15, show: "sm:hidden" },
         ],
     },
@@ -110,8 +110,8 @@ const CATS: Cat[] = [
         idle: [4, 600],
         brk: 10,
         spots: [
-            { on: "mat", x: 94, y: 52, w: 0.19, show: "hidden sm:block lg:hidden" },
-            { on: "mat", x: 93, y: 52, w: 0.19, show: "hidden lg:block" },
+            { on: "mat", x: 93, y: 56, w: 0.19, show: "hidden sm:block lg:hidden" },
+            { on: "mat", x: 91.5, y: 56, w: 0.19, show: "hidden lg:block" },
             { on: "deck", x: 52, y: 80, w: 0.15, show: "sm:hidden" },
         ],
     },
