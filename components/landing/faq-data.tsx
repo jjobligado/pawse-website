@@ -75,12 +75,11 @@ export const FAQS: readonly FaqItem[] = [
         id: "pomodoro",
         category: "basics",
         question: "What is the Pomodoro Technique?",
-        plain: "It's a simple way to work: focus for a set time (traditionally 25 minutes), take a short break, and repeat. PAWSE times each round for you and gives you a companion to focus with.",
+        plain: "A way to work in rounds. You focus for a set time, usually 25 minutes, then take a short break. PAWSE times each round for you.",
         answer: (
             <>
-                It&apos;s a simple way to work: focus for a set time (traditionally 25
-                minutes), take a short break, and repeat. PAWSE times each round for you
-                and gives you a companion to focus with.
+                A way to work in rounds. You focus for a set time, usually 25 minutes,
+                then take a short break. PAWSE times each round for you.
             </>
         ),
     },
@@ -94,11 +93,11 @@ export const FAQS: readonly FaqItem[] = [
     {
         id: "platforms",
         category: "basics",
-        question: "Which platforms does PAWSE support?",
-        plain: "PAWSE is available for Windows, macOS, and Linux (.AppImage and .deb).",
+        question: "What computers can I use PAWSE on?",
+        plain: "Windows 10 and 11, macOS (Apple Silicon and Intel), and Linux (.AppImage and .deb).",
         answer: (
             <>
-                <p>PAWSE is available for Windows, macOS, and Linux.</p>
+                <p>Windows, macOS, and Linux.</p>
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Supported operating systems">
                     {PLATFORM_CHIPS.map((chip) => (
                         <li
@@ -118,14 +117,14 @@ export const FAQS: readonly FaqItem[] = [
     {
         id: "install-warning",
         category: "setup",
-        question: "Why does my computer show a warning when I install PAWSE?",
-        plain: "PAWSE isn't code-signed yet, so your system may show a security warning the first time you open it. Only download PAWSE from this website. On Windows, select More info, then Run anyway. On macOS, try opening PAWSE once; when it's blocked, go to System Settings, Privacy & Security, and select Open Anyway. On Linux, make the AppImage executable before opening it, or install the .deb package on Ubuntu or Debian.",
+        question: "Why do I see a security warning?",
+        plain: "PAWSE isn't verified (code-signed) yet, so your computer may warn you the first time you open it. Download it only from this website, then follow the steps for your system. On Windows, select More info, then Run anyway. On macOS, try opening PAWSE once; when it's blocked, go to System Settings, Privacy & Security, and select Open Anyway. On Linux, make the AppImage executable before opening it, or install the .deb package on Ubuntu or Debian.",
         answer: (
             <>
                 <p>
-                    PAWSE isn&apos;t code-signed yet, so your system may show a security
-                    warning the first time you open it. Only download PAWSE from this
-                    website.
+                    PAWSE isn&apos;t verified (code-signed) yet, so your computer may warn
+                    you the first time you open it. Download it only from this website,
+                    then follow the steps for your system.
                 </p>
                 <ul className="mt-3 flex flex-col gap-2">
                     {PLATFORM_WARNINGS.map((item) => (
@@ -155,60 +154,50 @@ export const FAQS: readonly FaqItem[] = [
         id: "account",
         category: "setup",
         question: "Do I need an account?",
-        plain: "No. Download it, open it, and start a session. Optional profiles for backing up your progress are coming soon.",
-        answer: (
-            <>
-                No. Download it, open it, and start a session. Optional profiles for
-                backing up your progress are coming soon.
-            </>
-        ),
+        plain: "No. Download it and start a session. Optional profiles are coming soon.",
+        answer: <>No. Download it and start a session. Optional profiles are coming soon.</>,
     },
     {
         id: "offline",
         category: "setup",
-        question: "Does PAWSE work offline? Where is my data stored?",
-        plain: "Yes, PAWSE works offline. Your sessions and stats are stored locally on your device.",
-        answer: (
-            <>
-                Yes, PAWSE works offline. Your sessions and stats are stored locally on
-                your device.
-            </>
-        ),
+        question: "Does PAWSE work offline?",
+        plain: "Yes. Your sessions and stats are saved on your computer, not online.",
+        answer: <>Yes. Your sessions and stats are saved on your computer, not online.</>,
     },
     {
         id: "session-length",
         category: "sessions",
         question: "Can I change the session length?",
-        plain: "Each companion has its own pace: Ginger runs 15-minute sessions, Tux 25, and Void 50. Custom focus and break durations are coming soon.",
+        plain: "Not yet. Each companion has a set length: Ginger 15 minutes, Tux 25, and Void 50. Custom lengths are coming soon.",
         answer: (
             <>
-                Each companion has its own pace: Ginger runs 15-minute sessions, Tux 25,
-                and Void 50. Custom focus and break durations are coming soon.
+                Not yet. Each companion has a set length: Ginger 15 minutes, Tux 25, and
+                Void 50. Custom lengths are coming soon.
             </>
         ),
     },
     {
         id: "notifications",
         category: "sessions",
-        question: "Will PAWSE let me know when a session ends?",
-        plain: "Yes. PAWSE plays a sound and shows a notification when a session ends.",
-        answer: <>Yes. PAWSE plays a sound and shows a notification when a session ends.</>,
+        question: "Will PAWSE tell me when a session ends?",
+        plain: "Yes, with a sound and a notification.",
+        answer: <>Yes, with a sound and a notification.</>,
     },
     {
         id: "feedback",
         category: "sessions",
         question: "How do I report a bug or suggest a feature?",
-        plain: "Send us a message through the contact form below and mention Bug or Feature in the subject line.",
+        plain: "Use the contact form below and put \"Bug\" or \"Feature\" in the subject.",
         answer: (
             <>
-                Send us a message through the{" "}
+                Use the{" "}
                 <a
                     href="#contact"
                     className="font-medium text-ink link-underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
                 >
                     contact form below
                 </a>{" "}
-                and mention <em>Bug</em> or <em>Feature</em> in the subject line.
+                and put &ldquo;Bug&rdquo; or &ldquo;Feature&rdquo; in the subject.
             </>
         ),
     },
