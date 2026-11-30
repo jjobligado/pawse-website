@@ -147,9 +147,31 @@ function rooftops(cols: number, seed: number) {
     return heights;
 }
 
+/**
+ * The far row of buildings, between the hills and the town: narrower and
+ * taller blocks with only shallow dips between them, so their tops stand above
+ * the town's rooftops and the two rows visibly slide past each other.
+ */
+function farTowers(cols: number, seed: number) {
+    const heights: number[] = [];
+    let x = 0;
+    let n = seed;
+    while (x < cols) {
+        n = (n * 9301 + 49297) % 233280;
+        const w = 3 + (n % 5);
+        const h = 9 + ((n >> 3) % 8);
+        for (let i = 0; i < w && x < cols; i++, x++) heights.push(h);
+        n = (n * 9301 + 49297) % 233280;
+        const gap = n % 2;
+        for (let i = 0; i < gap && x < cols; i++, x++) heights.push(7 + (n % 2));
+    }
+    return heights;
+}
+
 const SKY_COLS = 240;
 const SKY_ROWS = 22;
 const HILLS = silhouette(SKY_COLS, 9, 3, 11);
+const FAR = farTowers(SKY_COLS, 23);
 const ROOFS = rooftops(SKY_COLS, 7);
 
 /**
@@ -161,6 +183,13 @@ const ROOFS = rooftops(SKY_COLS, 7);
 const LIT_WINDOWS = ROOFS.flatMap((h, x) =>
     h >= 8 && x % 3 === 1 && (x * 7) % 5 !== 0
         ? [{ x, y: SKY_ROWS - h + 2 + ((x * 5) % 3) * 2, on: 0.02 + (((x * 37 + 11) % 97) / 97) * 0.96 }]
+        : [],
+);
+
+/** Lit windows on the far row: sparser, and dimmed by distance (see SkylineLayer). */
+const FAR_LIT_WINDOWS = FAR.flatMap((h, x) =>
+    h >= 11 && x % 4 === 2 && (x * 11) % 7 !== 0
+        ? [{ x, y: SKY_ROWS - h + 2 + ((x * 3) % 4) * 2, on: 0.04 + (((x * 53 + 7) % 89) / 89) * 0.94 }]
         : [],
 );
 
@@ -500,16 +529,24 @@ const PANES = [pane("rgb(40 60 120/0.1)", 7, 6, 2, 3), pane("rgb(40 60 120/0.1)"
 const LIT_PANES = pane("#FFE08A", 7, 6, 2, 3);
 
 /**
- * One row of the skyline: the hills behind, or the town in front. It stands
- * --sky-lift above the bottom of the glass (the hero raises the town clear of
- * the laptop), and its ground carries on below, down past the sill, so no
- * shift of the view ever opens a gap under it.
+ * One row of the skyline: the hills at the back, the far row of buildings, or
+ * the town in front. Each shifts by its own depth, so the rows slide past each
+ * other as you scroll (the far rooftops rise and sink behind the town). It
+ * stands --sky-lift above the bottom of the glass (the hero raises the town
+ * clear of the laptop), and its ground carries on below, down past the sill, so
+ * no shift of the view ever opens a gap under it.
  */
-function SkylineLayer({ part }: { part: "hills" | "town" }) {
+const SKYLINE_DEPTH = { hills: 7, far: 5.5, town: 4 } as const;
+/** The far row sits between the hills and the town in colour too, so it follows every time of day. */
+const FAR_FILL = "color-mix(in oklab, var(--sky-roof) 50%, var(--sky-hill))";
+
+function SkylineLayer({ part }: { part: "hills" | "far" | "town" }) {
     const town = part === "town";
-    const fill = town ? "var(--sky-roof)" : "var(--sky-hill)";
+    const far = part === "far";
+    const fill = town ? "var(--sky-roof)" : far ? FAR_FILL : "var(--sky-hill)";
+    const lit = town ? LIT_WINDOWS : far ? FAR_LIT_WINDOWS : [];
     return (
-        <div className="absolute inset-0" style={town ? depth(4, "settle") : depth(7, "settle")}>
+        <div className="absolute inset-0" style={depth(SKYLINE_DEPTH[part], "settle")}>
             <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
                 <svg
                     viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
@@ -518,17 +555,17 @@ function SkylineLayer({ part }: { part: "hills" | "town" }) {
                     className={`block w-full ${SKYLINE_HEIGHT}`}
                     aria-hidden="true"
                 >
-                    {town
-                        ? ROOFS.map((h, x) => (
-                              <rect key={x} x={x} y={SKY_ROWS - h} width={1.02} height={h + 0.1} style={{ fill }} />
-                          ))
-                        : HILLS.map((h, x) => (
+                    {part === "hills"
+                        ? HILLS.map((h, x) => (
                               <rect key={x} x={x} y={SKY_ROWS - h - 4} width={1.02} height={h + 4.1} style={{ fill }} />
+                          ))
+                        : (town ? ROOFS : FAR).map((h, x) => (
+                              <rect key={x} x={x} y={SKY_ROWS - h} width={1.02} height={h + 0.1} style={{ fill }} />
                           ))}
-                    {town && (
-                        <g>
+                    {lit.length > 0 && (
+                        <g opacity={far ? 0.7 : undefined}>
                             {/* On load they also switch on in threshold order (town-light, globals.css) */}
-                            {LIT_WINDOWS.map(({ x, y, on }) => (
+                            {lit.map(({ x, y, on }) => (
                                 <rect
                                     key={`w${x}`}
                                     x={x}
@@ -641,6 +678,7 @@ export function WindowSky({
             </div>
 
             <SkylineLayer part="hills" />
+            <SkylineLayer part="far" />
             <SkylineLayer part="town" />
 
             {/* Soft shade under the head of the frame */}

@@ -14,6 +14,9 @@ collected on `experiment/sky-updates` and merged into `develop/landing-page` on 
 dawn as a fifth time of day and the fix that keeps the sun and moon fully in view. The scroll perspective was then reworked
 (`fix/sky-independent-depth`). The sky backdrop holds still, and each cloud, the sun, the moon, the
 birds, the hills, the town and each visitor moves on its own depth and curve, so nothing slides as one block.
+On Dec 1 it was refined on `experiment/window-perspective`: no double smoothing (nothing glides after a fast
+scroll), the sky and ground depths brought closer together, the ground coming to rest as the window leaves the
+screen, and a far row of buildings between the hills and the town so the rooftops visibly slide past each other.
 
 | # | Idea | Status |
 |---|------|--------|
