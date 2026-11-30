@@ -43,7 +43,7 @@ const ITEMS: {
 }[] = [
     {
         title: "Save Your Progress",
-        body: "Create a profile to safely back up your streaks and history to the cloud.",
+        body: "Create an optional profile to back up your streaks and history.",
         paper: "sky",
         ink: "blue",
         stamp: "cloud",
@@ -56,7 +56,7 @@ const ITEMS: {
     },
     {
         title: "Custom Sessions",
-        body: "Set your own focus and break durations to fit your personal workflow.",
+        body: "Set your own focus and break lengths to fit how you work.",
         paper: "yellow",
         ink: "red",
         stamp: "sliders",
@@ -126,8 +126,7 @@ export default function ComingSoonSection() {
             <SectionHeader>
                 <SectionTitle>Coming Soon</SectionTitle>
                 <SectionSubtitle className="text-center text-balance">
-                    We&apos;re just getting started. Here&apos;s a sneak peek at what&apos;s
-                    next for PAWSE.
+                    Here&apos;s what we&apos;re building next.
                 </SectionSubtitle>
             </SectionHeader>
 

@@ -7,7 +7,7 @@ const SHARE_TEXT =
     "A calm Pomodoro timer for your desktop, with a pixel cat who focuses alongside you.";
 
 /**
- * "Send to My Desktop" for mobile visitors (PAWSE is desktop-only).
+ * "Share Download Link" for mobile visitors (PAWSE is desktop-only).
  * Opens the native share sheet when available; otherwise copies the page link.
  * `copied` is true for 2.5s only after a copy actually succeeded.
  */

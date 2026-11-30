@@ -31,10 +31,10 @@ const STEPS: {
     ink: Ink;
     hand: string;
 }[] = [
-    { step: "01", title: "Pick Your Companion", body: "Three cats, three paces. Pick who focuses with you.", paper: "yellow", stamp: "tux", frame: "round", ink: "blue", hand: "Tux!" },
-    { step: "02", title: "Focus with Your Companion", body: "Work alongside your cat’s routine. Zero distractions.", paper: "sky", stamp: "clock", frame: "square", ink: "red", hand: "25:00" },
-    { step: "03", title: "Time to Play and Recharge", body: "Take a breather, play, and see what they have to say.", paper: "mint", stamp: "yarn", frame: "round", ink: "violet", hand: "zoomies" },
-    { step: "04", title: "Watch Your Progress Build", body: "Every session gets logged. Small sessions, big streaks.", paper: "lavender", stamp: "chart", frame: "square", ink: "green", hand: "day 12" },
+    { step: "01", title: "Pick Your Companion", body: "Tux, Ginger, or Void. Each one keeps a different pace.", paper: "yellow", stamp: "tux", frame: "round", ink: "blue", hand: "Tux!" },
+    { step: "02", title: "Focus Together", body: "Get to work while your cat quietly keeps you company.", paper: "sky", stamp: "clock", frame: "square", ink: "red", hand: "25:00" },
+    { step: "03", title: "Take a Playful Break", body: "Stretch, play, and see what they have to say.", paper: "mint", stamp: "yarn", frame: "round", ink: "violet", hand: "zoomies" },
+    { step: "04", title: "Track Your Progress", body: "Every session counts. Small sessions add up to big streaks.", paper: "lavender", stamp: "chart", frame: "square", ink: "green", hand: "day 12" },
 ];
 
 const STAMPS: Item[] = [

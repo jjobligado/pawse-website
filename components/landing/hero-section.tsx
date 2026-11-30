@@ -840,8 +840,8 @@ export default function HeroSection() {
                 {/* Subtitle */}
                 <div className="w-full flex justify-center items-center px-4 animate-hero-fade-up-2">
                     <p className="max-w-[620px] text-base md:text-lg text-muted sm:font-medium sm:text-[#33404D] text-center tracking-[0.01em] leading-relaxed transition-colors duration-1000 sm:in-data-[sky=night]:text-ink sm:in-data-[sky=dawn]:text-ink">
-                        A calm Pomodoro timer for your desktop, with a pixel cat who
-                        focuses alongside you. Free to download.
+                        A calm Pomodoro timer for your desktop, with a cat who focuses
+                        alongside you. Free to download.
                     </p>
                 </div>
 
@@ -913,7 +913,7 @@ export default function HeroSection() {
                                     </svg>
                                 )}
                                 <span className={buttonLabelClasses("lg")}>
-                                    {copied ? "Link Copied to Clipboard! 🐾" : platformInfo.label}
+                                    {copied ? "Link Copied! 🐾" : platformInfo.label}
                                 </span>
                             </a>
                         </div>

@@ -5,14 +5,18 @@ export default function BreakSection() {
     return (
         <SplitFeature
             id="break"
-            titleLines={["Time to Play", "and Recharge"]}
+            title={
+                <>
+                    <span className="block">Time to Play</span>
+                    <span className="block">and Recharge</span>
+                </>
+            }
             media={<BreakDemo />}
             mediaFirst
         >
-            When the interval ends, the quiet time is over. Your companion wakes up
-            ready for energetic playtime. Trigger unique animations, read their
-            random thoughts, and give your brain a mindful break before the next
-            session.
+            When focus time is up, your companion wakes up ready to play. Click them
+            to see their tricks, read what&apos;s on their mind, and give your brain a
+            real break before the next session.
         </SplitFeature>
     );
 }

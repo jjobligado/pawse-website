@@ -236,7 +236,7 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Co-Founder / Frontend Developer / UI/UX
+                                    Co-Founder / Front-End Developer / UI/UX
                                     Designer / Technical Writer
                                 </p>
                             </div>
@@ -246,11 +246,11 @@ export default function AboutPage() {
                                     href="https://www.linkedin.com/in/jasmin-joyce-obligado/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Jasmin LinkedIn"
+                                    aria-label="Jasmin Joyce Obligado on LinkedIn"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
-                                        alt="LinkedIn"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"
@@ -261,11 +261,11 @@ export default function AboutPage() {
                                     href="https://github.com/jjobligado"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Jasmin GitHub"
+                                    aria-label="Jasmin Joyce Obligado on GitHub"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"
-                                        alt="GitHub"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"
@@ -282,7 +282,7 @@ export default function AboutPage() {
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
                                     Co-Founder / Full-stack Developer / Pixel
-                                    Artist / QA Engineer
+                                    Artist / QA Tester
                                 </p>
                             </div>
 
@@ -291,11 +291,11 @@ export default function AboutPage() {
                                     href="https://www.linkedin.com/in/jude-keith-escritor/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Jude LinkedIn"
+                                    aria-label="Jude Keith Escritor on LinkedIn"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
-                                        alt="LinkedIn"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"
@@ -306,11 +306,11 @@ export default function AboutPage() {
                                     href="https://github.com/educ-jkescritor"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Jude GitHub"
+                                    aria-label="Jude Keith Escritor on GitHub"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"
-                                        alt="GitHub"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"
@@ -326,7 +326,7 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Lead Front-end Developer / QA Tester
+                                    Lead Front-End Developer / QA Tester
                                 </p>
                             </div>
 
@@ -335,11 +335,11 @@ export default function AboutPage() {
                                     href="https://www.linkedin.com/in/ysa-delos-santos/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Ysabel LinkedIn"
+                                    aria-label="Ysabel Delos Santos on LinkedIn"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
-                                        alt="LinkedIn"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"
@@ -350,11 +350,11 @@ export default function AboutPage() {
                                     href="https://github.com/ysa-ds"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    aria-label="Ysabel GitHub"
+                                    aria-label="Ysabel Delos Santos on GitHub"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"
-                                        alt="GitHub"
+                                        alt=""
                                         width={24}
                                         height={24}
                                         className="opacity-100 transition-opacity hover:opacity-70"

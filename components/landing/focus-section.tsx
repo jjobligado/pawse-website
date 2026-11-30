@@ -5,13 +5,18 @@ export default function FocusSection() {
     return (
         <SplitFeature
             id="focus"
-            titleLines={["Your Quiet", "Co-Working Space"]}
+            // Two lines on every screen, like the Break heading; "Co-Working" never splits at its hyphen
+            title={
+                <>
+                    <span className="block whitespace-nowrap">Your Co-Working</span>
+                    <span className="block">Space</span>
+                </>
+            }
             media={<FocusDemo />}
         >
-            No jarring alarms. No visual clutter. While your timer counts down, your
-            companion settles into their own low-stimulation routine—whether
-            that&apos;s reading a book, napping, or making biscuits. Just quiet,
-            uninterrupted focus.
+            Shrink PAWSE down to just your cat or just the timer and tuck it in a
+            corner of your screen. Your companion reads, naps, or kneads a blanket
+            while you work, and stays out of your way until the session ends.
         </SplitFeature>
     );
 }
