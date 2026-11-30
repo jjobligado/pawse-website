@@ -901,7 +901,7 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
  * the 16:10 screen, centred), over the drawn one below as a fallback while it
  * loads or if it's missing.
  */
-const WALLPAPER = "/app/wallpaper.png";
+const WALLPAPER = "/app/wallpaper.jpg";
 const WALLPAPER_BG = [
     `url(${WALLPAPER})`,
     "radial-gradient(120% 60% at 15% 105%,#5E8FB8 0%,#5E8FB8 38%,transparent 39%)",
