@@ -5,7 +5,12 @@ export default function BreakSection() {
     return (
         <SplitFeature
             id="break"
-            titleLines={["Time to Play", "and Recharge"]}
+            title={
+                <>
+                    <span className="block">Time to Play</span>
+                    <span className="block">and Recharge</span>
+                </>
+            }
             media={<BreakDemo />}
             mediaFirst
         >
