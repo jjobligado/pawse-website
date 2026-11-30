@@ -102,8 +102,8 @@ const CATS: Cat[] = [
     },
     {
         cat: "tux",
-        focus: [5, 1500],
-        idle: [4, 600],
+        focus: [6, 1500],
+        idle: [5, 600],
         spots: [{ on: "deck", x: 52, y: 80, w: CAT_W, show: "block" }],
     },
 ];

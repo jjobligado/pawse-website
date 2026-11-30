@@ -22,7 +22,7 @@ export const GINGER_SIZE = "w-[72px] h-[72px] sm:w-[104px] sm:h-[104px] lg:w-36 
 export const CATS = {
     ginger: {
         label: "Wake Ginger for a break",
-        idle: { src: `${SPRITES}/ginger-body-focus-sheet.png`, frames: 3 },
+        idle: { src: `${SPRITES}/ginger-body-focus-sheet.png`, frames: 4 },
         action: { src: `${SPRITES}/ginger-body-break-sheet.png`, frames: 9 },
         // Slow breathing: z, zz, zzz
         idleSequence: [
@@ -33,7 +33,7 @@ export const CATS = {
     },
     tux: {
         label: "Give Tux a break",
-        idle: { src: `${SPRITES}/tux-body-focus-sheet.png`, frames: 5 },
+        idle: { src: `${SPRITES}/tux-body-focus-sheet.png`, frames: 6 },
         action: { src: `${SPRITES}/tux-body-break-sheet.png`, frames: 10 },
         // Holds the mug, lifts it, sips, lowers it
         idleSequence: [
