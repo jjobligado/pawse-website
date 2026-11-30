@@ -4,8 +4,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { breakMs, type TimerCat } from "@/components/app-ui/timer-window";
-import { BEATS, reached, useShowTime } from "./laptop-show";
+import type { TimerCat } from "@/components/app-ui/timer-window";
+import { reached, useShowTime } from "./laptop-show";
 
 /**
  * Void, Ginger and Tux flung out of Pawse's dock icon when it's clicked
@@ -36,15 +36,17 @@ import { BEATS, reached, useShowTime } from "./laptop-show";
  * the page scrolls mid-jump. The icon's hops and catches play on its wrapper
  * ([data-lp-dock-hop]), from here, so they always match the cats.
  *
- * With reduced motion they simply sit on their spots. Each does its focus loop
- * through the session, its own break once at the end (Void's shadow poof,
- * Ginger's zoomies, Tux's grooming), then idles.
+ * With reduced motion they simply sit on their spots. Void and Tux do their focus
+ * loop through the session, then idle once it's done; Ginger only ever idles
+ * (sitting up, never napping). No one-off break animations: they're always in
+ * view, never vanishing or flickering. Both strips are kept mounted and only
+ * shown or hidden, so the switch at the session's end never reloads an image.
  *
  * Decorative: the laptop screen's label describes the scene.
  */
 
-/** A sprite strip of 64px frames filling its box, looping or played once. */
-function Strip({ src, frames, ms, once = false, play = true }: { src: string; frames: number; ms: number; once?: boolean; play?: boolean }) {
+/** A sprite strip of 64px frames filling its box, looping (held on its first frame when not playing). */
+function Strip({ src, frames, ms, play = true }: { src: string; frames: number; ms: number; play?: boolean }) {
     return (
         <span className="absolute inset-0 overflow-hidden">
             <img
@@ -54,7 +56,7 @@ function Strip({ src, frames, ms, once = false, play = true }: { src: string; fr
                 className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
                 style={{
                     width: `${frames * 100}%`,
-                    animation: play ? `sprite-loop ${ms}ms steps(${frames}) ${once ? "1 both" : "infinite"}` : undefined,
+                    animation: play ? `sprite-loop ${ms}ms steps(${frames}) infinite` : undefined,
                 }}
             />
         </span>
@@ -75,10 +77,9 @@ type Spot = {
 
 type Cat = {
     cat: TimerCat;
-    /** Strips: [frames, ms] for focus and idle; frames for the break (its length is breakMs). */
-    focus: [number, number];
+    /** Strips: [frames, ms] for focus (null: idles through the session too) and idle. */
+    focus: [number, number] | null;
     idle: [number, number];
-    brk: number;
     spots: Spot[];
 };
 
@@ -91,21 +92,18 @@ const CATS: Cat[] = [
         cat: "void",
         focus: [5, 1500],
         idle: [5, 750],
-        brk: 7,
         spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
-        focus: [3, 900],
+        focus: null,
         idle: [5, 750],
-        brk: 9,
         spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
         focus: [5, 1500],
         idle: [4, 600],
-        brk: 10,
         spots: [{ on: "deck", x: 52, y: 80, w: CAT_W, show: "block" }],
     },
 ];
@@ -156,7 +154,7 @@ function replay(el: HTMLElement | null | undefined, cls: string) {
 }
 
 export default function LaptopPopouts() {
-    const { beat, e, show } = useShowTime();
+    const { beat, show } = useShowTime();
     const settled = show.settled;
     const done = reached(beat, "done");
     const play = !settled && !show.userPaused;
@@ -270,15 +268,22 @@ export default function LaptopPopouts() {
         return () => cancelAnimationFrame(raf);
     }, [targets, wantOut, settled]);
 
-    const poseOf = (c: Cat) => (!done ? "focus" : !settled && e - BEATS.done < breakMs(c.cat) ? "break" : "idle");
-    const strip = (c: Cat, pose: "focus" | "break" | "idle") =>
-        pose === "focus" ? (
-            <Strip src={`/sprites/${c.cat}-body-focus-sheet.png`} frames={c.focus[0]} ms={c.focus[1]} play={play} />
-        ) : pose === "break" ? (
-            <Strip src={`/sprites/${c.cat}-body-break-sheet.png`} frames={c.brk} ms={breakMs(c.cat)} once />
-        ) : (
-            <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} play={play} />
+    // Focus through the session, idle once it's done (and always for a cat without a focus strip).
+    const strip = (c: Cat) => {
+        const focusing = !done && c.focus !== null;
+        return (
+            <>
+                {c.focus && (
+                    <span className={focusing ? "contents" : "hidden"}>
+                        <Strip src={`/sprites/${c.cat}-body-focus-sheet.png`} frames={c.focus[0]} ms={c.focus[1]} play={play && focusing} />
+                    </span>
+                )}
+                <span className={focusing ? "hidden" : "contents"}>
+                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} play={play && !focusing} />
+                </span>
+            </>
         );
+    };
 
     return (
         <div ref={rootRef} aria-hidden="true" className="hidden">
@@ -333,7 +338,7 @@ export default function LaptopPopouts() {
                                                 }}
                                             >
                                                 <span data-squash className="absolute inset-0 origin-bottom">
-                                                    {strip(c, poseOf(c))}
+                                                    {strip(c)}
                                                 </span>
                                             </div>
                                         </div>
