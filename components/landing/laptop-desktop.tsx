@@ -896,6 +896,20 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
     );
 }
 
+/**
+ * The desktop's wallpaper: the image at WALLPAPER (in public/, cropped to fill
+ * the 16:10 screen, centred), over the drawn one below as a fallback while it
+ * loads or if it's missing.
+ */
+const WALLPAPER = "/app/wallpaper.png";
+const WALLPAPER_BG = [
+    `url(${WALLPAPER})`,
+    "radial-gradient(120% 60% at 15% 105%,#5E8FB8 0%,#5E8FB8 38%,transparent 39%)",
+    "radial-gradient(110% 55% at 85% 110%,#7FA9CB 0%,#7FA9CB 42%,transparent 43%)",
+    "radial-gradient(140% 70% at 50% 120%,#A9C7E0 0%,#A9C7E0 50%,transparent 51%)",
+    "linear-gradient(180deg,#9CC8EE 0%,#CFE3F4 45%,#F7DCC8 100%)",
+].join(", ");
+
 /** How long Pawse's notification shows when the session ends (a Mac banner's few seconds). */
 const NOTICE_MS = 4500;
 
@@ -1023,8 +1037,8 @@ export default function LaptopDesktop() {
         >
             {/* Everything on screen, so it can push in on the dock (origin: Pawse's icon, AT_PAWSE) */}
             <div
-                className="absolute inset-0 origin-[66.2%_93.6%] transition-transform duration-[900ms] ease-[cubic-bezier(.45,0,.25,1)] bg-[radial-gradient(120%_60%_at_15%_105%,#5E8FB8_0%,#5E8FB8_38%,transparent_39%),radial-gradient(110%_55%_at_85%_110%,#7FA9CB_0%,#7FA9CB_42%,transparent_43%),radial-gradient(140%_70%_at_50%_120%,#A9C7E0_0%,#A9C7E0_50%,transparent_51%),linear-gradient(180deg,#9CC8EE_0%,#CFE3F4_45%,#F7DCC8_100%)]"
-                style={{ transform: pushed ? "scale(1.45)" : "none" }}
+                className="absolute inset-0 origin-[66.2%_93.6%] transition-transform duration-[900ms] ease-[cubic-bezier(.45,0,.25,1)] bg-cover bg-center"
+                style={{ transform: pushed ? "scale(1.45)" : "none", backgroundImage: WALLPAPER_BG }}
             >
                 {/* Menu bar: the front app's name and menus */}
                 <div className="absolute inset-x-0 top-0 z-[3] h-[2.8cqw] flex items-center justify-between px-[1.6cqw] bg-white/40 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] text-[1.2cqw] leading-none">
@@ -1099,7 +1113,7 @@ export default function LaptopDesktop() {
 
                 {/* Dock, centred (AT_PAWSE is measured from these sizes) */}
                 <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/35 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.55),inset_0_0.08cqw_0_rgb(255_255_255/0.7)]">
-                    {DOCK_APPS}
+                    {dockApps(!at("leap"))}
                     <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-black/15" />
                     {/* Pawse: grows under the pointer (like a dock magnifying) with its name above,
                         presses on the click and hops three times as it launches. The name rides
@@ -1179,9 +1193,12 @@ const TRASH = (
     </span>
 );
 
-const DOCK_APPS = (["files", "browser", "notes", "calendar", "music", "clock", "settings"] as const).map((app) => (
-    <span key={app} className="relative">
-        <DockIcon app={app} />
-        {(app === "browser" || app === "notes" || app === "clock") && <RunningDot />}
-    </span>
-));
+/** The dock's apps; Clock's running dot goes once Pawse takes over from its timer (`clockOpen` false). */
+const dockApps = (clockOpen: boolean) =>
+    (["files", "browser", "notes", "calendar", "music", "clock", "settings"] as const).map((app) => (
+        <span key={app} className="relative">
+            <DockIcon app={app} />
+            {(app === "browser" || app === "notes") && <RunningDot />}
+            {app === "clock" && <RunningDot on={clockOpen} />}
+        </span>
+    ));
