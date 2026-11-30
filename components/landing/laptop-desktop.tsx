@@ -47,6 +47,10 @@ import ScaledTimer from "./scaled-timer";
  * (cqw) of the screen (100 × 62.5), so it scales like a screenshot. Everything is
  * worked out from the show's clock (e), so a reduced-motion visitor (settled) sees
  * the finished screen. Exposed to assistive tech as one labelled image.
+ *
+ * The screen is its own stacking group (isolate): the windows' z-indexes (dock,
+ * menu bar, notification) only order things inside the screen, so the cats on
+ * the keyboard deck always draw in front of all of it.
  */
 
 // The Notes checklist: the first two are done already; the rest tick off as each task finishes (ms into the time-lapse).
@@ -1033,7 +1037,7 @@ export default function LaptopDesktop() {
         <div
             role="img"
             aria-label="A laptop desktop mid-study: a browser crowded with tabs, a notes checklist with two items done and a plain timer. The pointer opens PAWSE from the dock; then the session time-lapses as each task is finished and its tab closed, until every item is ticked and the assignment is submitted."
-            className={`@container absolute inset-0 overflow-hidden select-none font-sans text-[#1D1D1F] ${show.userPaused ? "lp-paused" : ""}`}
+            className={`@container absolute inset-0 isolate overflow-hidden select-none font-sans text-[#1D1D1F] ${show.userPaused ? "lp-paused" : ""}`}
         >
             {/* Everything on screen, so it can push in on the dock (origin: Pawse's icon, AT_PAWSE) */}
             <div
