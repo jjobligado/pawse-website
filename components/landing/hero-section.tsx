@@ -913,7 +913,7 @@ export default function HeroSection() {
                                     </svg>
                                 )}
                                 <span className={buttonLabelClasses("lg")}>
-                                    {copied ? "Link Copied to Clipboard! 🐾" : platformInfo.label}
+                                    {copied ? "Link Copied! 🐾" : platformInfo.label}
                                 </span>
                             </a>
                         </div>

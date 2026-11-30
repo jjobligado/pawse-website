@@ -92,7 +92,7 @@ export const PLATFORM_CONFIG: Record<DetectedPlatform, PlatformDownloadInfo> = {
     mac: desktopConfig("Download for Mac", "mac"),
     linux: desktopConfig("Download for Linux", "linux-appimage", "AppImage"),
     mobile: {
-        label: "Send to My Desktop",
+        label: "Share Download Link",
         href: "#",
         isDownload: false,
         isMobileShare: true,

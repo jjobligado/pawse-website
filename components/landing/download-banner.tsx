@@ -63,7 +63,7 @@ export default function DownloadBanner() {
                                     className={buttonClasses({ success: copied })}
                                 >
                                     <span className={buttonLabelClasses("lg")}>
-                                        {copied ? "Link Copied to Clipboard! 🐾" : platformInfo.label}
+                                        {copied ? "Link Copied! 🐾" : platformInfo.label}
                                     </span>
                                 </button>
                             ) : (
