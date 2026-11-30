@@ -344,17 +344,21 @@ function Stars() {
  * - even:  the plain look, in step with the scroll;
  * - early: moves more while the window is near the middle of the screen;
  * - late:  moves less at first, then catches up toward the edges;
- * - lag:   the plain look, eased and capped, so it trails the scroll a touch.
+ * - lag:   the plain look, eased and capped, so it trails the scroll a touch;
+ * - settle: for the ground (hills, town): moves most while the window is in
+ *           view and comes to rest toward the edges, so the rooftops don't
+ *           shift inside the thin strip left as the window enters or leaves.
  *
  * Anything new in the view should take a `depth()` of its own. Things on the
  * glass itself (prints, glints) are not in the view and do not shift.
  */
-type Curve = "even" | "early" | "late" | "lag";
+type Curve = "even" | "early" | "late" | "lag" | "settle";
 const CURVE_VAR: Record<Curve, string> = {
     even: "--look",
     early: "--look-early",
     late: "--look-late",
     lag: "--look-lag",
+    settle: "--look-settle",
 };
 
 /**
@@ -441,6 +445,7 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
             el.style.setProperty("--look-early", early.toFixed(4));
             el.style.setProperty("--look-early-sink", sink(early).toFixed(4));
             el.style.setProperty("--look-late", (0.7 * look + 0.3 * look ** 3).toFixed(4));
+            el.style.setProperty("--look-settle", Math.sin((Math.PI / 2) * look).toFixed(4));
             // Clamp the lag at once, so even a sudden jump never leaves it far behind
             const clamped = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
             if (clamped !== lag) {
@@ -463,8 +468,12 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         );
         observer.observe(el);
 
-        // Move in the same frame as Lenis moves the page, so the view never lags the frame
-        const unsubscribe = onSmoothScroll(apply);
+        // Move in the same frame as Lenis moves the page, so the view never lags the frame.
+        // Deferred to a microtask so it runs after every other listener in that frame:
+        // the hero moves the window itself from its own listener, and reading the
+        // window's place before that measured last frame's position (the view then
+        // jittered against the window, most near the edges, where the window moves fastest).
+        const unsubscribe = onSmoothScroll(() => queueMicrotask(apply));
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         return () => {
@@ -500,7 +509,7 @@ function SkylineLayer({ part }: { part: "hills" | "town" }) {
     const town = part === "town";
     const fill = town ? "var(--sky-roof)" : "var(--sky-hill)";
     return (
-        <div className="absolute inset-0" style={town ? depth(4) : depth(7)}>
+        <div className="absolute inset-0" style={town ? depth(4, "settle") : depth(7, "settle")}>
             <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
                 <svg
                     viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
