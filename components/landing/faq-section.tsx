@@ -52,16 +52,17 @@ export default function FaqSection() {
                                     {/*
                                       States (solid colours only, so nothing shows through or flickers):
                                       - rest:          white card, grey border, grey badge
-                                      - hover, closed: same white card, darker grey border, light-blue badge
-                                      - pressed:       sky-50 tint while the mouse is down
-                                      - open:          sky-50 card, light-blue border, solid blue badge with white minus
-                                      - hover, open:   stays open-styled; only the border and badge deepen one step
+                                      - hover, closed: same white card, darker grey border, darker grey badge
+                                      - pressed:       light grey fill while the mouse is down
+                                      - open:          white card, darker grey border, soft shadow, solid blue badge with white minus
+                                      - hover, open:   stays open-styled; only the badge deepens one step
+                                      Blue is kept to the open badge only, so it marks "this one is open" and nothing else.
                                       Hover rules are scoped to :not([open]) so they can never override the open look.
                                     */}
                                     {items.map((faq) => (
                                         <details
                                             key={faq.id}
-                                            className="group rounded-card border-2 border-stroke bg-white transition-[background-color,border-color,box-shadow] duration-(--duration-short) ease-standard [&:not([open]):hover]:border-stroke-strong [&:not([open]):active]:bg-sky-50 open:border-accent-highlight open:bg-sky-50 open:shadow-control [&[open]:hover]:border-accent"
+                                            className="group rounded-card border-2 border-stroke bg-white transition-[background-color,border-color,box-shadow] duration-(--duration-short) ease-standard [&:not([open]):hover]:border-stroke-strong [&:not([open]):active]:bg-control-track open:border-stroke-strong open:shadow-control"
                                         >
                                             <summary className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-[calc(var(--radius-card)-2px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2">
                                                 <span className="text-base md:text-label font-medium text-ink-strong leading-snug text-left">
@@ -70,7 +71,7 @@ export default function FaqSection() {
                                                 {/* Plus that turns into a minus when open */}
                                                 <span
                                                     aria-hidden="true"
-                                                    className="relative w-7 h-7 shrink-0 rounded-full bg-control-track transition-colors duration-150 [.group:not([open]):hover_&]:bg-sky-100 group-open:bg-accent-strong [.group[open]:hover_&]:bg-accent-strong-hover"
+                                                    className="relative w-7 h-7 shrink-0 rounded-full bg-control-track transition-colors duration-150 [.group:not([open]):hover_&]:bg-stroke group-open:bg-accent-strong [.group[open]:hover_&]:bg-accent-strong-hover"
                                                 >
                                                     <span className="absolute left-1/2 top-1/2 w-3 h-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink transition-colors duration-150 group-open:bg-white" />
                                                     <span className="absolute left-1/2 top-1/2 w-0.5 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink transition-[transform,background-color] duration-200 group-open:scale-y-0 group-open:bg-white" />
