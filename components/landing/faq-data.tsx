@@ -34,7 +34,7 @@ const PLATFORM_WARNINGS = [
         name: "macOS",
         steps: (
             <>
-                If PAWSE won&apos;t open, go to{" "}
+                Try opening PAWSE once. When it&apos;s blocked, go to{" "}
                 <em>System Settings → Privacy &amp; Security</em> and select{" "}
                 <em>Open Anyway</em>.
             </>
@@ -75,12 +75,12 @@ export const FAQS: readonly FaqItem[] = [
         id: "pomodoro",
         category: "basics",
         question: "What is the Pomodoro Technique?",
-        plain: "It's a simple way to work: focus for a set amount of time, then take a short break, and repeat. PAWSE times each round for you and gives you a companion to focus with.",
+        plain: "It's a simple way to work: focus for a set time (traditionally 25 minutes), take a short break, and repeat. PAWSE times each round for you and gives you a companion to focus with.",
         answer: (
             <>
-                It&apos;s a simple way to work: focus for a set amount of time, then take
-                a short break, and repeat. PAWSE times each round for you and gives you a
-                companion to focus with.
+                It&apos;s a simple way to work: focus for a set time (traditionally 25
+                minutes), take a short break, and repeat. PAWSE times each round for you
+                and gives you a companion to focus with.
             </>
         ),
     },
@@ -98,7 +98,7 @@ export const FAQS: readonly FaqItem[] = [
         plain: "PAWSE is available for Windows, macOS, and Linux (.AppImage and .deb).",
         answer: (
             <>
-                <p>PAWSE runs natively on Windows, macOS, and Linux desktops.</p>
+                <p>PAWSE is available for Windows, macOS, and Linux.</p>
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Supported operating systems">
                     {PLATFORM_CHIPS.map((chip) => (
                         <li
@@ -119,7 +119,7 @@ export const FAQS: readonly FaqItem[] = [
         id: "install-warning",
         category: "setup",
         question: "Why does my computer show a warning when I install PAWSE?",
-        plain: "PAWSE isn't code-signed yet, so your system may show a security warning the first time you open it. Only download PAWSE from the official website. On Windows, select More info, then Run anyway. On macOS, go to System Settings, Privacy & Security, and select Open Anyway. On Linux, make the AppImage executable before opening it, or install the .deb package on Ubuntu or Debian.",
+        plain: "PAWSE isn't code-signed yet, so your system may show a security warning the first time you open it. Only download PAWSE from this website. On Windows, select More info, then Run anyway. On macOS, try opening PAWSE once; when it's blocked, go to System Settings, Privacy & Security, and select Open Anyway. On Linux, make the AppImage executable before opening it, or install the .deb package on Ubuntu or Debian.",
         answer: (
             <>
                 <p>
