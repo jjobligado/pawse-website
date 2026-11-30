@@ -1,7 +1,7 @@
 /**
  * The hero's "room": a window onto the sky with a sill in front, and the
- * visitor's laptop peeking up from below. Pixel art is used for the things the
- * cats would see (clouds, sun, birds, skyline, plant); the room itself (frame,
+ * visitor's laptop peeking up from below. Pixel art is used for the view and the
+ * sill's plant (clouds, sun, birds, skyline, plant); the room itself (frame,
  * sill, laptop) is drawn smooth, so the pixel world reads as the view outside.
  *
  * Every pixel graphic here is authored as a character grid and rendered as
@@ -147,9 +147,31 @@ function rooftops(cols: number, seed: number) {
     return heights;
 }
 
+/**
+ * The far row of buildings, between the hills and the town: narrower and
+ * taller blocks with only shallow dips between them, so their tops stand above
+ * the town's rooftops and the two rows visibly slide past each other.
+ */
+function farTowers(cols: number, seed: number) {
+    const heights: number[] = [];
+    let x = 0;
+    let n = seed;
+    while (x < cols) {
+        n = (n * 9301 + 49297) % 233280;
+        const w = 3 + (n % 5);
+        const h = 9 + ((n >> 3) % 8);
+        for (let i = 0; i < w && x < cols; i++, x++) heights.push(h);
+        n = (n * 9301 + 49297) % 233280;
+        const gap = n % 2;
+        for (let i = 0; i < gap && x < cols; i++, x++) heights.push(7 + (n % 2));
+    }
+    return heights;
+}
+
 const SKY_COLS = 240;
 const SKY_ROWS = 22;
 const HILLS = silhouette(SKY_COLS, 9, 3, 11);
+const FAR = farTowers(SKY_COLS, 23);
 const ROOFS = rooftops(SKY_COLS, 7);
 
 /**
@@ -161,6 +183,13 @@ const ROOFS = rooftops(SKY_COLS, 7);
 const LIT_WINDOWS = ROOFS.flatMap((h, x) =>
     h >= 8 && x % 3 === 1 && (x * 7) % 5 !== 0
         ? [{ x, y: SKY_ROWS - h + 2 + ((x * 5) % 3) * 2, on: 0.02 + (((x * 37 + 11) % 97) / 97) * 0.96 }]
+        : [],
+);
+
+/** Lit windows on the far row: sparser, and dimmed by distance (see SkylineLayer). */
+const FAR_LIT_WINDOWS = FAR.flatMap((h, x) =>
+    h >= 11 && x % 4 === 2 && (x * 11) % 7 !== 0
+        ? [{ x, y: SKY_ROWS - h + 2 + ((x * 3) % 4) * 2, on: 0.04 + (((x * 53 + 7) % 89) / 89) * 0.94 }]
         : [],
 );
 
@@ -281,7 +310,7 @@ function SunAndMoon() {
     return (
         <>
             {/* Sun: one body on its arc, its colour warming at morning and dusk (crossfaded) */}
-            <div className="absolute w-0 h-0" style={{ ...SUN_PATH, ...depth(15, "early", 0, true) }}>
+            <div className="absolute w-0 h-0" style={{ ...SUN_PATH, ...depth(10, "early", 0, true) }}>
                 {(["dawn", "morning", "day", "dusk"] as const).map(glow)}
                 {(["dawn", "morning", "day", "dusk"] as const).map((p) => (
                     <PixelArt
@@ -294,7 +323,7 @@ function SunAndMoon() {
             </div>
 
             {/* Night: the moon on its own arc (at dawn it is setting) */}
-            <div className="absolute w-0 h-0" style={{ ...MOON_PATH, ...depth(14, "lag", 0, true) }}>
+            <div className="absolute w-0 h-0" style={{ ...MOON_PATH, ...depth(9.5, "lag", 0, true) }}>
                 {glow("night")}
                 <div className={`${fade} ${show("night")} ${SHOW_IN.dawn}`}>
                     <PixelArt
@@ -342,28 +371,34 @@ function Stars() {
  *
  * The curves (see useWindowLook):
  * - even:  the plain look, in step with the scroll;
- * - early: reacts mostly while the window is near the middle of the screen;
- * - late:  hardly moves at first, then catches up toward the edges;
- * - lag:   the plain look, eased, so it trails the scroll a little and settles.
+ * - early: moves more while the window is near the middle of the screen;
+ * - late:  moves less at first, then catches up toward the edges;
+ * - lag:   the plain look, eased and capped, so it trails the scroll a touch;
+ * - settle: for the ground (hills, town): moves most while the window is in
+ *           view and comes to rest toward the edges, so the rooftops don't
+ *           shift inside the thin strip left as the window enters or leaves.
  *
  * Anything new in the view should take a `depth()` of its own. Things on the
  * glass itself (prints, glints) are not in the view and do not shift.
  */
-type Curve = "even" | "early" | "late" | "lag";
+type Curve = "even" | "early" | "late" | "lag" | "settle";
 const CURVE_VAR: Record<Curve, string> = {
     even: "--look",
     early: "--look-early",
     late: "--look-late",
     lag: "--look-lag",
+    settle: "--look-settle",
 };
 
 /**
  * The style that shifts one thing in the view by its depth (cqh), curve and
  * sideways drift (cqw). With `sinkOnly` it only moves down, never up, for the
  * sun and moon: an upward shift would push them under the top of the window.
+ * The sink variants ease in past the middle (see sink()) rather than starting
+ * with a kink.
  */
 function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false): React.CSSProperties {
-    const look = sinkOnly ? `max(var(${CURVE_VAR[curve]}, 0), 0)` : `var(${CURVE_VAR[curve]}, 0)`;
+    const look = `var(${CURVE_VAR[curve]}${sinkOnly ? "-sink" : ""}, 0)`;
     return {
         translate: `${drift ? `calc(${look} * ${drift}cqw)` : "0"} calc(${look} * ${d}cqh)`,
         willChange: "translate",
@@ -371,10 +406,30 @@ function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false): R
 }
 
 /**
+ * How long (s) --look-lag takes to close most of the gap (time constant), and
+ * the most it may trail --look. Lenis already smooths the page, so the lag is
+ * kept short and capped: it adds a touch of give, never a glide after you stop.
+ */
+const LAG_TIME = 0.08;
+const LAG_MAX = 0.05;
+
+/**
+ * For the sun and moon (which only sink): 0 above the middle, then a soft
+ * quadratic start over SINK_EASE of look before following it at full rate,
+ * so they ease into motion instead of starting with a jolt.
+ */
+const SINK_EASE = 0.2;
+const sink = (x: number) => (x <= 0 ? 0 : x < SINK_EASE ? (x * x) / (2 * SINK_EASE) : x - SINK_EASE / 2);
+
+/**
  * Keeps the look variables on `ref` in step with the window's place on the
  * screen: --look and its two curves are written in the frame the page moves,
  * and --look-lag eases after them in one rAF loop that stops once it has
  * caught up, so a still page costs nothing.
+ *
+ * The curves are blended with the plain look so no element ever moves much
+ * faster or slower than the scroll (early: 1.5x at the middle, 0.5x at the
+ * edges; late: 0.7x to 1.6x). Steeper curves made the sky skid on fast scrolls.
  */
 function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
     useEffect(() => {
@@ -383,15 +438,27 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
 
         let frame = 0;
         let lagFrame = 0;
+        let lastTime = 0;
         let visible = false;
         let look = 0;
         let lag = 0;
-        const ease = () => {
-            lag += (look - lag) * 0.09;
+        const writeLag = () => {
+            el.style.setProperty("--look-lag", lag.toFixed(4));
+            el.style.setProperty("--look-lag-sink", sink(lag).toFixed(4));
+        };
+        const ease = (now: number) => {
+            // Time-based, so it behaves the same at 60Hz and 120Hz
+            const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
+            lastTime = now;
+            lag += (look - lag) * (1 - Math.exp(-dt / LAG_TIME));
+            lag = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
             const settled = Math.abs(look - lag) < 0.0005;
             if (settled) lag = look;
-            el.style.setProperty("--look-lag", lag.toFixed(4));
-            lagFrame = settled ? 0 : requestAnimationFrame(ease);
+            writeLag();
+            if (settled) {
+                lagFrame = 0;
+                lastTime = 0;
+            } else lagFrame = requestAnimationFrame(ease);
         };
         const apply = () => {
             frame = 0;
@@ -401,9 +468,19 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
             // -1 just below the screen, 0 centred, 1 just above it
             look = Math.min(1, Math.max(-1, (half - (rect.top + rect.height / 2)) / (half + rect.height / 2)));
             const out = 1 - (1 - Math.abs(look)) ** 2;
+            const early = 0.5 * look + 0.5 * Math.sign(look) * out;
             el.style.setProperty("--look", look.toFixed(4));
-            el.style.setProperty("--look-early", (Math.sign(look) * out).toFixed(4));
-            el.style.setProperty("--look-late", (look ** 3).toFixed(4));
+            el.style.setProperty("--look-sink", sink(look).toFixed(4));
+            el.style.setProperty("--look-early", early.toFixed(4));
+            el.style.setProperty("--look-early-sink", sink(early).toFixed(4));
+            el.style.setProperty("--look-late", (0.7 * look + 0.3 * look ** 3).toFixed(4));
+            el.style.setProperty("--look-settle", Math.sin((Math.PI / 2) * look).toFixed(4));
+            // Clamp the lag at once, so even a sudden jump never leaves it far behind
+            const clamped = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
+            if (clamped !== lag) {
+                lag = clamped;
+                writeLag();
+            }
             if (!lagFrame) lagFrame = requestAnimationFrame(ease);
         };
         const schedule = () => {
@@ -420,8 +497,12 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         );
         observer.observe(el);
 
-        // Move in the same frame as Lenis moves the page, so the view never lags the frame
-        const unsubscribe = onSmoothScroll(apply);
+        // Move in the same frame as Lenis moves the page, so the view never lags the frame.
+        // Deferred to a microtask so it runs after every other listener in that frame:
+        // the hero moves the window itself from its own listener, and reading the
+        // window's place before that measured last frame's position (the view then
+        // jittered against the window, most near the edges, where the window moves fastest).
+        const unsubscribe = onSmoothScroll(() => queueMicrotask(apply));
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         return () => {
@@ -448,16 +529,24 @@ const PANES = [pane("rgb(40 60 120/0.1)", 7, 6, 2, 3), pane("rgb(40 60 120/0.1)"
 const LIT_PANES = pane("#FFE08A", 7, 6, 2, 3);
 
 /**
- * One row of the skyline: the hills behind, or the town in front. It stands
- * --sky-lift above the bottom of the glass (the hero raises the town clear of
- * the laptop), and its ground carries on below, down past the sill, so no
- * shift of the view ever opens a gap under it.
+ * One row of the skyline: the hills at the back, the far row of buildings, or
+ * the town in front. Each shifts by its own depth, so the rows slide past each
+ * other as you scroll (the far rooftops rise and sink behind the town). It
+ * stands --sky-lift above the bottom of the glass (the hero raises the town
+ * clear of the laptop), and its ground carries on below, down past the sill, so
+ * no shift of the view ever opens a gap under it.
  */
-function SkylineLayer({ part }: { part: "hills" | "town" }) {
+const SKYLINE_DEPTH = { hills: 7, far: 5.5, town: 4 } as const;
+/** The far row sits between the hills and the town in colour too, so it follows every time of day. */
+const FAR_FILL = "color-mix(in oklab, var(--sky-roof) 50%, var(--sky-hill))";
+
+function SkylineLayer({ part }: { part: "hills" | "far" | "town" }) {
     const town = part === "town";
-    const fill = town ? "var(--sky-roof)" : "var(--sky-hill)";
+    const far = part === "far";
+    const fill = town ? "var(--sky-roof)" : far ? FAR_FILL : "var(--sky-hill)";
+    const lit = town ? LIT_WINDOWS : far ? FAR_LIT_WINDOWS : [];
     return (
-        <div className="absolute inset-0" style={town ? depth(3) : depth(5)}>
+        <div className="absolute inset-0" style={depth(SKYLINE_DEPTH[part], "settle")}>
             <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
                 <svg
                     viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
@@ -466,17 +555,17 @@ function SkylineLayer({ part }: { part: "hills" | "town" }) {
                     className={`block w-full ${SKYLINE_HEIGHT}`}
                     aria-hidden="true"
                 >
-                    {town
-                        ? ROOFS.map((h, x) => (
-                              <rect key={x} x={x} y={SKY_ROWS - h} width={1.02} height={h + 0.1} style={{ fill }} />
-                          ))
-                        : HILLS.map((h, x) => (
+                    {part === "hills"
+                        ? HILLS.map((h, x) => (
                               <rect key={x} x={x} y={SKY_ROWS - h - 4} width={1.02} height={h + 4.1} style={{ fill }} />
+                          ))
+                        : (town ? ROOFS : FAR).map((h, x) => (
+                              <rect key={x} x={x} y={SKY_ROWS - h} width={1.02} height={h + 0.1} style={{ fill }} />
                           ))}
-                    {town && (
-                        <g>
+                    {lit.length > 0 && (
+                        <g opacity={far ? 0.7 : undefined}>
                             {/* On load they also switch on in threshold order (town-light, globals.css) */}
-                            {LIT_WINDOWS.map(({ x, y, on }) => (
+                            {lit.map(({ x, y, on }) => (
                                 <rect
                                     key={`w${x}`}
                                     x={x}
@@ -559,21 +648,21 @@ export function WindowSky({
             <SunAndMoon />
 
             {/* Far: small clouds, the plane and the birds */}
-            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s]" style={depth(12.5, "late", 2.5)}>
+            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s]" style={depth(9, "late", 2.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[96px] h-auto opacity-90" />
             </div>
-            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s]" style={depth(11, "lag", -1.5)}>
+            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s]" style={depth(8.5, "lag", -1.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[80px] h-auto opacity-80" />
             </div>
             {/* Now and then a plane crosses, high up (not at night) */}
-            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden" style={depth(13)}>
+            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden" style={depth(9)}>
                 <div className="relative">
                     <span className="absolute right-full top-[45%] mr-[2px] h-[2px] w-[90px] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.75))]" />
                     <PixelArt rows={PLANE} palette={{ B: "#7E98B8", W: "#DCE8F5" }} className="w-[30px] h-auto" />
                 </div>
             </div>
             {/* Birds: morning to dusk, none at night */}
-            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden" style={depth(11.5, "early", 3)}>
+            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden" style={depth(8, "early", 3)}>
                 <div className="flex gap-3 items-start">
                     <Bird className="w-[15px]" />
                     <Bird className="w-[12px] mt-2 [animation-delay:-180ms]" />
@@ -581,14 +670,15 @@ export function WindowSky({
             </div>
 
             {/* Nearer: the big clouds (still behind the hills and town, so they shift more than those) */}
-            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s]" style={depth(9, "lag", -2)}>
+            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s]" style={depth(7.5, "lag", -2)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[168px] lg:w-[196px] h-auto" />
             </div>
-            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s]" style={depth(8, "late", 1.5)}>
+            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s]" style={depth(7, "late", 1.5)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[140px] lg:w-[168px] h-auto" />
             </div>
 
             <SkylineLayer part="hills" />
+            <SkylineLayer part="far" />
             <SkylineLayer part="town" />
 
             {/* Soft shade under the head of the frame */}
@@ -626,7 +716,7 @@ export const FRAME = {
 /**
  * Soft paw prints left on the glass of the open panels (from lg up). They sit in
  * the panel's own plane, so they swing with it. Decoration: they only fade in,
- * after the cats have landed on the sill.
+ * once the window has settled.
  */
 const PANEL_PRINTS = [
     { x: 30, y: 46, rot: -14, big: true, delay: 1.7 },
@@ -727,7 +817,7 @@ function Hinge({ side, at }: { side: "left" | "right"; at: "top" | "bottom" }) {
  * The window, at every screen size: a walnut frame around the whole sky (head
  * under the header, jambs at the edges, a bottom rail on the sill) with its two
  * casement panels opened out on iron hinges. The middle is open air, so nothing
- * crosses the copy. The sill is drawn by the hero, since the cats sit on it.
+ * crosses the copy. The sill is drawn by each scene, since what sits on it differs.
  */
 export function WindowFrame({ alwaysOpen = false }: { alwaysOpen?: boolean } = {}) {
     const jamb = "absolute inset-y-0 w-[clamp(9px,1.45vw,20px)] wood-v";
@@ -788,8 +878,9 @@ function Bird({ className = "" }: { className?: string }) {
 /**
  * The window sill: a deep walnut board, a little wider than the window, seen
  * slightly from above (its top, lit by the window, then its rounded front edge),
- * casting a shadow on the wall. `children` sit on it (cats, plant), positioned
- * against the board.
+ * casting a shadow on the wall. `children` sit on it, positioned against the
+ * board: the plant in the hero (no cats there, decided Dec 1), the plant and the
+ * three cats in the download banner.
  */
 export function WindowSill({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
     return (
@@ -804,7 +895,7 @@ export function WindowSill({ children, className = "" }: { children?: React.Reac
     );
 }
 
-/** Soft contact shadow under a cat sitting on the sill. */
+/** Soft contact shadow under a cat sitting on the sill (download banner only). */
 export function SillShadow() {
     return (
         <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 bottom-[3px] sm:bottom-1 lg:bottom-1.5 w-3/4 h-2 sm:h-2.5 lg:h-3 rounded-[50%] bg-[rgb(40_20_10/0.3)] blur-[2px]" />

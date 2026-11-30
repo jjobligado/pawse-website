@@ -124,7 +124,7 @@ export default function Footer() {
                 <div className="relative z-10 w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-16 md:pt-20 pb-0">
                     <div className="flex flex-col lg:flex-row justify-between items-start gap-12 lg:gap-20">
                         {/* Left: Editorial closing + direct team email */}
-                        <div className="relative w-full max-w-[264px] flex flex-col items-start">
+                        <div className="relative w-full max-w-[360px] flex flex-col items-start">
                             <div aria-hidden="true" className={NIGHT_BACKDROP} />
                             <h2 className="font-pixel text-3xl sm:text-4xl font-semibold text-ink leading-[1.08] tracking-tight">
                                 Focus, without{" "}
@@ -134,7 +134,7 @@ export default function Footer() {
 
                             <p className={`mt-3 text-body-sm leading-relaxed text-pretty transition-colors duration-1000 ${metaText}`}>
                                 A calm Pomodoro timer for your desktop, with a pixel cat
-                                who works alongside you. Free and offline.
+                                who focuses alongside you. Free to download, and works offline.
                             </p>
 
                             <FooterLink

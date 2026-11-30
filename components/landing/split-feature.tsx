@@ -5,8 +5,8 @@ import { SectionTitle } from "./section-heading";
 
 interface SplitFeatureProps {
     id?: string;
-    /** Heading lines, each starting on its own line (they may still wrap on narrow screens). */
-    titleLines: [string, string];
+    /** The heading. Wrap a line in `block` spans to force a break, or a `whitespace-nowrap` span to keep words together. */
+    title: ReactNode;
     /** Body copy shown under the heading. */
     children: ReactNode;
     /** Visual shown beside the copy (mockup today, looping video later). */
@@ -18,17 +18,14 @@ interface SplitFeatureProps {
 /** Two-column copy + media row used by the Focus and Break sections. */
 export default function SplitFeature({
     id,
-    titleLines,
+    title,
     children,
     media,
     mediaFirst = false,
 }: SplitFeatureProps) {
     const copy = (
         <div className="w-full lg:w-[40%] flex flex-col justify-center items-stretch gap-4 md:gap-5">
-            <SectionTitle className="text-center lg:text-left">
-                <span className="block">{titleLines[0]}</span>
-                <span className="block">{titleLines[1]}</span>
-            </SectionTitle>
+            <SectionTitle className="text-center lg:text-left text-balance">{title}</SectionTitle>
             <p className="max-w-[560px] mx-auto lg:mx-0 text-base md:text-lg text-muted text-center lg:text-left leading-relaxed text-pretty">
                 {children}
             </p>

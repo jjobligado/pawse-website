@@ -195,17 +195,18 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
 };
 
 /**
- * "Done" and its underline (which takes the text colour) shift with the sky
- * behind them: a brand blue that deepens toward dusk and night. Each shade is
- * ≥4.5:1 against the darkest sky pixel behind "Done" (measured at 1440 and 820
- * wide) and well above that on the white wall where phones show the copy.
+ * "Done" and its underline (which takes the text colour): the CTA button's
+ * accent-strong blue (#2394DF) in every phase, for now. It's kept per phase so
+ * a shade can be tuned to one sky later. #2394DF is only 1.4–2.9:1 on the
+ * skies, so "Done" wears a white pixel outline (.done-lift in globals.css) and
+ * is read against that: 3.30:1, past the 3:1 large-text minimum.
  */
 const DONE_COLOR: Record<SkyPhase, string> = {
-    dawn: "#1A3480",
-    morning: "#17679C",
-    day: "#16639A",
-    dusk: "#14578A",
-    night: "#1A3480",
+    dawn: "#2394DF",
+    morning: "#2394DF",
+    day: "#2394DF",
+    dusk: "#2394DF",
+    night: "#2394DF",
 };
 
 /**

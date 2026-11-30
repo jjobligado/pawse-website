@@ -92,11 +92,11 @@ export const PLATFORM_CONFIG: Record<DetectedPlatform, PlatformDownloadInfo> = {
     mac: desktopConfig("Download for Mac", "mac"),
     linux: desktopConfig("Download for Linux", "linux-appimage", "AppImage"),
     mobile: {
-        label: "Send to My Desktop",
+        label: "Share Download Link",
         href: "#",
         isDownload: false,
         isMobileShare: true,
-        altPlatformText: "PAWSE is built for Windows, Mac & Linux",
+        altPlatformText: "PAWSE is a desktop app for Windows, Mac, and Linux.",
         iconType: "share",
     },
     // Unknown desktop OS: offer Windows, the most likely.

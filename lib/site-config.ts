@@ -6,7 +6,7 @@ export const CONTACT_EMAIL = "pawseapp.team@gmail.com";
 export const SITE_NAME = "PAWSE";
 export const SITE_TITLE = "PAWSE — The Coziest Way to Get Things Done";
 export const SITE_DESCRIPTION =
-    "A calm Pomodoro timer for your desktop, with a pixel cat who focuses alongside you. Free to download for Windows, macOS and Linux. Works offline.";
+    "A calm Pomodoro timer for your desktop, with a pixel cat who focuses alongside you. Free to download for Windows, macOS, and Linux. Works offline.";
 
 /**
  * The public address of the site, used for canonical URLs, the sitemap,
