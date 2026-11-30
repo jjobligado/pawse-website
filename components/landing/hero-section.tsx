@@ -9,7 +9,6 @@ import { Laptop, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } fro
 import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
-import LaptopControl from "./laptop-control";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
@@ -1078,8 +1077,6 @@ export default function HeroSection() {
                 </div>
                 {/* Pawse popping out around the laptop once it lands */}
                 <LaptopPopouts />
-                {/* Pause / Play / Replay for the laptop demo, on the mat under the laptop */}
-                <LaptopControl />
                 {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
                 <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
                     {DUST.map((g, i) => (
