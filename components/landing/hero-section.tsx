@@ -1135,8 +1135,8 @@ export default function HeroSection() {
                     </div>
                 </div>
 
-                {/* The felt mat and what sits on it, centred on the desk */}
-                <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
+                {/* The felt mat and what sits on it, centred on the desk (wider from lg, so the cats beside the laptop have room) */}
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] lg:w-[min(calc(var(--lw)*1.8),94%)] h-full [perspective:var(--cam)]">
                 {/*
                   Thickness. The mat's warm shadow on the desk, then its front lip: a copy
                   of the mat (same size, tilt and corners) dropped by the mat's thickness,
