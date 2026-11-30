@@ -219,9 +219,9 @@ export default function BreakDemo() {
 
                     <span
                         className={`fd-cursor${s.cursor.on ? " is-on" : ""}${s.cursor.down ? " is-down" : ""}`}
-                        style={{ transform: `translateX(${s.cursor.x - 4}px)`, ["--fd-ms" as string]: `${s.cursor.ms}ms` }}
+                        style={{ transform: `translateX(${s.cursor.x - 6.5}px)`, ["--fd-ms" as string]: `${s.cursor.ms}ms` }}
                     >
-                        <span className="fd-cursor-y" style={{ transform: `translateY(${s.cursor.y - 3}px)` }}>
+                        <span className="fd-cursor-y" style={{ transform: `translateY(${s.cursor.y - 5}px)` }}>
                             <svg viewBox="0 0 22 22">
                                 <path d="M4 3 L4 18 L8 14.2 L10.6 19.6 L13.2 18.4 L10.6 13 L16 13 Z" fill="#141414" stroke="#FFFFFF" strokeWidth="1.4" strokeLinejoin="round" />
                             </svg>
