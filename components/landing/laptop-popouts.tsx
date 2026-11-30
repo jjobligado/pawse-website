@@ -20,14 +20,13 @@ import { BEATS, reached, useShowTime } from "./laptop-show";
  * then Ginger, then Void hop back along their arcs, shrinking into the icon,
  * which dips to catch each one. On landing again they're flung out again.
  *
- * Their spots: Void on the keyboard deck's palm rest, Ginger and Tux on the felt
- * mat either side of the laptop (on phones, where the mat is hidden behind the
- * laptop, Ginger takes the deck's left end and Tux the trackpad). There they stand
- * IN the deck's and the mat's own 3D planes, as upright cards (billboards) with a
+ * Their spots: all three on the keyboard deck at every screen size (Ginger at its
+ * left end, Tux on the trackpad, Void on the right of the palm rest), so none is
+ * ever cut off by the screen's edge and all scale with the laptop. There they stand
+ * IN the deck's own 3D plane, as upright cards (billboards) with a
  * contact shadow lying on the surface, so as the camera pitches, the scene zooms
  * and the mat sinks while scrolling, they stay on their spot with the right
- * perspective, size and depth. Sizes are set so all three look about the same
- * on screen (Void a touch bigger, being nearer).
+ * perspective, size and depth. All three are the same size (CAT_W).
  *
  * Each cat has two copies, rendered into place with portals: on its spot (the
  * deck, [data-laptop-deck], or the mat, [data-desk-mat]) and in the air (fixed to
@@ -83,6 +82,9 @@ type Cat = {
     spots: Spot[];
 };
 
+/** Every cat's width, in laptop widths: the same for all three, so they scale together with the laptop at every size. */
+const CAT_W = 0.15;
+
 /** In fling order (the outro runs it backwards). */
 const CATS: Cat[] = [
     {
@@ -90,30 +92,21 @@ const CATS: Cat[] = [
         focus: [5, 1500],
         idle: [5, 750],
         brk: 7,
-        spots: [{ on: "deck", x: 85, y: 80, w: 0.155, show: "block" }],
+        spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
         focus: [3, 900],
         idle: [5, 750],
         brk: 9,
-        spots: [
-            // A little in front of Tux, so the two aren't lined up. (The mat is wider from lg: there, further out from the laptop.)
-            { on: "mat", x: 7, y: 69, w: 0.18, show: "hidden sm:block lg:hidden" },
-            { on: "mat", x: 8.5, y: 69, w: 0.18, show: "hidden lg:block" },
-            { on: "deck", x: 15, y: 80, w: 0.15, show: "sm:hidden" },
-        ],
+        spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
         focus: [5, 1500],
         idle: [4, 600],
         brk: 10,
-        spots: [
-            { on: "mat", x: 93, y: 56, w: 0.19, show: "hidden sm:block lg:hidden" },
-            { on: "mat", x: 91.5, y: 56, w: 0.19, show: "hidden lg:block" },
-            { on: "deck", x: 52, y: 80, w: 0.15, show: "sm:hidden" },
-        ],
+        spots: [{ on: "deck", x: 52, y: 80, w: CAT_W, show: "block" }],
     },
 ];
 
