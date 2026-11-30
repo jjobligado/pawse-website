@@ -73,6 +73,6 @@ The sprites come from `src/assets/sprites/` in the desktop app repo (`educ-jkesc
 | `{cat}-head-peek-sheet.png` / `{cat}-head-peek-{n}.png` | `{x}_cat_main.png` / `{x}_cat_main_static{n}.png` |
 | `{cat}-portrait-idle-sheet.png` / `{cat}-portrait-idle.png` | `{x}_cat_tag.png` / `{x}_cat_tag_static.png` |
 
-`*-mini-*` and `ginger-body-break.png` came from files the app has since removed, so they aren't refreshed. Frame counts are hard-coded in `components/app-ui/timer-window.tsx`, `components/landing/laptop-popouts.tsx` and `app/about/page.tsx`.
+`*-mini-*` and `ginger-body-break.png` came from files the app has since removed, so they aren't refreshed. Frame counts are hard-coded in `components/landing/cats.ts`, `components/app-ui/timer-window.tsx`, `components/landing/laptop-popouts.tsx` and `app/about/page.tsx`.
 
 Last refreshed: Dec 1, 2026, from app commit `1719875` (Nov 29 team art: tighter shadows, new Ginger sleeping and Void petting).
