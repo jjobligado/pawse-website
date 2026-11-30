@@ -32,13 +32,13 @@ import ScaledTimer from "./scaled-timer";
  * a video and its "Up next" list, a Notes checklist with only two items done.
  *
  * Then the pointer opens Pawse from the dock (laptop-show): the screen pushes in
- * on the dock, the icon grows, presses, pulses and bounces, Void leaps out
+ * on the dock, the icon grows, presses and bounces, Void, Ginger and Tux leap out
  * (laptop-popouts), Pawse's small timer takes the Clock timer's place and the menu
  * bar names Pawse.
  *
  * After (Pawse): the session plays as a time-lapse. The pointer races through the
  * tabs one task at a time (the reviewer's pages fly by, a summary types itself,
- * flashcards flip, the assignment is submitted), closing each finished task's tab
+ * flashcards flip, the assignment is submitted, with confetti), closing each finished task's tab
  * and the tabs it needed as Notes ticks it off, until one tab is left: the
  * submitted assignment.
  *
@@ -238,7 +238,7 @@ function PdfFrame({ children, page, pages, scrolling = false }: { children: Reac
                     />
                 </span>
             )}
-            <span className="absolute left-1/2 bottom-[1.6cqw] -translate-x-1/2 flex items-center gap-[1.2cqw] h-[2.8cqw] px-[1.4cqw] rounded-[0.8cqw] bg-[#3A3A3C]/85 text-[1cqw] text-white shadow-[0_0.3cqw_1cqw_rgb(0_0_0/0.3)]">
+            <span className="absolute left-1/2 bottom-[1.6cqw] -translate-x-1/2 flex items-center gap-[1.2cqw] h-[2.8cqw] px-[1.4cqw] rounded-[0.8cqw] bg-[#3A3A3C]/55 backdrop-blur-[1.2cqw] backdrop-saturate-150 text-[1cqw] text-white shadow-[0_0.3cqw_1cqw_rgb(0_0_0/0.3)]">
                 <span className="text-[1.3cqw] leading-none">−</span>
                 <span className="text-[1.3cqw] leading-none">+</span>
                 <span className="w-[0.08cqw] h-[1.4cqw] bg-white/30" />
@@ -645,8 +645,61 @@ function CardsPage({ clicks }: { clicks: number }) {
     );
 }
 
-/** The course site's assignment page; `sent` once Submit is clicked. */
-function AssignmentPage({ sent }: { sent: boolean }) {
+/*
+ * Confetti, as the course site throws it when an assignment is submitted: paper
+ * bits bursting up from the Submit button and tumbling down across the page.
+ * Placed by a fixed pseudo-random sequence, so every render (and the server's) agrees.
+ */
+const CONFETTI_COLORS = ["#F2C94C", "#EB5757", "#2D9CDB", "#27AE60", "#BB6BD9", "#F2994A", "#56CCF2"];
+const CONFETTI = Array.from({ length: 42 }, (_, i) => {
+    const r = (k: number) => {
+        const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+    };
+    return {
+        dx: (r(1) - 0.5) * 70,
+        up: 10 + r(2) * 16,
+        fall: 30 + r(3) * 14,
+        spin: (r(4) - 0.5) * 1440,
+        delay: r(5) * 140,
+        ms: 1500 + r(6) * 900,
+        w: 0.5 + r(7) * 0.5,
+        round: r(8) < 0.25,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    };
+});
+
+function Confetti() {
+    return (
+        <span aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden z-[2]">
+            {CONFETTI.map((c, i) => (
+                <span
+                    key={i}
+                    className="lp-confetti absolute"
+                    style={
+                        {
+                            left: "21cqw",
+                            top: "31.3cqw",
+                            width: `${c.w}cqw`,
+                            height: `${c.round ? c.w : c.w * 1.7}cqw`,
+                            borderRadius: c.round ? "50%" : "0.08cqw",
+                            background: c.color,
+                            animationDuration: `${c.ms}ms`,
+                            animationDelay: `${c.delay}ms`,
+                            "--dx": `${c.dx.toFixed(2)}cqw`,
+                            "--up": `${(-c.up).toFixed(2)}cqw`,
+                            "--fall": `${c.fall.toFixed(2)}cqw`,
+                            "--spin": `${c.spin.toFixed(0)}deg`,
+                        } as React.CSSProperties
+                    }
+                />
+            ))}
+        </span>
+    );
+}
+
+/** The course site's assignment page; `sent` once Submit is clicked (with confetti, unless `still`). */
+function AssignmentPage({ sent, still = false }: { sent: boolean; still?: boolean }) {
     return (
         <div className="absolute inset-0 bg-white text-[#2D3B45]">
             {/* Course navigation */}
@@ -701,6 +754,7 @@ function AssignmentPage({ sent }: { sent: boolean }) {
             >
                 {sent ? "Submitted ✓" : "Submit Assignment"}
             </span>
+            {sent && !still && <Confetti />}
         </div>
     );
 }
@@ -802,7 +856,7 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
     const C = 2 * Math.PI * r;
     const minutes = 42 + Math.ceil(left / 60);
     return (
-        <div className={`absolute left-[71cqw] top-[41.5cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden bg-[#1C1C1E]/95 text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(255_255_255/0.1)] transition-[opacity,transform] duration-500 ${gone ? "opacity-0 scale-90" : ""}`}>
+        <div className={`absolute left-[71cqw] top-[41.5cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden bg-[#1C1C1E]/60 backdrop-blur-[2cqw] backdrop-saturate-[1.8] text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(255_255_255/0.1)] transition-[opacity,transform] duration-500 ${gone ? "opacity-0 scale-90" : ""}`}>
             <div className="relative h-[2.4cqw] flex items-center px-[1cqw]">
                 <Lights size={0.85} />
                 <span className="absolute inset-x-0 text-center text-[1cqw] font-semibold text-[#AEAEB2]">Timers</span>
@@ -822,7 +876,7 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
                     </span>
                 </span>
                 <span className="flex gap-[0.7cqw]">
-                    <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-[#3A3A3C] flex items-center justify-center text-[0.75cqw]">Cancel</span>
+                    <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-white/15 flex items-center justify-center text-[0.75cqw]">Cancel</span>
                     <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-[#4A3712] text-[#FF9F0A] flex items-center justify-center text-[0.75cqw]">Pause</span>
                 </span>
             </div>
@@ -840,7 +894,7 @@ const NOTICE_MS = 4500;
 function SessionNotice({ on }: { on: boolean }) {
     return (
         <div
-            className={`absolute right-[1.4cqw] top-[3.6cqw] z-[6] w-[31cqw] flex items-start gap-[1cqw] rounded-[1.4cqw] bg-[#F4F4F6]/95 px-[1.2cqw] py-[1.1cqw] shadow-[0_1cqw_3cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.9,.3,1.1)] ${on ? "" : "translate-x-[110%] opacity-0"}`}
+            className={`absolute right-[1.4cqw] top-[3.6cqw] z-[6] w-[31cqw] flex items-start gap-[1cqw] rounded-[1.4cqw] bg-white/55 backdrop-blur-[2cqw] backdrop-saturate-[1.8] px-[1.2cqw] py-[1.1cqw] shadow-[0_1cqw_3cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.9,.3,1.1)] ${on ? "" : "translate-x-[110%] opacity-0"}`}
         >
             <span className="w-[3.2cqw] h-[3.2cqw] shrink-0 rounded-[0.8cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated]" />
             <span className="min-w-0 leading-snug">
@@ -858,8 +912,8 @@ function SessionNotice({ on }: { on: boolean }) {
 /** The Notes app (its sidebar hidden): a toolbar of icons, the note's date, its title and checklist. */
 function NotesWindow({ ticked, settled }: { ticked: (t: number) => boolean; settled: boolean }) {
     return (
-        <div className="absolute left-[61cqw] top-[8.5cqw] z-[1] w-[36cqw] rounded-[1.1cqw] overflow-hidden bg-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.12)]">
-            <div className="h-[3.4cqw] flex items-center gap-[1.1cqw] px-[1.3cqw] text-[#8E8E93] border-b-[0.08cqw] border-[#ECECEC]">
+        <div className="absolute left-[61cqw] top-[8.5cqw] z-[1] w-[36cqw] rounded-[1.1cqw] overflow-hidden bg-white/70 backdrop-blur-[2cqw] backdrop-saturate-[1.8] shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.12),inset_0_0.08cqw_0_rgb(255_255_255/0.8)]">
+            <div className="h-[3.4cqw] flex items-center gap-[1.1cqw] px-[1.3cqw] text-[#8E8E93] bg-white/35 border-b-[0.08cqw] border-black/[0.06]">
                 <Lights size={0.95} />
                 <span className="ml-[0.6cqw] flex items-center gap-[0.9cqw]">
                     <Icon d={ICON.list} size={1.25} />
@@ -929,6 +983,17 @@ export default function LaptopDesktop() {
     const page = 3 + Math.round(9 * span(lt, LAPSE.reviewer));
     const ticked = (t: number) => t < 0 || lt >= t;
 
+    // Pawse's notification: only for a visitor who stayed and watched the timer reach
+    // 00:00. The clock only runs while the laptop is landed and in view, so reaching
+    // `done` was watched; once they look away while it shows (scroll off, lift the
+    // laptop), it's gone for the visit, not replayed on their return (Replay resets it).
+    const away = !show.visible || !show.landed;
+    const noticeTime = e >= BEATS.done && e < BEATS.done + NOTICE_MS && !settled;
+    const [noticeLost, setNoticeLost] = useState(false);
+    if (noticeTime && away && !noticeLost) setNoticeLost(true);
+    if (!at("done") && noticeLost) setNoticeLost(false);
+    const noticeOn = noticeTime && !away && !noticeLost;
+
     let content: React.ReactNode;
     if (showing === 0) content = <ReviewerPage page={page} speed={settled ? "still" : lapsing ? "fast" : "slow"} />;
     else if (tab.icon === "slides") content = LECTURE_PAGE;
@@ -937,7 +1002,7 @@ export default function LaptopDesktop() {
     else if (tab.icon === "search") content = SEARCH_PAGE;
     else if (tab.icon === "mail") content = MAIL_PAGE;
     else if (tab.icon === "cards") content = <CardsPage clicks={cardClicks(lt)} />;
-    else if (tab.icon === "lms") content = <AssignmentPage sent={lt >= SENT_AT} />;
+    else if (tab.icon === "lms") content = <AssignmentPage sent={lt >= SENT_AT} still={settled} />;
     else content = PAST_EXAM;
 
     return (
@@ -952,7 +1017,7 @@ export default function LaptopDesktop() {
                 style={{ transform: pushed ? "scale(1.45)" : "none" }}
             >
                 {/* Menu bar: the front app's name and menus */}
-                <div className="absolute inset-x-0 top-0 z-[3] h-[2.8cqw] flex items-center justify-between px-[1.6cqw] bg-white/70 text-[1.2cqw] leading-none">
+                <div className="absolute inset-x-0 top-0 z-[3] h-[2.8cqw] flex items-center justify-between px-[1.6cqw] bg-white/40 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] text-[1.2cqw] leading-none">
                     <span className="flex items-center gap-[1.7cqw]">
                         <span className="w-[1.2cqw] h-[1.2cqw] rounded-full bg-[#1D1D1F]" />
                         <span className="font-bold">{pawseFront ? "Pawse" : "Browser"}</span>
@@ -967,15 +1032,15 @@ export default function LaptopDesktop() {
                 </div>
 
                 {/* Browser (Safari-like): toolbar with the address centred, then the tab bar */}
-                <div className="absolute left-[2.2cqw] top-[4.4cqw] z-[1] w-[63cqw] h-[47.5cqw] rounded-[1.1cqw] overflow-hidden bg-white shadow-[0_1.6cqw_4cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.12)] flex flex-col">
-                    <div className="relative h-[4.2cqw] shrink-0 flex items-center gap-[1.3cqw] px-[1.4cqw] bg-[#F6F6F6] text-[#6E6E73]">
+                <div className="absolute left-[2.2cqw] top-[4.4cqw] z-[1] w-[63cqw] h-[47.5cqw] rounded-[1.1cqw] overflow-hidden bg-[#F6F6F6]/55 backdrop-blur-[2cqw] backdrop-saturate-[1.8] shadow-[0_1.6cqw_4cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.12)] flex flex-col">
+                    <div className="relative h-[4.2cqw] shrink-0 flex items-center gap-[1.3cqw] px-[1.4cqw] bg-white/30 text-[#6E6E73]">
                         <Lights />
                         <Icon d={ICON.sidebar} size={1.45} />
                         <span className="flex gap-[0.9cqw]">
                             <Icon d={ICON.back} size={1.3} />
                             <Icon d={ICON.forward} size={1.3} color="#C7C7CC" />
                         </span>
-                        <span className="mx-auto flex items-center justify-center gap-[0.6cqw] w-[26cqw] h-[2.5cqw] rounded-[0.7cqw] bg-[#E9E9EB] text-[1.1cqw] text-[#1D1D1F]">
+                        <span className="mx-auto flex items-center justify-center gap-[0.6cqw] w-[26cqw] h-[2.5cqw] rounded-[0.7cqw] bg-black/[0.06] shadow-[inset_0_0_0_0.06cqw_rgb(255_255_255/0.5)] text-[1.1cqw] text-[#1D1D1F]">
                             <Icon d={ICON.lock} size={0.95} color="#6E6E73" />
                             {tab.host}
                         </span>
@@ -986,7 +1051,7 @@ export default function LaptopDesktop() {
                         </span>
                     </div>
                     {/* Tab bar: tabs share it equally; crowded, their names don't fit */}
-                    <div className="relative h-[2.8cqw] shrink-0 bg-[#E3E3E5] border-y-[0.08cqw] border-[#D4D4D8]">
+                    <div className="relative h-[2.8cqw] shrink-0 bg-black/[0.07] border-y-[0.08cqw] border-black/[0.08]">
                         <div className="absolute top-0 bottom-0" style={{ left: `${TAB_X - BROWSER_X}cqw`, width: `${TAB_ROOM}cqw` }}>
                             {TABS.map((t, i) => {
                                 const slot = open.indexOf(t);
@@ -995,7 +1060,7 @@ export default function LaptopDesktop() {
                                 return (
                                     <span
                                         key={t.title}
-                                        className={`absolute top-[0.25cqw] bottom-[0.25cqw] flex items-center justify-center gap-[0.5cqw] overflow-hidden rounded-[0.5cqw] px-[0.7cqw] text-[1cqw] leading-none transition-[left,width,opacity] duration-200 ease-out ${active ? "pl-[2cqw] bg-[#F6F6F6] shadow-[0_0.05cqw_0.2cqw_rgb(0_0_0/0.15)] text-[#1D1D1F]" : hovered === i ? "bg-[#D6D6DA] text-[#3C3C43]" : "text-[#3C3C43]"} ${isOpen ? "" : "opacity-0"}`}
+                                        className={`absolute top-[0.25cqw] bottom-[0.25cqw] flex items-center justify-center gap-[0.5cqw] overflow-hidden rounded-[0.5cqw] px-[0.7cqw] text-[1cqw] leading-none transition-[left,width,opacity] duration-200 ease-out ${active ? "pl-[2cqw] bg-white/70 shadow-[0_0.05cqw_0.2cqw_rgb(0_0_0/0.15)] text-[#1D1D1F]" : hovered === i ? "bg-black/[0.08] text-[#3C3C43]" : "text-[#3C3C43]"} ${isOpen ? "" : "opacity-0"}`}
                                         style={{ left: `${Math.max(slot, 0) * w}cqw`, width: isOpen ? `${w - 0.2}cqw` : 0 }}
                                     >
                                         {active && <span className="absolute left-[0.6cqw] text-[1.1cqw] text-[#6E6E73]">×</span>}
@@ -1007,7 +1072,7 @@ export default function LaptopDesktop() {
                         </div>
                     </div>
                     {/* The page */}
-                    <div className="relative flex-1 min-h-0 overflow-hidden">{content}</div>
+                    <div className="relative flex-1 min-h-0 overflow-hidden bg-white">{content}</div>
                 </div>
 
                 <NotesWindow ticked={ticked} settled={settled} />
@@ -1023,23 +1088,27 @@ export default function LaptopDesktop() {
                 <ClockTimer left={plainLeft} gone={at("leap")} />
 
                 {/* Dock, centred (AT_PAWSE is measured from these sizes) */}
-                <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/60 shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.5)]">
+                <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/35 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.55),inset_0_0.08cqw_0_rgb(255_255_255/0.7)]">
                     {DOCK_APPS}
                     <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-black/15" />
                     {/* Pawse: grows under the pointer (like a dock magnifying) with its name above,
-                        presses on the click, pulses a ring and bounces as it launches */}
+                        presses on the click and bounces as it launches. The name rides with the
+                        icon (the same lift as the icon's top, on the same curve, and the same
+                        bounce), so the grown icon never covers it. */}
                     <span className="relative">
                         <span
-                            className={`absolute left-1/2 bottom-[calc(100%+2cqw)] -translate-x-1/2 whitespace-nowrap rounded-[0.6cqw] bg-[#2C2C2E]/90 px-[0.9cqw] py-[0.45cqw] text-[1.15cqw] font-medium leading-none text-white transition-opacity duration-200 ${hovering && !at("open") ? "" : "opacity-0"}`}
+                            className={`absolute left-1/2 bottom-[calc(100%+1.2cqw)] z-[1] transition-[translate,opacity] duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[2.34cqw]" : "opacity-0"}`}
                         >
-                            Pawse
+                            <span
+                                className={`block -translate-x-1/2 whitespace-nowrap rounded-[0.6cqw] bg-[#2C2C2E]/55 backdrop-blur-[1cqw] backdrop-saturate-150 px-[0.9cqw] py-[0.45cqw] text-[1.15cqw] font-medium leading-none text-white shadow-[0_0.2cqw_0.6cqw_rgb(0_0_0/0.2),inset_0_0_0_0.06cqw_rgb(255_255_255/0.18)] ${at("open") && !settled ? "lp-label-launch" : ""}`}
+                            >
+                                Pawse
+                            </span>
                         </span>
                         <span className={`block origin-bottom transition-transform duration-300 ease-[cubic-bezier(.3,1.4,.6,1)] ${hovering ? "-translate-y-[0.8cqw] scale-[1.35]" : ""}`}>
                             <span
                                 className={`relative block w-[4.4cqw] h-[4.4cqw] rounded-[1.05cqw] bg-[url(/app/app-icon.png)] bg-cover [image-rendering:pixelated] shadow-[0_0.25cqw_0.5cqw_rgb(0_0_0/0.18)] ${voidHome ? "lp-catch" : at("open") && !settled ? "lp-launch" : ""}`}
-                            >
-                                {at("open") && !settled && <span className="lp-ring absolute -inset-[0.6cqw] rounded-[1.5cqw] border-[0.35cqw] border-accent" />}
-                            </span>
+                            />
                         </span>
                         <RunningDot on={at("open")} />
                     </span>
@@ -1051,7 +1120,7 @@ export default function LaptopDesktop() {
                 <ScreenPointer playAt={show.mode === "play" ? show.playAt : null} running={show.running} off={settled || at("done")} />
 
                 {/* Pawse's notification as the session ends */}
-                <SessionNotice on={e >= BEATS.done && e < BEATS.done + NOTICE_MS && !settled} />
+                <SessionNotice on={noticeOn} />
             </div>
         </div>
     );

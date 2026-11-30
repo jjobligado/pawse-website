@@ -141,13 +141,12 @@ const PITCH_END = 77;
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
 /**
- * The laptop show (laptop-show) waits until the laptop is down on the mat and the
- * dust it puffed has had its moment: SHOW_AFTER_DUST ms after the puff (the puff
- * lasts about 1s), so the screen comes alive only once the landing has settled.
- * It doesn't wait for the scroll to finish the press and rebound, so it starts
- * even if the visitor stops scrolling right at touch-down.
+ * The laptop show (laptop-show) starts as the laptop touches down on the mat, with
+ * the dust puff: SHOW_AFTER_DUST ms after it (0: at once), so the pointer goes for
+ * Pawse the moment it lands. It doesn't wait for the scroll to finish the press
+ * and rebound, so it starts even if the visitor stops scrolling right at touch-down.
  */
-const SHOW_AFTER_DUST = 800;
+const SHOW_AFTER_DUST = 0;
 /** Landing progress below touch-down at which the laptop counts as lifted off (so a tiny scroll back doesn't pause it). */
 const LIFT_GAP = 0.02;
 /** Share of the laptop on screen for its show to run (it pauses below this). */

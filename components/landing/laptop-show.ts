@@ -18,25 +18,27 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * Replay starts it over. With reduced motion it is simply finished (settle).
  *
  * Beats (ms after play, on the show's clock):
- *    0  studying: a browser full of tabs, notes and the system's plain timer
- * 1500  the pointer heads for Pawse in the dock; the screen pushes in on the dock
- * 2300  it hovers: the icon grows and its name shows
- * 2900  click: the icon presses, a ring pulses out, it bounces
- * 3300  the view eases back out; Void leaps out of the icon onto the keyboard,
- *       and Pawse's small timer takes the plain timer's place
- * 4600  time-lapse through the session: the pointer races through the crowded
+ *    0  the laptop touches down (the dust puffs): the pointer heads straight for
+ *       Pawse in the dock; the screen pushes in on the dock
+ *  650  it hovers: the icon grows and its name rises with it
+ * 1050  click: the icon presses and bounces
+ * 1450  the view eases back out; Void, Ginger and Tux leap out of the icon (Void
+ *       onto the keyboard, the other two onto the desk), and Pawse's small timer
+ *       takes the plain timer's place
+ * 2750  time-lapse through the session: the pointer races through the crowded
  *       tabs, finishing each task and closing its tab; the checklist ticks off
- * 12000 done: one tab left (the submitted assignment), every item ticked, a fish
- *       earned, Pawse's notification, Void's break; it stays here
+ * 10150 done: one tab left (the submitted assignment), every item ticked, a fish
+ *       earned, Pawse's notification (only if the visitor watched it get here),
+ *       the cats' breaks; it stays here
  */
 export const BEATS = {
     study: 0,
-    toDock: 1500,
-    hover: 2300,
-    open: 2900,
-    leap: 3300,
-    lapse: 4600,
-    done: 12000,
+    toDock: 0,
+    hover: 650,
+    open: 1050,
+    leap: 1450,
+    lapse: 2750,
+    done: 10150,
 } as const;
 
 export type Beat = keyof typeof BEATS;
@@ -162,12 +164,14 @@ export type ShowState = {
     playAt: number;
     running: boolean;
     landed: boolean;
+    /** Enough of the laptop is on screen to watch. */
+    visible: boolean;
     userPaused: boolean;
     settled: boolean;
 };
 
-const snapshot = (): ShowState => ({ mode, playAt, running: since !== null, landed, userPaused, settled: mode === "settled" });
-const SERVER: ShowState = { mode: "idle", playAt: 0, running: false, landed: false, userPaused: false, settled: false };
+const snapshot = (): ShowState => ({ mode, playAt, running: since !== null, landed, visible, userPaused, settled: mode === "settled" });
+const SERVER: ShowState = { mode: "idle", playAt: 0, running: false, landed: false, visible: false, userPaused: false, settled: false };
 
 /** Milliseconds into the show at clock reading `v` (−1 before it plays). */
 const showMs = (v: number) => (mode === "settled" ? BEATS[LAST] : mode === "play" ? v - playAt : -1);

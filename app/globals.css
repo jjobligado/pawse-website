@@ -1734,11 +1734,23 @@ body {
 }
 /* The visitor paused the show: every looping animation on the screen holds still. */
 .lp-paused *, .lp-paused { animation-play-state: paused !important; }
-/* A ring pulsing out of the icon on the click. */
-.lp-ring { animation: lp-ring 0.7s ease-out both; }
-@keyframes lp-ring {
-  from { opacity: 0.9; transform: scale(0.9); }
-  to { opacity: 0; transform: scale(1.7); }
+/* Pawse's name in the dock riding the icon's launch bounce (lp-launch's lifts:
+   40% and 18% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
+.lp-label-launch { animation: lp-label-launch 1.1s ease-out both; }
+@keyframes lp-label-launch {
+  0%, 14% { translate: -50% 0; }
+  34% { translate: -50% -2.38cqw; }
+  52% { translate: -50% 0; }
+  70% { translate: -50% -1.07cqw; }
+  86%, 100% { translate: -50% 0; }
+}
+/* Confetti from the Submit button: bursts up and out, then tumbles down and fades. */
+.lp-confetti { opacity: 0; animation-name: lp-confetti; animation-fill-mode: both; }
+@keyframes lp-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  25% { opacity: 1; transform: translate(calc(var(--dx) * 0.7), var(--up)) rotate(calc(var(--spin) * 0.3)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) + var(--fall))) rotate(var(--spin)) rotateX(540deg); }
 }
 /* A checklist item ticking off. */
 .lp-tick { animation: lp-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
@@ -1761,5 +1773,5 @@ body {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-ring, .lp-tick, .lp-catch, .lp-piece.lp-leap.is-home, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-piece.is-on, .lp-piece.lp-leap.is-on, .lp-launch, .lp-label-launch, .lp-confetti, .lp-tick, .lp-catch, .lp-piece.lp-leap.is-home, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
 }
