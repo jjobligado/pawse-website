@@ -1,234 +1,191 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Privacy Policy",
+    description: "How PAWSE handles local application data and information submitted through its website.",
+    alternates: { canonical: "/privacy" },
+};
+
 export default function PrivacyPolicy() {
     return (
         <section className="bg-white px-6 py-20 sm:px-10 lg:px-40">
             <div className="mx-auto max-w-4xl text-black">
-                
-                {/* Header / Preamble */}
                 <div className="mb-16 text-center">
-                    <h1 className="mb-8 font-pixel text-5xl font-semibold text-accent sm:text-6xl">
-                        Privacy Policy
-                    </h1>
-                    <div className="mx-auto max-w-3xl space-y-4 font-sans text-base leading-relaxed text-[#141414]">
-                        <p>
-                            PAWSE (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is a desktop productivity application that combines a focus timer with a virtual cat companion. It is operated by meowskrrt, a team based in the Republic of the Philippines.
-                        </p>
-                        <p>
-                            This Privacy Policy explains what information we collect, why we collect it, how we use it, and the choices available to you. It applies to the PAWSE website, including our beta and launch signup form, and to the PAWSE desktop application. It does not apply to third-party websites or services that you access through external links, such as our GitHub repository.
-                        </p>
-                        <p>
-                            PAWSE is currently in active development. The current version does not offer user accounts, Google Sign-In, or cloud synchronization of application data. This policy will be updated as our features and information-handling practices change.
-                        </p>
-                        <div className="font-sans text-[#141414] pt-4">
-                            <p><strong className="text-[#141414]">Effective date: </strong>November 7, 2026</p> 
-                            <p><strong className="text-[#141414]">Last updated: </strong>November 7, 2026</p>
-                        </div>
+                    <h1 className="mb-8 font-pixel text-5xl font-semibold text-accent sm:text-6xl">Privacy Policy</h1>
+                    <div className="font-sans text-[#141414] pt-4">
+                        <p><strong className="text-[#141414]">Effective: </strong>December 3, 2026</p> 
+                        <p><strong className="text-[#141414]">Last updated: </strong>December 3, 2026</p>
                     </div>
                 </div>
-
-                {/* Policy Content */}
                 <div className="space-y-12 font-sans text-base leading-relaxed text-[#141414]">
-                    
-                    {/* Section 1 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            1. Information We Handle
-                        </h2>
-                        
-                        <div className="space-y-6">
-                            <div>
-                                <h3 className="font-bold text-[#141414]">a. Information you provide directly</h3>
-                                <ul className="mt-2 list-inside list-disc space-y-1 pl-4">
-                                    <li>Your email address, if you sign up for launch updates or beta communications.</li>
-                                    <li>Information you provide when contacting us for support or submitting feedback, including your contact details, message contents, and any screenshots, attachments, or bug reports you choose to share.</li>
+                    <section className="space-y-4" aria-labelledby="privacy-1">
+                        <h2 id="privacy-1" className="font-pixel text-3xl font-semibold text-[#232323]">1. Who we are and what this policy covers</h2>
+                        <p>PAWSE is a desktop productivity application with focus and break timers, animated cat companions, and local session statistics.</p>
+                        <p>PAWSE is operated by Jasmin Joyce Obligado, Jude Keith Escritor, and Marie Ysabel Delos Santos, working together as meowskrrt, based in the Republic of the Philippines (“we,” “our,” or “us”).</p>
+                        <p>This Privacy Policy explains how information is handled in connection with the PAWSE desktop application, our website, and communications you send to us.</p>
+                        <p>The current desktop application does not provide user accounts, Google Sign-In, or cloud synchronization. Its core timer, companion, and statistics features work offline.</p>
+                        <p>For questions or privacy requests, contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-2">
+                        <h2 id="privacy-2" className="font-pixel text-3xl font-semibold text-[#232323]">2. Information stored on your device</h2>
+                        <p>PAWSE stores information locally to operate its features. This includes:</p>
+
+                        <ul className="list-disc space-y-2 pl-6">
+                            <li>Session history: focus and break durations, completed sessions and sets, dates, selected companions, and locally generated session identifiers.</li>
+                            <li>Statistics: information calculated from session history, such as daily focus time, streaks, and companion usage.</li>
+                            <li>Preferences: sound levels, companion sound settings, Strict Mode, automatic phase-start settings, window preferences, and other application settings.</li>
+                            <li>Recovery information: the current timer phase, remaining time, accumulated session time, companion, and related state used to recover from an interruption.</li>
+                            <li>Update information: the locally recorded time of an update check.</li>
+                        </ul>
+                        <p>This information is stored in a local SQLite database, local application storage, and a session-recovery file.</p>
+                        <p>The current desktop application does not automatically upload your session history, statistics, preferences, or recovery snapshots to us. We do not maintain a cloud copy of that information.</p>
+                        <p>The app’s progress dashboard is calculated locally; it is not a website analytics or advertising service.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-3">
+                        <h2 id="privacy-3" className="font-pixel text-3xl font-semibold text-[#232323]">3. Companion dialogue and AI</h2>
+                        <p>PAWSE selects companion messages from text included with the application. Selection can use local information such as the timer phase, session progress, previous focus statistics, and time of day.</p>
+                        <p>The current app does not send this information to an online AI service to generate messages. Its companion voices and other sounds are played from bundled audio assets.</p>
+                        <p>AI assistance used during the development of PAWSE’s creative materials is separate from the application’s handling of your information. Intellectual property rights in PAWSE materials are addressed in our <a className="underline underline-offset-4" href="/terms">Terms of Service</a>, <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">software license</a>, and <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-4">
+                        <h2 id="privacy-4" className="font-pixel text-3xl font-semibold text-[#232323]">4. Information you choose to send us</h2>
+                        <p>If you contact us for support, provide feedback, or report a problem, we receive the information you choose to include. This may include your email address, name, message, screenshots, attachments, or diagnostic information.</p>
+                        <p>We use this information to respond, investigate reported problems, and improve or support PAWSE.</p>
+                        <p>Please share only information needed for your request. Screenshots, logs, and database files may contain personal information or session history.</p>
+                        <p>Support messages sent to pawseapp.team@gmail.com are received and stored through Google’s Gmail service.</p>
+                        <p>The website contact form sends your email address, optional name, subject, message, detected desktop operating system (when available), and an anti-spam field through Web3Forms to our team inbox. The form does not include file uploads; attachments may be sent separately by email. Section 6 explains this processing.</p>
+                        <p>Permission to use feedback under our Terms of Service does not authorize us to publish personal information included in that feedback.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-5">
+                        <h2 id="privacy-5" className="font-pixel text-3xl font-semibold text-[#232323]">5. Update checks, downloads, and external links</h2>
+                        <p>When you select Check for Updates, the application contacts GitHub-hosted services to obtain release information.</p>
+                        <p>On supported Windows and Linux AppImage builds, an available update may then download automatically. On macOS and Linux .deb builds, the application directs you to our website for a manual download.</p>
+                        <p>These requests expose ordinary connection information to the services handling them, including your IP address and requested resource. The requested update files can also indicate the platform or build you are using. GitHub describes its collection of request and device information in its Privacy Statement.</p>
+                        <p>PAWSE does not attach your local session history, statistics, or recovery snapshot to update requests.</p>
+                        <p>Our public Pawse-Releases repository distributes application releases and related documentation. The desktop app does not upload your local session records to that repository.</p>
+                        <p>Opening our website or an external link creates a separate browser connection to that destination. The destination’s applicable privacy practices govern its handling of that visit.</p>
+                        <p>You can use PAWSE’s core desktop features offline. Update checks and downloads require internet access.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-6">
+                        <h2 id="privacy-6" className="font-pixel text-3xl font-semibold text-[#232323]">6. Website information and browser storage</h2>
+                        <h3 className="font-semibold">Hosting</h3>
+                        <p>Our website is hosted by Vercel. Serving and securing website visits involves processing connection and request information, such as IP addresses, requested resources, approximate location derived from IP addresses, and device or system information. <a className="underline underline-offset-4" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s Privacy Notice</a> describes its information-handling practices.</p>
+                        <h3 className="font-semibold">Contact form</h3>
+                        <p>When the form is configured and you submit it, your browser connects directly to Web3Forms to send the information described in Section 4. Web3Forms also receives technical request information, such as your IP address. We use your submission to respond and investigate reported problems. Submissions are processed by Web3Forms and delivered to our team inbox.</p>
+                        <p>Web3Forms stores form submissions. <a className="underline underline-offset-4" href="https://web3forms.com/privacy">Its Privacy Policy</a> states a maximum retention period of three years, unless a shorter period applies to the plan or data is deleted earlier. Our retention policy for form submissions and inbox copies is set out in Section 11. Web3Forms also uses infrastructure and spam-prevention providers as described in its policy.</p>
+                        <h3 className="font-semibold">Browser information and storage</h3>
+                        <p>Our website uses information provided by your browser to suggest a download for your device. It uses your device&apos;s local time to adjust the illustrated scene. These features run in your browser without saving cookies or data in persistent browser storage.</p>
+                        <p>Information entered in the contact form is held temporarily while the page is open. The website sends it to Web3Forms when you submit the form, including your detected desktop operating system when available.</p>
+                        <p>We retain contact-form submissions for 30 days. Copies received in our support inbox are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact pawseapp.team@gmail.com to request deletion of information we hold.</p>
+                        <p>Sending a support message does not subscribe you to marketing emails. Reading this policy does not constitute consent to optional tracking.</p>
+                        <p>Desktop local storage for functionality and preferences is separate from website browser storage.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-7">
+                        <h2 id="privacy-7" className="font-pixel text-3xl font-semibold text-[#232323]">7. Why information is processed</h2>
+                        <p>Local application information is used to run timers, preserve session progress, display statistics, remember settings, and select companion messages.</p>
+                        <p>For personal information we receive directly, we process it only where an applicable legal basis permits us to do so. Depending on the circumstances, this may include:</p>
+
+                        <ul className="list-disc space-y-2 pl-6">
+                            <li>Our legitimate interests in responding to support requests, investigating reported problems, and maintaining, securing, and improving PAWSE, where processing is necessary and those interests are not overridden by your rights and freedoms.</li>
+                            <li>Complying with applicable legal obligations.</li>
+                            <li>Your consent for an optional activity that requires it.</li>
+                        </ul>
+                        <p>Where processing relies on consent, you may withdraw that consent. Withdrawal does not affect the lawfulness of processing that occurred beforehand.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-8">
+                        <h2 id="privacy-8" className="font-pixel text-3xl font-semibold text-[#232323]">8. Sharing and service providers</h2>
+                        <p>We do not sell your personal information.</p>
+                        <p>Information may be handled by:</p>
+
+                        <ul className="list-disc space-y-2 pl-6">
+                            <li>Google/Gmail, for support messages and attachments you send to our support address.</li>
+                            <li>GitHub and its delivery infrastructure, when you check for or download releases or visit our public repository.</li>
+                            <li>Vercel, for hosting and delivering the website.</li>
+                            <li>Web3Forms and its infrastructure and spam-prevention providers, for processing website contact-form submissions as described in Section 6.</li>
+                            <li>Authorities or other recipients, where disclosure is required by applicable law or valid legal process.</li>
+                        </ul>
+                        <p>Local session data is not automatically shared with these providers by the current desktop application.</p>
+                        <p>Provider privacy policies explain their own processing, including <a className="underline underline-offset-4" href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a className="underline underline-offset-4" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s Privacy Statement</a>. Using a provider does not remove responsibilities we have for personal information under our control.</p>
+                        <p>If you independently post information in a public GitHub discussion, issue, or another public channel, that information may be visible to others. Avoid posting private session files or personal information publicly.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-9">
+                        <h2 id="privacy-9" className="font-pixel text-3xl font-semibold text-[#232323]">9. International processing</h2>
+                        <p>We are based in the Philippines. Information you send through online services, and technical information associated with website visits or update requests, may be processed outside the Philippines by the relevant providers.</p>
+                        <p>This does not mean that the desktop app automatically transfers your local session history overseas.</p>
+                        <p>Where we arrange international processing of personal information under our control, applicable data-protection obligations continue to apply.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-10">
+                        <h2 id="privacy-10" className="font-pixel text-3xl font-semibold text-[#232323]">10. Storage and security</h2>
+                        <p>PAWSE does not apply its own encryption to the local session database or recovery file. Device encryption, operating-system permissions, and access controls may provide separate protection.</p>
+                        <p>Someone with sufficient access to your device or its backups may be able to read local application information.</p>
+                        <p>For information under our control, we use reasonable safeguards appropriate to the information and processing involved. No storage or transmission method can be guaranteed completely secure.</p>
+                    </section>
+
+                    <section className="space-y-4" aria-labelledby="privacy-11">
+                        <h2 id="privacy-11" className="font-pixel text-3xl font-semibold text-[#232323]">11. Retention and deletion</h2>
+                        <h3 className="font-semibold">Local application information</h3>
+                        <p>Session history and preferences generally remain on your device until removed. Recovery information is updated, replaced, or cleared as sessions progress and end. Recovery eligibility limits are not a guarantee that every underlying file is deleted after a fixed period.</p>
+                        <p>Uninstalling PAWSE may leave application data behind.</p>
+                        <p>To remove the installed app’s local history, preferences, and recovery information:</p>
+                        <ol className="list-decimal space-y-2 pl-6">
+                            <li>Fully close PAWSE.</li>
+                            <li>Locate its application-data folder. Default locations are:
+                                <ul className="mt-2 list-disc space-y-1 pl-6">
+                                    <li>Windows: %APPDATA%\pawse</li>
+                                    <li>macOS: ~/Library/Application Support/pawse</li>
+                                    <li>Linux: ~/.config/pawse, or the corresponding folder under a customized configuration directory.</li>
                                 </ul>
-                            </div>
-
-                            <div>
-                                <h3 className="font-bold text-[#141414]">b. Information stored locally on your device</h3>
-                                <p className="mt-1">
-                                    PAWSE stores application data locally using an unencrypted SQLite database (pawse.db) and local application storage. Locally stored information includes your focus session history, progress statistics, companion preferences, and application settings. Its timer, companion, and progress features work offline. The application does not automatically upload session data, focus history, or diagnostic reports to us or third-party services. It connects to GitHub for software update checks, as described below. You may also choose to share information with us when submitting a support request or bug report.
-                                </p>
-                            </div>
-
-                            <div>
-                                <h3 className="font-bold text-[#141414]">c. Technical information</h3>
-                                <p className="mt-1">
-                                    The PAWSE desktop application connects to GitHub to check for software updates. This process may disclose your IP address and basic operating system details to GitHub&apos;s servers. The desktop app does not automatically send telemetry, crash logs, or analytics to our team. <br />
-                                    Our landing website collects basic technical and usage information to monitor site traffic and website performance.
-                                </p>
-                            </div>
-
-                            <div>
-                                <h3 className="font-bold text-[#141414]">d. Cookies and similar technologies</h3>
-                                <p className="mt-1">
-                                    The desktop application stores preferences, such as audio volume and toggle settings, locally on your device. These preferences are not automatically transmitted to us. <br />
-                                    Our landing website uses cookies or similar technologies to understand how visitors use the website and help us improve it. You can manage or delete cookies through your browser settings.
-                                </p>
-                            </div>
-                        </div>
+                            </li>
+                            <li>Delete that PAWSE folder only if you intend to permanently remove its saved data.</li>
+                        </ol>
+                        <p>Custom installations may use a different location. Contact us if you are unsure which folder belongs to PAWSE.</p>
+                        <p>Reopening the application creates new local data. Removing the folder does not remove separate copies in device backups, the Recycle Bin or Trash, or files you previously shared.</p>
+                        <h3 className="font-semibold">Support and feedback</h3>
+                        {/* Publication prerequisite: verify provider deletion and inbox cleanup implement these periods. */}
+                        <p>We retain contact-form submissions in Web3Forms for up to 30 days from submission. Copies received in our support inbox, including attachments and messages sent directly by email, are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a> to request deletion of information we hold.</p>
+                        <h3 className="font-semibold">Website information</h3>
+                        <p>The form-submission and support-inbox retention periods are described above. Hosting-log retention remains pending confirmation in Section 6.</p>
+                        <h3 className="font-semibold">Provider records</h3>
+                        <p>Records independently maintained by providers, such as GitHub’s update-request logs, are subject to their applicable retention practices.</p>
                     </section>
 
-                    {/* Section 2 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            2. How We Use Your Information
-                        </h2>
-                        <p className="mb-2">The application uses locally stored information to operate its features, remember your preferences, and display your progress.</p>
-                        <p className="mb-2">We use information we receive for the following purposes:</p>
-                        <ul className="mb-4 list-inside list-disc space-y-1 pl-4">
-                            <li>To send you updates that you have chosen to receive, such as launch announcements or beta program communications.</li>
-                            <li>To respond to support requests or feedback.</li>
-                            <li>To investigate reported bugs and improve PAWSE using feedback you choose to submit.</li>
-                            <li>To monitor website performance and deliver software updates.</li>
+                    <section className="space-y-4" aria-labelledby="privacy-12">
+                        <h2 id="privacy-12" className="font-pixel text-3xl font-semibold text-[#232323]">12. Your rights and choices</h2>
+                        <p>Subject to applicable law and its exceptions, you may have rights to:</p>
+
+                        <ul className="list-disc space-y-2 pl-6">
+                            <li>Be informed about processing of your personal information.</li>
+                            <li>Access and correct information held about you.</li>
+                            <li>Request deletion or blocking of information.</li>
+                            <li>Object to processing or withdraw consent where applicable.</li>
+                            <li>Obtain a portable copy where applicable.</li>
+                            <li>Seek remedies or complain to the relevant privacy authority.</li>
                         </ul>
-                        <p>
-                            We rely on your consent to send optional launch and beta communications. You may withdraw your consent at any time by unsubscribing. We rely on our legitimate interest in maintaining and updating PAWSE where the processing is necessary for that purpose and does not override your rights and freedoms.
-                        </p>
+                        <p>In the Philippines, the relevant authority is the <a className="underline underline-offset-4" href="https://privacy.gov.ph/data-privacy-act/">National Privacy Commission</a>. Its website explains data-subject rights.</p>
+                        <p>Contact pawseapp.team@gmail.com to make a request about information we hold. We may request only information reasonably necessary to verify your identity and handle the request.</p>
+                        <p>We cannot remotely access or delete information that exists only on your device. If you send us a copy for support, you may separately request action concerning the copy we hold.</p>
                     </section>
 
-                    {/* Section 3 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            3. How We Share Your Information
-                        </h2>
-                        <p className="mb-2">We do not sell your personal information. We may disclose information to:</p>
-                        <ul className="mb-4 list-inside list-disc space-y-2 pl-4">
-                            <li><strong className="text-[#141414]">Supabase.</strong> We use Supabase to store and manage email addresses submitted through our website for beta testing and launch updates.</li>
-                            <li><strong className="text-[#141414]">GitHub.</strong> We use GitHub to distribute application updates. GitHub receives technical information when your application checks for or downloads updates, as described in Section 1(c).</li>
-                            <li><strong className="text-[#141414]">Google/Gmail.</strong> We use Gmail to receive and store support messages and feedback sent to pawseapp.team@gmail.com.</li>
-                            <li><strong className="text-[#141414]">Authorities.</strong> Where disclosure is required to comply with an applicable legal obligation or valid legal process.</li>
-                        </ul>
-                        <p>
-                            Permission to use feedback under our Terms of Service does not authorize us to publish personal information included in that feedback.
-                        </p>
+                    <section className="space-y-4" aria-labelledby="privacy-13">
+                        <h2 id="privacy-13" className="font-pixel text-3xl font-semibold text-[#232323]">13. Children’s privacy</h2>
+                        <p>Consistent with our Terms of Service, PAWSE is intended for users aged 13 and older. Users below the age of majority where they live require permission and supervision from a parent or legal guardian.</p>
+                        <p>We do not knowingly collect personal information through our online services or support channels from children under 13. If you believe a child under 13 has provided information to us, contact us so we can investigate and take appropriate action.</p>
                     </section>
 
-                    {/* Section 4 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            4. International Data Transfers
-                        </h2>
-                        <p>
-                            We are based in the Republic of the Philippines. Because we use international service providers for our landing website and update delivery, any information you submit online (such as email signups) or automatic update requests may be processed on servers located outside the Philippines.
-                        </p>
+                    <section className="space-y-4" aria-labelledby="privacy-14">
+                        <h2 id="privacy-14" className="font-pixel text-3xl font-semibold text-[#232323]">14. Changes to this policy</h2>
+                        <p>We may update this policy when our practices or applicable requirements change. We will update the date above and provide appropriate notice of material changes.</p>
+                        <p>If we introduce accounts, cloud synchronization, additional data collection, or new uses of personal information, we will explain those practices before they begin and obtain consent where required.</p>
                     </section>
-
-                    {/* Section 5 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            5. Data Storage and Security
-                        </h2>
-                        <ul className="mb-4 list-inside list-disc space-y-2 pl-4">
-                            <li><strong className="text-[#141414]">Local storage.</strong> Application data is stored on your device in an unencrypted SQLite database (pawse.db) and other local application storage.</li>
-                            <li><strong className="text-[#141414]">Information submitted to us.</strong> Beta and launch signup information is stored in Supabase. Support messages and feedback sent to pawseapp.team@gmail.com are stored through Gmail, provided by Google.</li>
-                        </ul>
-                        <p>
-                            We take reasonable measures to protect information under our control. However, no method of storage or transmission can be guaranteed to be completely secure, and we cannot guarantee the absolute security of local files if your device is compromised.
-                        </p>
-                    </section>
-
-                    {/* Section 6 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            6. Data Retention
-                        </h2>
-                        <ul className="list-inside list-disc space-y-2 pl-4">
-                            <li><strong className="text-[#141414]">Local application data.</strong> Local data remains on your device until it is removed. Uninstalling PAWSE may not remove all application data. To delete locally stored data, fully close PAWSE and delete the PAWSE application data folder located in your operating system&apos;s standard user data directory. This permanently removes your saved progress and preferences. Reopening PAWSE may create new local data.</li>
-                            <li><strong className="text-[#141414]">Launch and beta communications.</strong> Email addresses are retained for the duration of the beta program and initial launch phase. If you unsubscribe, we may retain a limited record of your email to prevent sending you future communications.</li>
-                            <li><strong className="text-[#141414]">Support and feedback.</strong> Messages, bug reports, and attachments are retained for as long as necessary to address your inquiry or resolve the reported issue.</li>
-                            <li><strong className="text-[#141414]">Technical information.</strong> Update request logs managed by GitHub are subject to GitHub&apos;s data retention policies.</li>
-                        </ul>
-                    </section>
-
-                    {/* Section 7 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            7. Your Privacy Rights and Choices
-                        </h2>
-                        <p className="mb-2">Depending on applicable law, you may have some or all of the following rights regarding your personal information:</p>
-                        <ul className="mb-4 list-inside list-disc space-y-1 pl-4">
-                            <li>Access the personal information we hold about you.</li>
-                            <li>Correct inaccurate information.</li>
-                            <li>Request deletion of your information.</li>
-                            <li>Restrict or object to certain processing.</li>
-                            <li>Request a portable copy of your information where applicable.</li>
-                            <li>Withdraw your consent where processing is based on consent.</li>
-                            <li>Lodge a complaint with the relevant data protection or privacy authority.</li>
-                        </ul>
-                        <p className="mb-4 font-bold text-[#141414]">
-                            In the Philippines, the relevant authority is the National Privacy Commission.
-                        </p>
-                        <p className="mb-2">You may also:</p>
-                        <ul className="mb-4 list-inside list-disc space-y-1 pl-4">
-                            <li>Use the current PAWSE desktop application without creating an account.</li>
-                            <li>Unsubscribe from optional emails through the unsubscribe link provided in our emails.</li>
-                            <li>Remove locally stored application data by following the instructions in Section 6.</li>
-                            <li>Contact us at pawseapp.team@gmail.com to make a request concerning information we hold about you.</li>
-                        </ul>
-                        <p className="mb-4">
-                            We cannot remotely access or delete application data that exists only on your device. If you choose to send us a copy through a support request, that copy is handled according to this policy.
-                        </p>
-                        <p>
-                            We may request information reasonably necessary to verify your identity and respond to a privacy request.
-                        </p>
-                    </section>
-
-                    {/* Section 8 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            8. Desktop Tracking
-                        </h2>
-                        <p>
-                            The desktop application does not track your activity across other websites. Its network connections for software updates are described in Section 1(c).
-                        </p>
-                    </section>
-
-                    {/* Section 9 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            9. Third-Party Links
-                        </h2>
-                        <p>
-                            Our website and application may link to third-party sites, such as our GitHub repository or LinkedIn pages. This policy does not cover those sites. We encourage you to review their privacy practices separately.
-                        </p>
-                    </section>
-
-                    {/* Section 10 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            10. Children&apos;s Privacy
-                        </h2>
-                        <p className="mb-4">
-                            Consistent with our Terms of Service, PAWSE is intended for users aged 13 and older. Users below the age of majority where they live may use the Service only with the permission and supervision of a parent or legal guardian.
-                        </p>
-                        <p>
-                            We do not knowingly collect personal information from children under 13. If you believe that a child under 13 has provided us with personal information, please contact us at pawseapp.team@gmail.com so that we can investigate and take appropriate steps to delete it.
-                        </p>
-                    </section>
-
-                    {/* Section 11 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            11. Changes to This Policy
-                        </h2>
-                        <p className="mb-4">
-                            We may update this policy as PAWSE evolves or our information-handling practices change. We will update the &quot;Last updated&quot; date above whenever this policy is revised.
-                        </p>
-                        <p>
-                            For significant changes, we will provide appropriate notice, such as through our website or an in-app notice. Where applicable law requires consent for a new use of personal information, we will obtain it before that processing begins.
-                        </p>
-                    </section>
-
-                    {/* Section 12 */}
-                    <section>
-                        <h2 className="mb-4 font-pixel text-3xl font-semibold text-[#232323]">
-                            12. Contact Us
-                        </h2>
-                        <p>
-                            If you have questions about this policy or your personal information, please contact us at <strong className="text-[#141414]">pawseapp.team@gmail.com</strong>.
-                        </p>
-                    </section>
-
                 </div>
             </div>
         </section>
