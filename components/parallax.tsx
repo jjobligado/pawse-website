@@ -45,7 +45,9 @@ export default function Parallax({ children, depth = 0.06, className = "" }: Par
             const fromCentre = rect.top - (parseFloat((el.style.translate || "").split(" ")[1]) || 0) + rect.height / 2 - window.innerHeight / 2;
             // Capped so a tall visual never slides into the copy or the next section
             const drift = Math.max(-MAX_DRIFT, Math.min(MAX_DRIFT, fromCentre * depth));
-            el.style.translate = `0 ${drift.toFixed(1)}px`;
+            // Snapped to whole device pixels: a fractional offset resamples the layer and blurs pixel text
+            const dpr = window.devicePixelRatio || 1;
+            el.style.translate = `0 ${Math.round(drift * dpr) / dpr}px`;
         };
         const schedule = () => {
             if (visible && !frame) frame = requestAnimationFrame(apply);
