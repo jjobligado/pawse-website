@@ -1023,9 +1023,14 @@ body {
 }
 .dc-icon img { width: 100%; height: 100%; object-fit: contain; }
 .dc-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); line-height: 1; }
-.dc-value { display: flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
-.dc-value > span { display: inline-flex; align-items: center; line-height: 1; }
-.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); text-shadow: 0 0 calc(1.15 * var(--u)) currentColor; }
+/* Pixel value row. Pixeloid digits (20u) and Pixelify letters (24u) both stand
+   16u tall, but the letters' bottom pixel row sits 1u below the baseline and
+   the digits' sits on it. So everything shares one baseline and the digits drop
+   1u, putting both on the same top and bottom rows ("1h 52m", "6 days").
+   No glow: the app's text-shadow faux-bold only blurred the pixels. */
+.dc-value { display: flex; align-items: baseline; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
+.dc-value > span { display: inline-flex; align-items: baseline; line-height: 1; }
+.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); translate: 0 calc(1 * var(--u)); }
 .dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--tone-sub); white-space: nowrap; }
 
 /* Weekly Flow */
