@@ -48,6 +48,9 @@ export default function Header() {
         );
 
         document.querySelectorAll("main section[id]").forEach((el) => observer.observe(el));
+        // The site footer too (it has no id, so reaching it clears the highlight)
+        const footer = document.querySelector("main ~ footer");
+        if (footer) observer.observe(footer);
 
         return () => observer.disconnect();
     }, [pathname]);
