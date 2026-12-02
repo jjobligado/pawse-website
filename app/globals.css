@@ -929,9 +929,10 @@ body {
 }
 
 /* ==================================================================
-   App Dashboard cards (components/app-ui/dashboard-cards.tsx): the three
-   analytics cards and the Weekly Flow chart, values from the app's
-   settings.css / index.css (test-branch), at the app's real size.
+   App Dashboard cards (components/app-ui/dashboard-cards.tsx, built from
+   analytics-card.tsx + weekly-flow.tsx): the three analytics cards and the
+   Weekly Flow chart, values from the app's settings.css / index.css
+   (main, Dec 2026), at the app's real size.
 
    In the app these sit in the Dashboard's 492px-wide main column (720px
    window - 180px sidebar - 2x24px padding): 86px cards 16px apart, and the
@@ -960,10 +961,6 @@ body {
   --ad-stroke: #E4E4E7;
   --ad-blue: #35A6F1;
   --ad-blue-grad: #A8DCFF;
-  --ad-teal: #10BCAC;
-  --ad-teal-sub: #0C8C80;
-  --ad-streak: #F28936;
-  --ad-streak-sub: #9E5F2E;
   --ad-inter: var(--font-inter), "Inter", sans-serif;
   --ad-pixel: var(--font-pixelify), "Pixelify Sans", sans-serif;
   --ad-num: "Pixeloid Sans", var(--font-pixelify), monospace;
@@ -990,38 +987,51 @@ body {
   border: 1px solid var(--ad-stroke); border-radius: calc(8 * var(--u)); overflow: hidden;
   box-shadow: var(--ad-lift);
 }
-.dc-card-focus { background: linear-gradient(180deg, #FFFFFF 0%, #99F6E4 100%); }
-.dc-card-streak { background: linear-gradient(180deg, #FFF 0%, #FFBE8A 100%); }
-.dc-card-companion { background: linear-gradient(180deg, #FFF 0%, #ECFEA9 100%); }
-.dc-card-title {
-  width: calc(100% - 30 * var(--u)); font: 600 calc(11 * var(--u))/1.2 var(--ad-inter); color: var(--ad-gray-light);
+.dc-card {
+  /* Inactive look (the app's default); each .dc-tone-* below swaps these */
+  --tone-bg: hsl(0deg 0% 70%);
+  --tone-title: var(--ad-gray-light);
+  --tone-sub: var(--ad-gray-light);
+  --tone-badge: #5F5F5F 0%, #5F5F5F 10%, #D9D9D9 72%, #ECECEC 88%;
+  --tone-glow: rgb(0 0 0 / 0.15);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--tone-bg) 100%);
 }
-.dc-card-focus .dc-card-title { color: var(--ad-teal); }
-.dc-card-streak .dc-card-title { color: var(--ad-streak); }
+/* The app's card states: settings.css #today-focus-card / #streak-card /
+   #top-companion-card, with the --text-* / --subtext-* colours from index.css.
+   Website-only (Dec 2026): focus-above and companion-tux are reshaded toward the
+   streak card's contrast. Each badge stop, title, subtext and glow sits 70% of the
+   way from the app's lightness (relative luminance) to streak-active's, in its own
+   hue, so the white icon reads clearly but the badge stays light. Card gradients
+   are unchanged. */
+.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10BAA9; --tone-sub: #0B8176; --tone-badge: #12C1B1 0%, #27D1C2 35%, #4FDED3 60%, #96EAE3 80%; --tone-glow: rgb(11 129 118 / 0.25); }
+.dc-tone-focus-below { --tone-bg: #A8DCFF; --tone-title: #35A6F1; --tone-sub: #3D6E8F; --tone-badge: #35A6F1 0%, #68BCF5 35%, #9AD2F8 60%, #CDE9FB 80%; --tone-glow: rgb(53 166 241 / 0.25); }
+.dc-tone-streak-active { --tone-bg: #FFBE8A; --tone-title: #F28936; --tone-sub: #9E5F2E; --tone-badge: #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%; --tone-glow: rgb(158 95 46 / 0.25); }
+.dc-tone-streak-best { --tone-bg: #FFD670; --tone-title: #E59D10; --tone-sub: #997733; --tone-badge: #F1B337 0%, #F8D99B 55%, #FBECCD 60%, #FDF5E6 80%; --tone-glow: rgb(153 119 51 / 0.25); }
+.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #93B80F; --tone-sub: #6F812B; --tone-badge: #9BC30D 0%, #AAD30F 35%, #B2DE0D 60%, #C2ED26 80%; --tone-glow: rgb(111 129 43 / 0.25); }
+.dc-tone-companion-ginger { --tone-bg: #FEE1A9; --tone-title: #EEA311; --tone-sub: #967940; --tone-badge: #F1B137 0%, #F8D89B 35%, #FBEBCD 60%, #FDF5E6 80%; --tone-glow: rgb(150 121 64 / 0.25); }
+.dc-tone-companion-void { --tone-bg: #E0A9FE; --tone-title: #AF37F1; --tone-sub: #8F4CB3; --tone-badge: #AF37F1 0%, #D79BF8 35%, #EBCDFC 60%, #F5E6FD 80%; --tone-glow: rgb(143 76 179 / 0.25); }
+.dc-card-title {
+  width: calc(100% - 30 * var(--u)); font: 600 calc(11 * var(--u))/1.2 var(--ad-inter); color: var(--tone-title);
+}
+/* A 24px badge with a 16px icon area: the app's 32x32 pixel-art SVGs at half size */
 .dc-icon {
   position: absolute; right: calc(12 * var(--u)); top: calc(12 * var(--u));
-  width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: calc(4 * var(--u)); border-radius: calc(6 * var(--u));
+  width: calc(24 * var(--u)); height: calc(24 * var(--u)); padding: calc(4 * var(--u)); border-radius: calc(6 * var(--u));
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #5F5F5F 0%, #5F5F5F 10%, #D9D9D9 72%, #ECECEC 88%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(0 0 0 / 0.15);
+  background: radial-gradient(circle calc(22 * var(--u)) at center, var(--tone-badge), #FFFFFF 100%);
+  box-shadow: 0 1px calc(4 * var(--u)) 0 var(--tone-glow);
 }
-.dc-card-companion .dc-icon { background: rgb(255 255 255 / 0.5); box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(0 0 0 / 0.1); }
-.dc-icon-focus {
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #13D3C2 0%, #89E9E1 35%, #C4F4F0 60%, #E1F9F7 80%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(19 211 194 / 0.25);
-}
-.dc-icon-streak {
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(158 95 46 / 0.25);
-}
-.dc-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.dc-icon img { width: 100%; height: 100%; object-fit: contain; }
 .dc-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); line-height: 1; }
-.dc-value { display: flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
-.dc-value > span { display: inline-flex; align-items: center; line-height: 1; }
-.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); text-shadow: 0 0 calc(1.15 * var(--u)) currentColor; }
-.dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--ad-gray-light); white-space: nowrap; }
-.dc-card-focus .dc-sub { color: var(--ad-teal-sub); }
-.dc-card-streak .dc-sub { color: var(--ad-streak-sub); }
+/* Pixel value row. Pixeloid digits (20u) and Pixelify letters (24u) both stand
+   16u tall, but the letters' bottom pixel row sits 1u below the baseline and
+   the digits' sits on it. So everything shares one baseline and the digits drop
+   1u, putting both on the same top and bottom rows ("1h 52m", "6 days").
+   No glow: the app's text-shadow faux-bold only blurred the pixels. */
+.dc-value { display: flex; align-items: baseline; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
+.dc-value > span { display: inline-flex; align-items: baseline; line-height: 1; }
+.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); translate: 0 calc(1 * var(--u)); }
+.dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--tone-sub); white-space: nowrap; }
 
 /* Weekly Flow */
 .dc-graph {
@@ -1576,7 +1586,9 @@ body {
   .cs-item:nth-child(even) { align-self: auto; translate: 0 22px; }
   .cs-tuck { left: var(--trx); top: var(--try); }
 }
-@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: 0 -6px; } }
+/* All three in a row: the third note nudged left (a share of the column gap,
+   so it never closes it) to balance its tucked note sticking out on the right */
+@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: calc(clamp(16px, 2.5vw, 32px) * -0.4) -6px; } }
 /* small tablets: the first two notes span the column, so their tucked notes would be cut off at the screen's edge */
 @media (min-width: 36rem) and (max-width: 47.99rem) { .cs-item:nth-child(-n + 2) .cs-tuck { display: none; } }
 /* two-and-one: the third note sits alone below, so its tucked note goes out to its open side */
