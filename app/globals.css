@@ -1576,7 +1576,9 @@ body {
   .cs-item:nth-child(even) { align-self: auto; translate: 0 22px; }
   .cs-tuck { left: var(--trx); top: var(--try); }
 }
-@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: 0 -6px; } }
+/* All three in a row: the third note nudged left (a share of the column gap,
+   so it never closes it) to balance its tucked note sticking out on the right */
+@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: calc(clamp(16px, 2.5vw, 32px) * -0.4) -6px; } }
 /* small tablets: the first two notes span the column, so their tucked notes would be cut off at the screen's edge */
 @media (min-width: 36rem) and (max-width: 47.99rem) { .cs-item:nth-child(-n + 2) .cs-tuck { display: none; } }
 /* two-and-one: the third note sits alone below, so its tucked note goes out to its open side */
