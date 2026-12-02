@@ -997,12 +997,16 @@ body {
   background: linear-gradient(180deg, #FFFFFF 0%, var(--tone-bg) 100%);
 }
 /* The app's card states: settings.css #today-focus-card / #streak-card /
-   #top-companion-card, with the --text-* / --subtext-* colours from index.css */
-.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10BCAC; --tone-sub: #0C8C80; --tone-badge: #13D3C2 0%, #89E9E1 35%, #C4F4F0 60%, #E1F9F7 80%; --tone-glow: rgb(19 211 194 / 0.25); }
+   #top-companion-card, with the --text-* / --subtext-* colours from index.css.
+   Website-only (Dec 2026): focus-above and companion-tux are reshaded to the
+   streak card's contrast. Each badge stop, title, subtext and glow has the same
+   lightness (relative luminance) as streak-active's, in its own hue, so the white
+   icon reads as well as it does on the orange card. Card gradients are unchanged. */
+.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10B8A8; --tone-sub: #0B7C71; --tone-badge: #11B8A9 0%, #24C2B4 35%, #26CEC0 60%, #6CE2D8 80%; --tone-glow: rgb(11 124 113 / 0.25); }
 .dc-tone-focus-below { --tone-bg: #A8DCFF; --tone-title: #35A6F1; --tone-sub: #3D6E8F; --tone-badge: #35A6F1 0%, #68BCF5 35%, #9AD2F8 60%, #CDE9FB 80%; --tone-glow: rgb(53 166 241 / 0.25); }
 .dc-tone-streak-active { --tone-bg: #FFBE8A; --tone-title: #F28936; --tone-sub: #9E5F2E; --tone-badge: #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%; --tone-glow: rgb(158 95 46 / 0.25); }
 .dc-tone-streak-best { --tone-bg: #FFD670; --tone-title: #E59D10; --tone-sub: #997733; --tone-badge: #F1B337 0%, #F8D99B 55%, #FBECCD 60%, #FDF5E6 80%; --tone-glow: rgb(153 119 51 / 0.25); }
-.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #9FC610; --tone-sub: #839933; --tone-badge: #B7E510 0%, #E4F89B 35%, #F2FCCD 60%, #F8FDE6 80%; --tone-glow: rgb(131 153 51 / 0.25); }
+.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #8EB10E; --tone-sub: #657527; --tone-badge: #8DB10C 0%, #96BB0D 35%, #9FC60C 60%, #B2DF12 80%; --tone-glow: rgb(101 117 39 / 0.25); }
 .dc-tone-companion-ginger { --tone-bg: #FEE1A9; --tone-title: #EEA311; --tone-sub: #967940; --tone-badge: #F1B137 0%, #F8D89B 35%, #FBEBCD 60%, #FDF5E6 80%; --tone-glow: rgb(150 121 64 / 0.25); }
 .dc-tone-companion-void { --tone-bg: #E0A9FE; --tone-title: #AF37F1; --tone-sub: #8F4CB3; --tone-badge: #AF37F1 0%, #D79BF8 35%, #EBCDFC 60%, #F5E6FD 80%; --tone-glow: rgb(143 76 179 / 0.25); }
 .dc-card-title {
