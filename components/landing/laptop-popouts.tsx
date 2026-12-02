@@ -23,8 +23,8 @@ import { reached, useShowTime } from "./laptop-show";
  * Their spots: all three on the keyboard deck at every screen size (Ginger at its
  * left end, Tux on the trackpad, Void on the right of the palm rest), so none is
  * ever cut off by the screen's edge and all scale with the laptop. There they stand
- * IN the deck's own 3D plane, as upright cards (billboards) with a
- * contact shadow lying on the surface, so as the camera pitches, the scene zooms
+ * IN the deck's own 3D plane, as upright cards (billboards) with no shadow
+ * (removed by request, Dec 2026), so as the camera pitches, the scene zooms
  * and the mat sinks while scrolling, they stay on their spot with the right
  * perspective, size and depth. All three are the same size (CAT_W).
  *
@@ -322,11 +322,6 @@ export default function LaptopPopouts() {
                                             className={`${s.show} absolute w-0 h-0 pointer-events-none [transform-style:preserve-3d]`}
                                             style={{ left: `${s.x}%`, top: `${s.y}%`, visibility: "hidden" }}
                                         >
-                                            {/* Contact shadow, lying on the surface (so it foreshortens with it) */}
-                                            <span
-                                                className="absolute rounded-[50%] bg-[radial-gradient(closest-side,rgb(40_20_10/0.32),rgb(40_20_10/0.14)_60%,transparent)]"
-                                                style={{ width: `calc(var(--lw) * ${s.w * 0.8})`, height: `calc(var(--lw) * ${s.w * 0.4})`, left: `calc(var(--lw) * ${-s.w * 0.4})`, top: `calc(var(--lw) * ${-s.w * 0.2})` }}
-                                            />
                                             {/* The cat, stood up out of the surface's tilt to face you (its feet touch the frame's bottom) */}
                                             <div
                                                 data-card
