@@ -30,8 +30,8 @@ export default function Header() {
     }, []);
 
     // Scrollspy: watch EVERY homepage section (not only the linked ones) so the
-    // highlight clears while reading sections that have no nav link (Focus, Break,
-    // Progress, the hero...) instead of sticking on the last linked one.
+    // highlight clears while reading sections outside every link's range (the hero,
+    // the download banner...) instead of sticking on the last linked one.
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
@@ -53,9 +53,11 @@ export default function Header() {
     }, [pathname]);
 
     // "/#id" so the links also work from About / Privacy / Terms (they go back to the homepage).
-    const navLinks = [
+    // `sections`: every section the link stays highlighted for (defaults to its own id).
+    // Features is the whole tour, Meet Your Companions through the Dashboard.
+    const navLinks: { label: string; id: string; sections?: string[] }[] = [
         { label: "How It Works", id: "how-it-works" },
-        { label: "Features", id: "companions" },
+        { label: "Features", id: "companions", sections: ["companions", "focus", "break", "progress"] },
         { label: "Coming Soon", id: "coming-soon" },
         { label: "FAQ", id: "faq" },
         { label: "Contact Us", id: "contact" },
@@ -114,7 +116,7 @@ export default function Header() {
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}
                 <nav aria-label="Main" className="hidden lg:flex items-center gap-7 xl:gap-9">
                     {navLinks.map((link) => {
-                        const isActive = isHome && activeSection === link.id;
+                        const isActive = isHome && (link.sections ?? [link.id]).includes(activeSection);
                         return (
                             <Link
                                 key={link.id}
