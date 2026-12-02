@@ -12,6 +12,7 @@ import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 export default function Header() {
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
+    const [onFooter, setOnFooter] = useState(false);
     const [isDownloadPressed, setIsDownloadPressed] = useState(false);
     const { platform: detectedPlatform, config: platformInfo } = usePlatform();
     // The header persists across page navigations, so the scrollspy re-binds per page.
@@ -48,11 +49,21 @@ export default function Header() {
         );
 
         document.querySelectorAll("main section[id]").forEach((el) => observer.observe(el));
-        // The site footer too (it has no id, so reaching it clears the highlight)
-        const footer = document.querySelector("main ~ footer");
-        if (footer) observer.observe(footer);
 
-        return () => observer.disconnect();
+        // The site footer clears every highlight as soon as it fills the lower third
+        // of the screen (its top above 65% of the viewport), well before the band
+        // above would reach it, and gives it back when you scroll up past that line.
+        const footer = document.querySelector("main ~ footer");
+        const footerObserver = new IntersectionObserver(
+            ([entry]) => setOnFooter(entry.isIntersecting),
+            { rootMargin: "0px 0px -35% 0px", threshold: 0 }
+        );
+        if (footer) footerObserver.observe(footer);
+
+        return () => {
+            observer.disconnect();
+            footerObserver.disconnect();
+        };
     }, [pathname]);
 
     // "/#id" so the links also work from About / Privacy / Terms (they go back to the homepage).
@@ -119,7 +130,7 @@ export default function Header() {
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}
                 <nav aria-label="Main" className="hidden lg:flex items-center gap-7 xl:gap-9">
                     {navLinks.map((link) => {
-                        const isActive = isHome && (link.sections ?? [link.id]).includes(activeSection);
+                        const isActive = isHome && !onFooter && (link.sections ?? [link.id]).includes(activeSection);
                         return (
                             <Link
                                 key={link.id}
