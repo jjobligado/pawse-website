@@ -23,7 +23,7 @@ export default function TermsAndService() {
                         <h2 id="terms-1" className="font-pixel text-3xl font-semibold text-[#232323]">1. About these Terms</h2>
                         <p>Welcome to PAWSE. These Terms of Service (“Terms”) govern your use of the PAWSE website and desktop application, together the “Service,” operated by Jasmin Joyce Obligado, Jude Keith Escritor, and Marie Ysabel Delos Santos, working together as meowskrrt, a team based in the Republic of the Philippines (“we,” “our,” or “us”).</p>
                         <p>By downloading, installing, or using PAWSE after being given an opportunity to review these Terms, you agree to them. If you do not agree, do not use the Service.</p>
-                        <p>The desktop application also includes a software license. That license governs permission to use the software. Applicable third-party licenses govern the components they cover. Nothing in these Terms overrides rights that cannot lawfully be restricted.</p>
+                        <p>The desktop application also includes a software license. That license governs permission to use the software. If these Terms conflict with the license accompanying a particular desktop release concerning permission to use that software, the accompanying license controls. Applicable third-party licenses control for their respective components. Mandatory legal rights remain unaffected.</p>
                     </section>
 
                     <section className="space-y-4" aria-labelledby="terms-2">
@@ -36,7 +36,7 @@ export default function TermsAndService() {
                     <section className="space-y-4" aria-labelledby="terms-3">
                         <h2 id="terms-3" className="font-pixel text-3xl font-semibold text-[#232323]">3. What PAWSE currently provides</h2>
                         <p>PAWSE is a desktop productivity application with focus and break timers, animated cat companions, sounds, settings, and locally calculated session statistics.</p>
-                        <p>The current application:</p>
+                        <p>The current desktop application:</p>
                         <ul className="list-disc space-y-2 pl-6">
                             <li>Is available free of charge for personal or professional productivity.</li>
                             <li>Does not require or provide user accounts or Google Sign-In.</li>
@@ -57,7 +57,7 @@ export default function TermsAndService() {
 
                     <section className="space-y-4" aria-labelledby="terms-5">
                         <h2 id="terms-5" className="font-pixel text-3xl font-semibold text-[#232323]">5. Downloads and updates</h2>
-                        <p>Official PAWSE downloads are provided through our website and the public <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases">repository</a> on GitHub.</p>
+                        <p>Official PAWSE downloads are provided through our website and the public <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases">repository</a> on GitHub. Their public availability does not grant additional copying or redistribution rights.</p>
                         <p>Internet access is required to check for and download updates. The application uses GitHub-hosted release information and files for this purpose.</p>
                         <p>On supported Windows and Linux AppImage builds, checking for updates may automatically download an available update. On macOS and Linux .deb builds, the application directs you to our website to download updates manually. Installation and restart behavior depend on the platform and build.</p>
                         <p>Update availability depends on network access and the availability of distribution services. We do not promise a particular update schedule or indefinite support for every version or operating system.</p>
@@ -67,8 +67,8 @@ export default function TermsAndService() {
                     <section className="space-y-4" aria-labelledby="terms-6">
                         <h2 id="terms-6" className="font-pixel text-3xl font-semibold text-[#232323]">6. Software license and intellectual property</h2>
                         <p>PAWSE is currently distributed under a proprietary software license. You may download, install, and use it free of charge on devices you own or control for your personal or professional productivity, subject to the accompanying license.</p>
-                        <p>Except for third-party materials and other elements in which we do not hold exclusive rights, the intellectual property rights in PAWSE’s software, original artwork, animations, dialogue, interface materials, and branding belong to the respective rights holders within the PAWSE team or their licensors, to the extent protected by applicable law.</p>
-                        <p>AI tools have assisted aspects of PAWSE’s creative development. We claim rights only to the extent they arise under applicable law or valid agreements, including rights in qualifying human-authored contributions. We do not claim exclusive copyright in ideas, public-domain material, or AI-generated elements that do not qualify for copyright protection.</p>
+                        <p>Except for third-party materials and elements in which the PAWSE team does not hold exclusive rights, rights in PAWSE’s software and associated materials belong to the respective rights holders within the PAWSE team or their licensors, to the extent protected by applicable law.</p>
+                        <p>AI tools have assisted aspects of PAWSE’s creative development. Rights are claimed only to the extent they arise under applicable law or valid agreements, including rights in qualifying human-authored contributions. No exclusive copyright is claimed in ideas, public-domain material, or AI-generated elements that do not qualify for copyright protection.</p>
                         <p>Except as permitted by the <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">accompanying software license</a>, an applicable third-party license, applicable law, or written permission from the relevant rights holder, you may not:</p>
                         <ul className="list-disc space-y-2 pl-6">
                             <li>Copy, modify, translate, or create derivative works of protected PAWSE software or materials beyond what is necessary for authorized installation and use.</li>
@@ -92,8 +92,7 @@ export default function TermsAndService() {
                     <section className="space-y-4" aria-labelledby="terms-8">
                         <h2 id="terms-8" className="font-pixel text-3xl font-semibold text-[#232323]">8. Third-party services and links</h2>
                         <p>PAWSE uses GitHub for application distribution and updates, Web3Forms to process website contact-form submissions, and Google/Gmail to receive support messages and feedback. Our Privacy Policy describes the information handled through these services. The Service may also link to independently operated websites.</p>
-                        <p>When you access a third-party service, its applicable terms and privacy policies govern that service. We do not control independently operated services or guarantee their availability.</p>
-                        <p>Nothing in this section excludes responsibilities we have under applicable law.</p>
+                        <p>Our Privacy Policy explains how information is handled when service providers process it on our behalf. When you independently visit an external website or use a third-party service, that provider’s applicable terms and privacy policy govern that separate interaction. We remain responsible for obligations that applicable law places on us.</p>
                     </section>
 
                     <section className="space-y-4" aria-labelledby="terms-9">
