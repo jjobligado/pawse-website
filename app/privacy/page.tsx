@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
                     <section className="space-y-4" aria-labelledby="privacy-1">
                         <h2 id="privacy-1" className="font-pixel text-3xl font-semibold text-[#232323]">1. Who we are and what this policy covers</h2>
                         <p>PAWSE is a desktop productivity application with focus and break timers, animated cat companions, and local session statistics.</p>
-                        <p>PAWSE is operated by Jasmin Joyce Obligado, Jude Keith Escritor, and Marie Ysabel Delos Santos, working together as meowskrrt, based in the Republic of the Philippines (“we,” “our,” or “us”).</p>
+                        <p>PAWSE is operated by Jasmin Joyce Obligado, Jude Keith Escritor, and Marie Ysabel Delos Santos, working together as meowskrrt, based in the Republic of the Philippines (“we,” “our,” or “us”). We are responsible as the personal information controllers for personal information processed through our website and support activities.</p>
                         <p>This Privacy Policy explains how information is handled in connection with the PAWSE desktop application, our website, and communications you send to us.</p>
                         <p>The current desktop application does not provide user accounts, Google Sign-In, or cloud synchronization. Its core timer, companion, and statistics features work offline.</p>
                         <p>For questions or privacy requests, contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
@@ -76,12 +76,12 @@ export default function PrivacyPolicy() {
                         <h3 className="font-semibold">Hosting</h3>
                         <p>Our website is hosted by Vercel. Serving and securing website visits involves processing connection and request information, such as IP addresses, requested resources, approximate location derived from IP addresses, and device or system information. <a className="underline underline-offset-4" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s Privacy Notice</a> describes its information-handling practices.</p>
                         <h3 className="font-semibold">Contact form</h3>
-                        <p>When the form is configured and you submit it, your browser connects directly to Web3Forms to send the information described in Section 4. Web3Forms also receives technical request information, such as your IP address. We use your submission to respond and investigate reported problems. Submissions are processed by Web3Forms and delivered to our team inbox.</p>
+                        <p>When you submit our website contact form, your browser sends the information described in Section 4 directly to Web3Forms for processing and delivery to our team inbox.</p>
                         <p>Web3Forms stores form submissions. <a className="underline underline-offset-4" href="https://web3forms.com/privacy">Its Privacy Policy</a> states a maximum retention period of three years, unless a shorter period applies to the plan or data is deleted earlier. Our retention policy for form submissions and inbox copies is set out in Section 11. Web3Forms also uses infrastructure and spam-prevention providers as described in its policy.</p>
                         <h3 className="font-semibold">Browser information and storage</h3>
                         <p>Our website uses information provided by your browser to suggest a download for your device. It uses your device&apos;s local time to adjust the illustrated scene. These features run in your browser without saving cookies or data in persistent browser storage.</p>
                         <p>Information entered in the contact form is held temporarily while the page is open. The website sends it to Web3Forms when you submit the form, including your detected desktop operating system when available.</p>
-                        <p>We retain contact-form submissions for 30 days. Copies received in our support inbox are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact pawseapp.team@gmail.com to request deletion of information we hold.</p>
+                        <p>Our retention periods for form submissions and support-inbox copies are explained in Section 11.</p>
                         <p>Sending a support message does not subscribe you to marketing emails. Reading this policy does not constitute consent to optional tracking.</p>
                         <p>Desktop local storage for functionality and preferences is separate from website browser storage.</p>
                     </section>
