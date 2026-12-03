@@ -24,7 +24,7 @@ export default function PrivacyPolicy() {
                         <p>PAWSE is operated by Jasmin Joyce Obligado, Jude Keith Escritor, and Marie Ysabel Delos Santos, working together as meowskrrt, based in the Republic of the Philippines (“we,” “our,” or “us”). We are responsible as the personal information controllers for personal information processed through our website and support activities.</p>
                         <p>This Privacy Policy explains how information is handled in connection with the PAWSE desktop application, our website, and communications you send to us.</p>
                         <p>The current desktop application does not provide user accounts, Google Sign-In, or cloud synchronization. Its core timer, companion, and statistics features work offline.</p>
-                        <p>For questions or privacy requests, contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
+                        <p>For questions or privacy requests, contact <a className="text-accent no-underline underline-offset-4 hover:underline" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
                     </section>
 
                     <section className="space-y-4" aria-labelledby="privacy-2">
@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
                         <h2 id="privacy-3" className="font-pixel text-3xl font-semibold text-[#232323]">3. Companion dialogue and AI</h2>
                         <p>PAWSE selects companion messages from text included with the application. Selection can use local information such as the timer phase, session progress, previous focus statistics, and time of day.</p>
                         <p>The current app does not send this information to an online AI service to generate messages. Its companion voices and other sounds are played from bundled audio assets.</p>
-                        <p>AI assistance used during the development of PAWSE’s creative materials is separate from the application’s handling of your information. Intellectual property rights in PAWSE materials are addressed in our <a className="underline underline-offset-4" href="/terms">Terms of Service</a>, <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">software license</a>, and <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
+                        <p>AI assistance used during the development of PAWSE’s creative materials is separate from the application’s handling of your information. Intellectual property rights in PAWSE materials are addressed in our <a className="text-accent no-underline underline-offset-4 hover:underline" href="/terms">Terms of Service</a>, <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">software license</a>, and <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
                     </section>
 
                     <section className="space-y-4" aria-labelledby="privacy-4">
@@ -74,10 +74,10 @@ export default function PrivacyPolicy() {
                     <section className="space-y-4" aria-labelledby="privacy-6">
                         <h2 id="privacy-6" className="font-pixel text-3xl font-semibold text-[#232323]">6. Website information and browser storage</h2>
                         <h3 className="font-semibold">Hosting</h3>
-                        <p>Our website is hosted by Vercel. Serving and securing website visits involves processing connection and request information, such as IP addresses, requested resources, approximate location derived from IP addresses, and device or system information. <a className="underline underline-offset-4" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s Privacy Notice</a> describes its information-handling practices.</p>
+                        <p>Our website is hosted by Vercel. Serving and securing website visits involves processing connection and request information, such as IP addresses, requested resources, approximate location derived from IP addresses, and device or system information. <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s Privacy Notice</a> describes its information-handling practices.</p>
                         <h3 className="font-semibold">Contact form</h3>
                         <p>When you submit our website contact form, your browser sends the information described in Section 4 directly to Web3Forms for processing and delivery to our team inbox.</p>
-                        <p>Web3Forms stores form submissions. <a className="underline underline-offset-4" href="https://web3forms.com/privacy">Its Privacy Policy</a> states a maximum retention period of three years, unless a shorter period applies to the plan or data is deleted earlier. Our retention policy for form submissions and inbox copies is set out in Section 11. Web3Forms also uses infrastructure and spam-prevention providers as described in its policy.</p>
+                        <p>Web3Forms stores form submissions. <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://web3forms.com/privacy">Its Privacy Policy</a> states a maximum retention period of three years, unless a shorter period applies to the plan or data is deleted earlier. Our retention policy for form submissions and inbox copies is set out in Section 11. Web3Forms also uses infrastructure and spam-prevention providers as described in its policy.</p>
                         <h3 className="font-semibold">Browser information and storage</h3>
                         <p>Our website uses information provided by your browser to suggest a download for your device. It uses your device&apos;s local time to adjust the illustrated scene. These features run in your browser without saving cookies or data in persistent browser storage.</p>
                         <p>Information entered in the contact form is held temporarily while the page is open. The website sends it to Web3Forms when you submit the form, including your detected desktop operating system when available.</p>
@@ -112,7 +112,7 @@ export default function PrivacyPolicy() {
                             <li>Authorities or other recipients, where disclosure is required by applicable law or valid legal process.</li>
                         </ul>
                         <p>Local session data is not automatically shared with these providers by the current desktop application.</p>
-                        <p>Provider privacy policies explain their own processing, including <a className="underline underline-offset-4" href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a className="underline underline-offset-4" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s Privacy Statement</a>. Using a provider does not remove responsibilities we have for personal information under our control.</p>
+                        <p>Provider privacy policies explain their own processing, including <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s Privacy Statement</a>. Using a provider does not remove responsibilities we have for personal information under our control.</p>
                         <p>If you independently post information in a public GitHub discussion, issue, or another public channel, that information may be visible to others. Avoid posting private session files or personal information publicly.</p>
                     </section>
 
@@ -151,7 +151,7 @@ export default function PrivacyPolicy() {
                         <p>Reopening the application creates new local data. Removing the folder does not remove separate copies in device backups, the Recycle Bin or Trash, or files you previously shared.</p>
                         <h3 className="font-semibold">Support and feedback</h3>
                         {/* Publication prerequisite: verify provider deletion and inbox cleanup implement these periods. */}
-                        <p>We retain contact-form submissions in Web3Forms for up to 30 days from submission. Copies received in our support inbox, including attachments and messages sent directly by email, are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a> to request deletion of information we hold.</p>
+                        <p>We retain contact-form submissions in Web3Forms for up to 30 days from submission. Copies received in our support inbox, including attachments and messages sent directly by email, are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact <a className="text-accent no-underline underline-offset-4 hover:underline" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a> to request deletion of information we hold.</p>
                         <h3 className="font-semibold">Website information</h3>
                         <p>The form-submission and support-inbox retention periods are described above. Hosting-log retention remains pending confirmation in Section 6.</p>
                         <h3 className="font-semibold">Provider records</h3>
@@ -170,7 +170,7 @@ export default function PrivacyPolicy() {
                             <li>Obtain a portable copy where applicable.</li>
                             <li>Seek remedies or complain to the relevant privacy authority.</li>
                         </ul>
-                        <p>In the Philippines, the relevant authority is the <a className="underline underline-offset-4" href="https://privacy.gov.ph/data-privacy-act/">National Privacy Commission</a>. Its website explains data-subject rights.</p>
+                        <p>In the Philippines, the relevant authority is the <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://privacy.gov.ph/data-privacy-act/">National Privacy Commission</a>. Its website explains data-subject rights.</p>
                         <p>Contact pawseapp.team@gmail.com to make a request about information we hold. We may request only information reasonably necessary to verify your identity and handle the request.</p>
                         <p>We cannot remotely access or delete information that exists only on your device. If you send us a copy for support, you may separately request action concerning the copy we hold.</p>
                     </section>

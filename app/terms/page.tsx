@@ -52,12 +52,12 @@ export default function TermsAndService() {
                         <p>You are responsible for maintaining any device backups you consider necessary. PAWSE’s local session-recovery features are not a substitute for a backup and cannot guarantee recovery after every interruption.</p>
                         <p>Local application data may be lost through deletion, device failure, corruption, or other problems. We do not maintain a cloud copy of your session history that we can restore for you.</p>
                         <p>Uninstalling the application may leave locally stored data on your device. Consult our supporting documentation or contact us for guidance on removing it.</p>
-                        <p>Our <a className="underline underline-offset-4" href="/privacy">Privacy Policy</a> explains applicable information-handling practices. Accepting these Terms does not subscribe you to marketing communications.</p>
+                        <p>Our <a className="text-accent no-underline underline-offset-4 hover:underline" href="/privacy">Privacy Policy</a> explains applicable information-handling practices. Accepting these Terms does not subscribe you to marketing communications.</p>
                     </section>
 
                     <section className="space-y-4" aria-labelledby="terms-5">
                         <h2 id="terms-5" className="font-pixel text-3xl font-semibold text-[#232323]">5. Downloads and updates</h2>
-                        <p>Official PAWSE downloads are provided through our website and the public <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases">repository</a> on GitHub. Their public availability does not grant additional copying or redistribution rights.</p>
+                        <p>Official PAWSE downloads are provided through our website and the public <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://github.com/educ-jkescritor/Pawse-Releases">repository</a> on GitHub. Their public availability does not grant additional copying or redistribution rights.</p>
                         <p>Internet access is required to check for and download updates. The application uses GitHub-hosted release information and files for this purpose.</p>
                         <p>On supported Windows and Linux AppImage builds, checking for updates may automatically download an available update. On macOS and Linux .deb builds, the application directs you to our website to download updates manually. Installation and restart behavior depend on the platform and build.</p>
                         <p>Update availability depends on network access and the availability of distribution services. We do not promise a particular update schedule or indefinite support for every version or operating system.</p>
@@ -69,7 +69,7 @@ export default function TermsAndService() {
                         <p>PAWSE is currently distributed under a proprietary software license. You may download, install, and use it free of charge on devices you own or control for your personal or professional productivity, subject to the accompanying license.</p>
                         <p>Except for third-party materials and elements in which the PAWSE team does not hold exclusive rights, rights in PAWSE’s software and associated materials belong to the respective rights holders within the PAWSE team or their licensors, to the extent protected by applicable law.</p>
                         <p>AI tools have assisted aspects of PAWSE’s creative development. Rights are claimed only to the extent they arise under applicable law or valid agreements, including rights in qualifying human-authored contributions. No exclusive copyright is claimed in ideas, public-domain material, or AI-generated elements that do not qualify for copyright protection.</p>
-                        <p>Except as permitted by the <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">accompanying software license</a>, an applicable third-party license, applicable law, or written permission from the relevant rights holder, you may not:</p>
+                        <p>Except as permitted by the <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/LICENSE">accompanying software license</a>, an applicable third-party license, applicable law, or written permission from the relevant rights holder, you may not:</p>
                         <ul className="list-disc space-y-2 pl-6">
                             <li>Copy, modify, translate, or create derivative works of protected PAWSE software or materials beyond what is necessary for authorized installation and use.</li>
                             <li>Redistribute, sell, rent, sublicense, or publish protected PAWSE software or materials.</li>
@@ -78,7 +78,7 @@ export default function TermsAndService() {
                         </ul>
                         <p>These restrictions are subject to statutory exceptions and do not limit rights that applicable law does not allow us to restrict.</p>
                         <p>Nothing in these Terms grants permission to use PAWSE’s name, logos, or branding in a way that falsely suggests affiliation, sponsorship, or endorsement. This does not prevent lawful references to PAWSE.</p>
-                        <p>Third-party software, fonts, sounds, and other materials remain subject to their applicable licenses or public-domain dedications. Relevant information is provided in <a className="underline underline-offset-4" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a> and accompanying notices. Those terms control for the materials they cover.</p>
+                        <p>Third-party software, fonts, sounds, and other materials remain subject to their applicable licenses or public-domain dedications. Relevant information is provided in <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://github.com/educ-jkescritor/Pawse-Releases/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a> and accompanying notices. Those terms control for the materials they cover.</p>
                         <p>These Terms do not revoke permissions validly granted under a license applicable to a previously distributed version.</p>
                     </section>
 
@@ -127,7 +127,7 @@ export default function TermsAndService() {
                         <h2 id="terms-13" className="font-pixel text-3xl font-semibold text-[#232323]">13. Governing law and contact</h2>
                         <p>These Terms are governed by the laws of the Republic of the Philippines, subject to mandatory protections available under applicable law in your country of residence.</p>
                         <p>If a provision is found unenforceable, the remaining provisions continue to apply to the extent permitted by law.</p>
-                        <p>For questions about these Terms or permission to use PAWSE materials, contact <a className="underline underline-offset-4" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
+                        <p>For questions about these Terms or permission to use PAWSE materials, contact <a className="text-accent no-underline underline-offset-4 hover:underline" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a>.</p>
                     </section>
                 </div>
             </div>
