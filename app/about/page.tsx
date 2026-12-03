@@ -236,8 +236,10 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Co-Founder / Front-End Developer / UI/UX
-                                    Designer / Technical Writer
+                                    <span className="block">Co-Founder</span>
+                                    <span className="block">Front-End Developer</span>
+                                    <span className="block">UI/UX Designer</span>
+                                    <span className="block">Technical Writer</span>
                                 </p>
                             </div>
 
@@ -281,8 +283,10 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Co-Founder / Full-stack Developer / Pixel
-                                    Artist / QA Tester
+                                    <span className="block">Co-Founder</span>
+                                    <span className="block">Full-stack Developer</span>
+                                    <span className="block">Pixel Artist</span>
+                                    <span className="block">QA Tester</span>
                                 </p>
                             </div>
 
@@ -326,7 +330,8 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Lead Front-End Developer / QA Tester
+                                    <span className="block">Lead Front-End Developer</span>
+                                    <span className="block">QA Tester</span>
                                 </p>
                             </div>
 
