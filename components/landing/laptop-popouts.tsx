@@ -85,6 +85,8 @@ type Cat = {
 
 /** Every cat's width, in laptop widths: the same for all three, so they scale together with the laptop at every size. */
 const CAT_W = 0.15;
+/** How far forward on the deck they stand: % from its back edge to its front (was 80; nudged toward the viewer, Dec 2026). */
+const CAT_Y = 86;
 
 /** In fling order (the outro runs it backwards). */
 const CATS: Cat[] = [
@@ -92,19 +94,19 @@ const CATS: Cat[] = [
         cat: "void",
         focus: [5, 1500],
         idle: [5, 750],
-        spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 85, y: CAT_Y, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
         focus: null,
         idle: [5, 750],
-        spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 15, y: CAT_Y, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
         focus: [6, 1500],
         idle: [5, 600],
-        spots: [{ on: "deck", x: 52, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 52, y: CAT_Y, w: CAT_W, show: "block" }],
     },
 ];
 
