@@ -3,11 +3,31 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import PixelStamp, { StampFilters } from "@/components/landing/pixel-stamp";
 
-const overviewStyle = {
-    background:
-        "linear-gradient(180deg, #FFFFFF 0%, #D3EDFF 80%, var(--color-accent-highlight) 100%)",
-};
+const story = [
+    {
+        chapter: "Origin",
+        title: "Born from HackTheKitty",
+        body: "PAWSE began with two teammates and a cat-themed hackathon. The idea was simple: build a gentler way to focus, with a little company along the way.",
+        stamp: "sparkle",
+        color: "bg-[#FFF4CF] text-[#795D28]",
+    },
+    {
+        chapter: "Growth",
+        title: "Three people, many hats",
+        body: "After the hackathon, a third teammate joined to help PAWSE grow. Today, our small indie team shares the coding, design, and care that go into every little companion.",
+        stamp: "heart",
+        color: "bg-[#F0EAFB] text-[#72538C]",
+    },
+    {
+        chapter: "Present",
+        title: "A little company. A little more focus.",
+        body: "A focus timer and a virtual pet, together on your desktop. Made for students, professionals, and cat lovers who want room for both getting things done and taking a breather.",
+        stamp: "cat",
+        color: "bg-sky-100 text-[#336582]",
+    },
+] as const;
 
 function IdleCat({
     src,
@@ -119,18 +139,33 @@ export default function AboutPage() {
                     </p>
 
                     <div className="mt-8 flex w-full max-w-[448px] items-center justify-center gap-4 sm:gap-6">
-                        <IdleCat
-                            src="/sprites/ginger-body-idle-sheet.png"
-                            frames={5}
-                        />
-                        <IdleCat
-                            src="/sprites/tux-body-idle-sheet.png"
-                            frames={5}
-                        />
-                        <IdleCat
-                            src="/sprites/void-body-idle-sheet.png"
-                            frames={5}
-                        />
+                        <div className="flex flex-col items-center gap-1">
+                            <IdleCat
+                                src="/sprites/ginger-body-idle-sheet.png"
+                                frames={5}
+                            />
+                            <span className="-rotate-6 font-hand text-xl text-faint sm:text-2xl">
+                                Ginger!
+                            </span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <IdleCat
+                                src="/sprites/tux-body-idle-sheet.png"
+                                frames={5}
+                            />
+                            <span className="rotate-3 font-hand text-xl text-faint sm:text-2xl">
+                                Tux.
+                            </span>
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                            <IdleCat
+                                src="/sprites/void-body-idle-sheet.png"
+                                frames={5}
+                            />
+                            <span className="-rotate-3 font-hand text-xl text-faint sm:text-2xl">
+                                Void
+                            </span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -138,83 +173,54 @@ export default function AboutPage() {
             {/* Overview */}
             <section
                 aria-labelledby="overview-title"
-                className="px-6 py-12 sm:px-10 lg:py-20"
+                className="bg-linear-to-b from-white via-sky-50 to-white px-6 py-12 sm:px-10 lg:py-20"
             >
-                <div className="mx-auto w-full max-w-[1120px]">
-                    <h2
-                        id="overview-title"
-                        className="text-center font-pixel text-[28px] font-semibold text-[#232323] sm:text-[32px] lg:text-[40px]"
-                    >
-                        Overview
-                    </h2>
-
-                    <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        <article
-                            style={overviewStyle}
-                            className="flex min-w-0 flex-col items-center justify-center gap-6 rounded-xl border border-stroke p-6 text-center text-[#141414] sm:p-8"
+                <StampFilters />
+                <div className="mx-auto grid w-full max-w-[1120px] gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+                    <div className="lg:pt-2">
+                        <h2
+                            id="overview-title"
+                            className="font-pixel text-[28px] font-semibold text-ink sm:text-[32px] lg:text-[40px]"
                         >
-                            <Image
-                                src="/images/check-account.png"
-                                alt=""
-                                width={48}
-                                height={48}
-                                aria-hidden="true"
-                                className="h-18 w-18"
-                            />
-
-                            <p className="mt-3 font-sans text-base leading-relaxed sm:text-lg lg:text-xl">
-                                PAWSE is a desktop productivity app that combines
-                                a focus timer with a virtual pet. Built for
-                                students, professionals, and fellow cat lovers,
-                                PAWSE is designed to be a stress-free alternative
-                                to rigid time management.
-                            </p>
-                        </article>
-
-                        <div className="grid min-w-0 gap-4">
-                            <article className="min-w-0 rounded-xl border border-stroke bg-linear-to-b from-white to-[#E8F6FF] p-6 text-center text-[#141414] sm:p-8">
-                                <h3 className="font-sans text-lg font-semibold lg:text-xl">
-                                    A Three-Person Indie Team
-                                </h3>
-
-                                <p className="mt-3 font-sans text-sm leading-relaxed">
-                                    We are a passionate group of three wearing
-                                    multiple hats. From coding the complex timer
-                                    logic to animating every tiny pixel-art
-                                    detail, PAWSE is a labor of love handcrafted
-                                    with care.
-                                </p>
-                            </article>
-
-                            <article className="min-w-0 rounded-xl border border-stroke bg-linear-to-b from-white to-[#E8F6FF] p-6 text-center text-[#141414] sm:p-8">
-                                <h3 className="font-sans text-lg font-semibold lg:text-xl">
-                                    Born from HackTheKitty
-                                </h3>
-
-                                <div className="relative mx-auto mt-4 aspect-[120/97] w-[120px] max-w-full">
-                                    <Image
-                                        src="/images/hackthekitty-logo.png"
-                                        alt=""
-                                        fill
-                                        sizes="120px"
-                                        aria-hidden="true"
-                                        className="object-contain"
-                                    />
-                                </div>
-
-                                <p className="mt-4 font-sans text-sm leading-relaxed">
-                                    What began as a fun challenge for a
-                                    cat-themed hackathon quickly evolved. We set
-                                    out to cure “timer anxiety” and built the
-                                    stress-free productivity tool we desperately
-                                    wanted for our own desktops.
-                                </p>
-                            </article>
-                        </div>
+                            Overview
+                        </h2>
+                        <p className="mt-4 max-w-sm font-pixel text-2xl leading-tight text-ink sm:text-3xl">
+                            A small idea for a
+                            <span className="block">softer workday.</span>
+                        </p>
+                        <p className="mt-4 max-w-sm text-base leading-relaxed text-muted">
+                            We wanted focus to feel a little less lonely and a
+                            lot more welcoming. So we made PAWSE.
+                        </p>
                     </div>
+
+                    <ol className="relative isolate space-y-9 sm:space-y-10">
+                        {story.map((chapter, index) => (
+                            <li key={chapter.chapter} className="relative flex gap-5 before:absolute before:-bottom-9 before:left-6 before:top-12 before:-z-10 before:border-l before:border-dashed before:border-accent-highlight last:before:hidden sm:gap-6 sm:before:-bottom-10 sm:before:left-7 sm:before:top-14">
+                                <div
+                                    aria-hidden="true"
+                                    className={`flex size-12 shrink-0 items-center justify-center rounded-full sm:size-14 ${chapter.color}`}
+                                >
+                                    <div className="size-7 sm:size-8">
+                                        <PixelStamp name={chapter.stamp} press={index} />
+                                    </div>
+                                </div>
+                                <div className="min-w-0 pt-1">
+                                    <p className="font-pixel text-sm tracking-wide text-muted">
+                                        {chapter.chapter}
+                                    </p>
+                                    <h3 className="mt-1 text-lg font-semibold leading-snug text-ink sm:text-xl">
+                                        {chapter.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+                                        {chapter.body}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
                 </div>
             </section>
-
             {/* Meet the Team */}
             <section
                 aria-labelledby="team-title"
@@ -236,8 +242,10 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Co-Founder / Front-End Developer / UI/UX
-                                    Designer / Technical Writer
+                                    <span className="block">Co-Founder</span>
+                                    <span className="block">Front-End Developer</span>
+                                    <span className="block">UI/UX Designer</span>
+                                    <span className="block">Technical Writer</span>
                                 </p>
                             </div>
 
@@ -281,8 +289,10 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Co-Founder / Full-stack Developer / Pixel
-                                    Artist / QA Tester
+                                    <span className="block">Co-Founder</span>
+                                    <span className="block">Full-stack Developer</span>
+                                    <span className="block">Pixel Artist</span>
+                                    <span className="block">QA Tester</span>
                                 </p>
                             </div>
 
@@ -326,7 +336,8 @@ export default function AboutPage() {
                                 </h3>
 
                                 <p className="mt-3 font-sans text-sm leading-relaxed sm:text-base">
-                                    Lead Front-End Developer / QA Tester
+                                    <span className="block">Lead Front-End Developer</span>
+                                    <span className="block">QA Tester</span>
                                 </p>
                             </div>
 
