@@ -75,6 +75,11 @@ export default function PrivacyPolicy() {
                         <h2 id="privacy-6" className="font-pixel text-3xl font-semibold text-[#232323]">6. Website information and browser storage</h2>
                         <h3 className="font-semibold">Hosting</h3>
                         <p>Our website is hosted by Vercel. Serving and securing website visits involves processing connection and request information, such as IP addresses, requested resources, approximate location derived from IP addresses, and device or system information. <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s Privacy Notice</a> describes its information-handling practices.</p>
+                        <h3 className="font-semibold">Website analytics and performance</h3>
+                        <p>We use <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to understand website traffic and improve our website. It processes information such as page URLs, referring websites, visit timestamps, approximate geographic location, browser, operating system, and device type, and provides aggregated traffic statistics.</p>
+                        <p>Vercel states that Web Analytics does not use third-party cookies and uses a request-derived identifier to distinguish visitors within a limited period. Its visitor-session identifier is discarded after 24 hours; this does not mean all analytics statistics are deleted after 24 hours.</p>
+                        <p>We also use <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://vercel.com/docs/speed-insights/privacy-policy">Vercel Speed Insights</a> to measure loading speed, responsiveness, and visual stability. It sends performance measurements and associated information, such as page URL, browser, device type, operating system, network characteristics, and country, to Vercel.</p>
+                        <p>These website services are separate from the desktop application&apos;s locally calculated session statistics.</p>
                         <h3 className="font-semibold">Contact form</h3>
                         <p>When you submit our website contact form, your browser sends the information described in Section 4 directly to Web3Forms for processing and delivery to our team inbox.</p>
                         <p>Web3Forms stores form submissions. <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://web3forms.com/privacy">Its Privacy Policy</a> states a maximum retention period of three years, unless a shorter period applies to the plan or data is deleted earlier. Our retention policy for form submissions and inbox copies is set out in Section 11. Web3Forms also uses infrastructure and spam-prevention providers as described in its policy.</p>
@@ -89,7 +94,8 @@ export default function PrivacyPolicy() {
                     <section className="space-y-4" aria-labelledby="privacy-7">
                         <h2 id="privacy-7" className="font-pixel text-3xl font-semibold text-[#232323]">7. Why information is processed</h2>
                         <p>Local application information is used to run timers, preserve session progress, display statistics, remember settings, and select companion messages.</p>
-                        <p>For personal information we receive directly, we process it only where an applicable legal basis permits us to do so. Depending on the circumstances, this may include:</p>
+                        <p>We use website request information, traffic statistics, and performance measurements to deliver and secure the website, understand its use, diagnose problems, and improve its performance.</p>
+                        <p>For personal information processed in connection with our website and support activities, we process it only where an applicable legal basis permits us to do so. Depending on the circumstances, this may include:</p>
 
                         <ul className="list-disc space-y-2 pl-6">
                             <li>Our legitimate interests in responding to support requests, investigating reported problems, and maintaining, securing, and improving PAWSE, where processing is necessary and those interests are not overridden by your rights and freedoms.</li>
@@ -107,7 +113,7 @@ export default function PrivacyPolicy() {
                         <ul className="list-disc space-y-2 pl-6">
                             <li>Google/Gmail, for support messages and attachments you send to our support address.</li>
                             <li>GitHub and its delivery infrastructure, when you check for or download releases or visit our public repository.</li>
-                            <li>Vercel, for hosting and delivering the website.</li>
+                            <li>Vercel, for website hosting, delivery, security, traffic analytics, and performance monitoring.</li>
                             <li>Web3Forms and its infrastructure and spam-prevention providers, for processing website contact-form submissions as described in Section 6.</li>
                             <li>Authorities or other recipients, where disclosure is required by applicable law or valid legal process.</li>
                         </ul>
@@ -152,8 +158,10 @@ export default function PrivacyPolicy() {
                         <h3 className="font-semibold">Support and feedback</h3>
                         {/* Publication prerequisite: verify provider deletion and inbox cleanup implement these periods. */}
                         <p>We retain contact-form submissions in Web3Forms for up to 30 days from submission. Copies received in our support inbox, including attachments and messages sent directly by email, are normally deleted within 90 days after your request is resolved, unless needed for an ongoing issue or legal obligation. Contact <a className="text-accent no-underline underline-offset-4 hover:underline" href="mailto:pawseapp.team@gmail.com">pawseapp.team@gmail.com</a> to request deletion of information we hold.</p>
-                        <h3 className="font-semibold">Website information</h3>
-                        <p>The form-submission and support-inbox retention periods are described above. Hosting-log retention remains pending confirmation in Section 6.</p>
+                        <h3 className="font-semibold">Website logs and monitoring records</h3>
+                        <p>Our current Vercel dashboard provides runtime-log views covering the last hour and firewall/request-log views covering up to the past day. These describe the history available to our team, rather than a guarantee that all underlying provider records are deleted within those periods.</p>
+                        <p>We have no configured log drains or external logging integrations and do not currently maintain manually exported copies of hosting logs.</p>
+                        <p>Website analytics and performance records are separate from runtime and firewall logs. Their retention is governed by the applicable Vercel service arrangements. <a className="text-accent no-underline underline-offset-4 hover:underline" href="https://vercel.com/legal/privacy-notice">Vercel&apos;s handling of records it independently retains is described in its Privacy Notice.</a></p>
                         <h3 className="font-semibold">Provider records</h3>
                         <p>Records independently maintained by providers, such as GitHub’s update-request logs, are subject to their applicable retention practices.</p>
                     </section>
