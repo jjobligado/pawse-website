@@ -173,7 +173,7 @@ export default function AboutPage() {
             {/* Overview */}
             <section
                 aria-labelledby="overview-title"
-                className="bg-linear-to-b from-white via-sky-50 to-white px-6 py-12 sm:px-10 lg:py-20"
+                className="bg-linear-to-b from-white via-sky-50 to-white px-6 py-12 font-sans sm:px-10 lg:py-20"
             >
                 <StampFilters />
                 <div className="mx-auto grid w-full max-w-[1120px] gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
@@ -184,19 +184,18 @@ export default function AboutPage() {
                         >
                             Overview
                         </h2>
-                        <p className="mt-4 max-w-sm font-pixel text-2xl leading-tight text-ink sm:text-3xl">
-                            A small idea for a
-                            <span className="block">softer workday.</span>
+                        <p className="mt-3 max-w-sm text-xl font-semibold leading-snug text-ink">
+                            A small idea for a softer workday.
                         </p>
-                        <p className="mt-4 max-w-sm text-base leading-relaxed text-muted">
+                        <p className="mt-3 max-w-sm text-base leading-relaxed text-muted">
                             We wanted focus to feel a little less lonely and a
                             lot more welcoming. So we made PAWSE.
                         </p>
                     </div>
 
-                    <ol className="relative isolate space-y-9 sm:space-y-10">
+                    <ol className="relative isolate space-y-8 sm:space-y-10">
                         {story.map((chapter, index) => (
-                            <li key={chapter.chapter} className="relative flex gap-5 before:absolute before:-bottom-9 before:left-6 before:top-12 before:-z-10 before:border-l before:border-dashed before:border-accent-highlight last:before:hidden sm:gap-6 sm:before:-bottom-10 sm:before:left-7 sm:before:top-14">
+                            <li key={chapter.chapter} className="relative flex gap-4 before:absolute before:-bottom-8 before:left-6 before:top-12 before:-z-10 before:border-l before:border-dashed before:border-accent-highlight last:before:hidden sm:gap-6 sm:before:-bottom-10 sm:before:left-7 sm:before:top-14">
                                 <div
                                     aria-hidden="true"
                                     className={`flex size-12 shrink-0 items-center justify-center rounded-full sm:size-14 ${chapter.color}`}
@@ -205,14 +204,16 @@ export default function AboutPage() {
                                         <PixelStamp name={chapter.stamp} press={index} />
                                     </div>
                                 </div>
-                                <div className="min-w-0 pt-1">
-                                    <p className="font-pixel text-sm tracking-wide text-muted">
-                                        {chapter.chapter}
-                                    </p>
-                                    <h3 className="mt-1 text-lg font-semibold leading-snug text-ink sm:text-xl">
-                                        {chapter.title}
-                                    </h3>
-                                    <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+                                <div className="min-w-0">
+                                    <div className="flex min-h-12 flex-col justify-center sm:min-h-14">
+                                        <p className="text-sm leading-tight text-muted">
+                                            {chapter.chapter}
+                                        </p>
+                                        <h3 className="text-lg font-semibold leading-tight text-ink sm:text-xl">
+                                            {chapter.title}
+                                        </h3>
+                                    </div>
+                                    <p className="mt-2 text-base leading-relaxed text-ink-soft">
                                         {chapter.body}
                                     </p>
                                 </div>
