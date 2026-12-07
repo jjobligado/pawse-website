@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Policy-page links use the title blue and ease to a darker blue on hover. */
+a.text-accent.no-underline {
+  transition: color 200ms ease-out, text-decoration-color 200ms ease-out;
+}
+
+a.text-accent.no-underline:hover {
+  color: var(--color-accent-strong-hover);
+}
+
 /* Short viewports (laptops at 768px tall and less): the hero tightens so the sill stays above the fold */
 @custom-variant short (@media (max-height: 780px));
 
