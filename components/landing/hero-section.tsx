@@ -10,9 +10,17 @@ import LaptopPopouts from "./laptop-popouts";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
-import { onSmoothScroll } from "@/lib/smooth-scroll";
+import { jumpTo, onSmoothScroll } from "@/lib/smooth-scroll";
+import { motionReady } from "@/lib/motion";
 
 /**
+ * Holding the scene: the window, the laptop and the desk sit in one "stage" that
+ * CSS holds with position: sticky from half a landing in until the lean is over
+ * (--travel is the scroll it is held for). The browser holds it in step with the
+ * page by itself, even while this script is busy; the script only adds the
+ * differences from that straight hold, which ease it in and out and move the
+ * desk and the window. Through the lean those differences don't change at all.
+ *
  * Desk landing, with no hard stops: every speed change is gradual (see smoothRamp).
  * L = the section's `--land`. Two equal sin² ramps, offset by half:
  *
@@ -290,6 +298,7 @@ export default function HeroSection() {
     const deskRef = useRef<HTMLDivElement>(null);
     const deskEdgeRef = useRef<HTMLDivElement>(null);
     const windowRef = useRef<HTMLDivElement>(null);
+    const stageRef = useRef<HTMLDivElement>(null);
     const glassRef = useRef<HTMLDivElement>(null);
     const { copied, sendToDesktop } = useSendToDesktop();
     const [platformsOpen, setPlatformsOpen] = useState(false);
@@ -362,6 +371,7 @@ export default function HeroSection() {
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         // The laptop show (laptop-show): with reduced motion it is simply already done.
         if (reduceMotion) laptopShow.settle();
+        else motionReady();
 
         let frame = 0;
         let lastScroll = -1;
@@ -448,6 +458,13 @@ export default function HeroSection() {
             // Start from the section's own --land (an earlier pass may have raised it).
             section?.style.removeProperty("--land");
             section?.style.removeProperty("--shadow-scale");
+            // Measure the stage where the page puts it, not where sticky holds it.
+            const stage = stageRef.current;
+            if (stage) {
+                stage.style.position = "relative";
+                stage.style.top = ""; // an offset moves a relative box too
+            }
+            const stageTop = stage ? stage.getBoundingClientRect().top + window.scrollY : 0;
             const styles = section ? getComputedStyle(section) : null;
             land = styles ? parseFloat(styles.getPropertyValue("--land")) || 0 : 0;
             pitchFrom = styles ? parseFloat(styles.getPropertyValue("--pitch-from")) || DESK_PITCH_FROM : DESK_PITCH_FROM;
@@ -557,7 +574,7 @@ export default function HeroSection() {
                 laptopHeight = rect.height * (1 - LAND_SHRINK);
                 edgeBelow = edge ? edgeBottom - (rect.bottom + window.scrollY + land) : 0;
                 leanPin = !reduceMotion && land > 0 ? land + LEAN_SCREENS * window.innerHeight : 0;
-                section?.style.setProperty("--lean-pin", `${leanPin.toFixed(1)}px`);
+                section?.style.setProperty("--travel", `${land > 0 ? (2 * land + leanPin).toFixed(1) : 0}px`);
                 const room = window.innerHeight - HEADER_HEIGHT - 2 * SCENE_MARGIN;
                 const endShift = hingeShift(pitchTo + pitchLean);
                 const sceneEnd = laptopHeight + edgeBelow - endShift;
@@ -590,6 +607,11 @@ export default function HeroSection() {
                 // start where that puts the scene's middle at the middle of the screen.
                 const sceneMiddle = edge ? (top + land + edgeBottom) / 2 : top + land + rect.height / 2;
                 start = Math.max(sceneMiddle - land - screenMiddle - land / 2, 0);
+            }
+            if (stage) {
+                stage.style.position = "";
+                // Held from half a landing in: the sticky offset is where it was on screen then.
+                stage.style.top = land > 0 && !reduceMotion ? `${(stageTop - start - land / 2).toFixed(1)}px` : "";
             }
             touchDown = contactProgress(land);
             lastScroll = -1;
@@ -665,8 +687,11 @@ export default function HeroSection() {
                 else if (after <= leanPin) hold = land / 2 + after;
                 else hold = land / 2 + leanPin + land * (smoothRamp(0.5 + (after - leanPin) / (2 * land)) - 0.5);
             }
+            // The stage is already held by CSS (sticky) for part of that.
+            const held = land > 0 && !reduceMotion ? Math.min(Math.max(raw - start - land / 2, 0), 2 * land + leanPin) : 0;
+            const drag = hold - held;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + hold + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
+            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
             deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
@@ -676,12 +701,12 @@ export default function HeroSection() {
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
                 desk.style.transformOrigin = `50% ${(deskAnchor + shift).toFixed(1)}px`;
-                desk.style.transform = `translate3d(0, ${(hold + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
+                desk.style.transform = `translate3d(0, ${(drag + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
             }
 
             // The window is farther away, so it trails the lowering a little.
             if (windowRef.current) {
-                windowRef.current.style.transform = `translate3d(0, ${(lowered * WINDOW_LAG + hold + centre).toFixed(2)}px, 0)`;
+                windowRef.current.style.transform = `translate3d(0, ${(lowered * WINDOW_LAG + drag + centre).toFixed(2)}px, 0)`;
             }
             // The camera pitches down toward the desk as the laptop is set down
             // (the desk and the mat; the keyboard deck has it as --deck-pitch).
@@ -758,6 +783,17 @@ export default function HeroSection() {
             readLand();
             handleScroll();
         };
+        // On phones the address bar shows and hides as you scroll, resizing the
+        // window's height only. Re-measuring then would shift the page mid-scroll.
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        let { innerWidth: lastWidth, innerHeight: lastHeight } = window;
+        const handleWindowResize = () => {
+            const toolbar = touch && window.innerWidth === lastWidth && Math.abs(window.innerHeight - lastHeight) < lastHeight * 0.25;
+            if (toolbar) return handleScroll();
+            lastWidth = window.innerWidth;
+            lastHeight = window.innerHeight;
+            handleResize();
+        };
 
         // Re-measure when the hero's layout settles (fonts, images) or changes size.
         const observer = new ResizeObserver(handleResize);
@@ -778,19 +814,27 @@ export default function HeroSection() {
 
         readLand();
         apply();
+        // A link to a section below ("/#faq") was aimed before the hero took its
+        // final height: aim again, unless the visitor has already moved.
+        const anchor = document.getElementById(window.location.hash.slice(1));
+        const reaim =
+            anchor && !sectionRef.current?.contains(anchor)
+                ? window.requestAnimationFrame(() => jumpTo(anchor))
+                : 0;
         // Lenis moves the page inside its own animation frame: update in that same
         // frame so the laptop, desk and window never trail the page by a frame.
         // (apply skips repeat positions, so the native listener below is a no-op then.)
         const unsubscribe = onSmoothScroll(apply);
         window.addEventListener("scroll", handleScroll, { passive: true });
-        window.addEventListener("resize", handleResize);
+        window.addEventListener("resize", handleWindowResize);
         return () => {
             unsubscribe();
             observer.disconnect();
             showObserver.disconnect();
             cancelShow();
+            if (reaim) window.cancelAnimationFrame(reaim);
             window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("resize", handleResize);
+            window.removeEventListener("resize", handleWindowResize);
             if (frame) window.cancelAnimationFrame(frame);
         };
     }, []);
@@ -804,7 +848,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] sm:[--land:140px] lg:[--land:220px] xl:[--land:260px] lg:short:[--land:180px] motion-reduce:[--land:0px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
@@ -815,6 +859,9 @@ export default function HeroSection() {
               There the copy takes 60% of the screen below the header, 50% on tall
               phones (taller than 2:1), or its natural height if that is more, and the window fills the rest above the peeking laptop.
             */}
+            {/* The track the stage is held along: the stage, then the room to scroll while it is held */}
+            <div className="w-full flex flex-col">
+            <div ref={stageRef} className="relative animated:sticky w-full flex flex-col items-center">
             <div ref={windowRef} className="relative w-[var(--ww)] mt-[var(--wt)] flex flex-col items-center">
                     <div className="relative w-full grid grid-cols-1 grid-rows-[minmax(auto,calc((100svh_-_64px)*0.6_-_var(--wt)))_minmax(120px,1fr)] [@media(max-aspect-ratio:1/2)]:grid-rows-[minmax(auto,calc((100svh_-_64px)*0.5_-_var(--wt)))_minmax(120px,1fr)] min-h-[calc(100svh_-_64px_-_var(--wt)_-_var(--sill)_-_var(--wb))] sm:grid-rows-1 sm:min-h-0">
                         {/*
@@ -1115,7 +1162,7 @@ export default function HeroSection() {
             <div
                 ref={deskRef}
                 aria-hidden="true"
-                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_+_var(--land)_+_var(--lean-pin,0px))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
+                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
             >
                 <DeskLightFilters />
                 {/* Desk top */}
@@ -1174,6 +1221,13 @@ export default function HeroSection() {
                     />
                 </div>
                 </div>
+            </div>
+            </div>
+            {/* The scroll the stage is held for (see readLand; the fallback is close to it for the first paint) */}
+            <div
+                aria-hidden="true"
+                className="h-0 animated:h-[var(--travel,calc(max(var(--land),var(--lw)*var(--land-min))*3_+_50svh))]"
+            />
             </div>
         </section>
     );

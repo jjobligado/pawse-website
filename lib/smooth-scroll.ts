@@ -32,6 +32,16 @@ export function onSmoothScroll(fn: () => void): () => void {
     };
 }
 
+/** Jump to an element with no animation, keeping its `scroll-mt-*` clearance. */
+export function jumpTo(el: HTMLElement) {
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - margin;
+    if (lenis) {
+        lenis.resize(); // the page may have just grown
+        lenis.scrollTo(top, { immediate: true, force: true });
+    } else window.scrollTo({ top, behavior: "instant" });
+}
+
 /** Jump to the very top with no animation (used on page changes). */
 export function jumpToTop() {
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
