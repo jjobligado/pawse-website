@@ -431,6 +431,13 @@ export default function HeroSection() {
             const cot = (deg: number) => 1 / Math.tan((deg * Math.PI) / 180);
             return (vanish - shift - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
         };
+        // The per-frame camera variables go on just the elements that read them. Set on
+        // the section (or the whole laptop), every change re-styled everything inside,
+        // which cost tens of milliseconds a frame.
+        const inHero = (selector: string) => sectionRef.current?.querySelectorAll<HTMLElement>(selector) ?? [];
+        const pitched = inHero("[data-pitch]");
+        const setPitch = (value: string) => pitched.forEach((el) => el.style.setProperty("--pitch", value));
+        const deckCamera = inHero("[data-deck-camera]")[0];
         const readLand = () => {
             const section = sectionRef.current;
             const laptop = laptopParallaxRef.current;
@@ -452,7 +459,7 @@ export default function HeroSection() {
                 // with the desk at its landed camera angle.
                 const laptopTransform = laptop.style.transform;
                 const deskTransform = desk?.style.transform ?? "";
-                const sectionPitch = section?.style.getPropertyValue("--pitch") ?? "";
+                const livePitch = pitched[0]?.style.getPropertyValue("--pitch") ?? "";
                 laptop.style.transform = "none";
                 const windowTransform = windowRef.current?.style.transform ?? "";
                 if (windowRef.current) windowRef.current.style.transform = "none";
@@ -471,7 +478,7 @@ export default function HeroSection() {
                 // and the landing with it, until it starts just below the first screen.
                 const deskTop = desk?.firstElementChild;
                 if (!reduceMotion && section && deskTop) {
-                    section.style.setProperty("--pitch", `${pitchFrom}deg`);
+                    setPitch(`${pitchFrom}deg`);
                     const showing = window.innerHeight + DESK_HIDDEN_MARGIN - (deskTop.getBoundingClientRect().top + window.scrollY);
                     if (showing > 0) {
                         land += showing;
@@ -479,7 +486,7 @@ export default function HeroSection() {
                     }
                 }
 
-                section?.style.setProperty("--pitch", `${pitchTo}deg`);
+                setPitch(`${pitchTo}deg`);
                 const rect = laptop.getBoundingClientRect();
 
                 // Raise the town until the top of the skyline (TOWN_PEEK of its height)
@@ -520,15 +527,15 @@ export default function HeroSection() {
                     // the laptop on the mat looks narrower than the deck. Widen the shadows
                     // to the deck's front edge as it appears landed, plus a little penumbra.
                     const deckEl = laptop.querySelector<HTMLElement>("[data-laptop-deck]");
-                    if (deckEl && footprint.width > 0) {
-                        const prevPitch = laptop.style.getPropertyValue("--deck-pitch");
-                        const prevVp = laptop.style.getPropertyValue("--vp");
-                        laptop.style.setProperty("--deck-pitch", `${pitchTo}deg`);
-                        laptop.style.setProperty("--vp", `${deckOrigin(pitchTo, pitchTo, sc).toFixed(1)}px`);
+                    if (deckEl && deckCamera && footprint.width > 0) {
+                        const prevPitch = deckCamera.style.getPropertyValue("--deck-pitch");
+                        const prevVp = deckCamera.style.getPropertyValue("--vp");
+                        deckCamera.style.setProperty("--deck-pitch", `${pitchTo}deg`);
+                        deckCamera.style.setProperty("--vp", `${deckOrigin(pitchTo, pitchTo, sc).toFixed(1)}px`);
                         const deckWidth = deckEl.getBoundingClientRect().width * sc;
                         landedDeckW = deckWidth;
-                        laptop.style.setProperty("--deck-pitch", prevPitch);
-                        laptop.style.setProperty("--vp", prevVp);
+                        deckCamera.style.setProperty("--deck-pitch", prevPitch);
+                        deckCamera.style.setProperty("--vp", prevVp);
                         const scale = (deckWidth * SHADOW_SPREAD) / footprint.width;
                         if (Number.isFinite(scale) && scale > 0) section?.style.setProperty("--shadow-scale", scale.toFixed(3));
                     }
@@ -572,8 +579,7 @@ export default function HeroSection() {
                 laptop.style.transform = laptopTransform;
                 if (windowRef.current) windowRef.current.style.transform = windowTransform;
                 if (desk) desk.style.transform = deskTransform;
-                if (sectionPitch) section?.style.setProperty("--pitch", sectionPitch);
-                else section?.style.removeProperty("--pitch");
+                setPitch(livePitch);
 
                 const top = rect.top + window.scrollY;
                 const screenMiddle = HEADER_HEIGHT + (window.innerHeight - HEADER_HEIGHT) / 2;
@@ -659,11 +665,11 @@ export default function HeroSection() {
             }
             const sc = 1 - eased * LAND_SHRINK;
             laptop.style.transform = `translate3d(0, ${(lowered + hold + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
-            laptop.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
+            deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
             // deck is never seen from below.
-            laptop.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
+            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
             const desk = deskRef.current;
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
@@ -676,14 +682,15 @@ export default function HeroSection() {
                 windowRef.current.style.transform = `translate3d(0, ${(lowered * WINDOW_LAG + hold + centre).toFixed(2)}px, 0)`;
             }
             // The camera pitches down toward the desk as the laptop is set down
-            // (on the section, so the desk, the mat and the keyboard deck share it).
-            sectionRef.current?.style.setProperty("--pitch", `${pitch.toFixed(2)}deg`);
+            // (the desk and the mat; the keyboard deck has it as --deck-pitch).
+            setPitch(`${pitch.toFixed(2)}deg`);
 
             // Shadows, lying on the mat in the laptop's footprint: a soft one that
             // sharpens and darkens as the laptop comes down, then a tight contact
             // shadow in the last stretch.
             // The felt sinks under the laptop as it presses in (never rising above rest).
-            sectionRef.current?.style.setProperty("--mat-sink", `${(Math.max(press, 0) * MAT_SINK).toFixed(2)}px`);
+            const sink = `${(Math.max(press, 0) * MAT_SINK).toFixed(2)}px`;
+            pitched.forEach((el) => el.style.setProperty("--mat-sink", sink));
 
             // The dust puffs once as the laptop touches down while scrolling down.
             if (land > 0) {
@@ -1107,7 +1114,7 @@ export default function HeroSection() {
             >
                 <DeskLightFilters />
                 {/* Desk top */}
-                <div className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
+                <div data-pitch className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
                     <div className="absolute inset-0 rounded-t-[6px] bg-[linear-gradient(180deg,rgb(40_20_10/0.22)_0%,transparent_12%,rgb(255_236_210/0.2)_42%,transparent_78%,rgb(30_14_4/0.08)_100%)]" />
                     {/* Soft light bounced around the room, toward the back of the desk */}
                     <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_60%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*0.5)),rgb(var(--wall-light)/calc(var(--wall-a)*0.15))_55%,transparent_100%)]" />
@@ -1134,8 +1141,8 @@ export default function HeroSection() {
                   Clipped to the front band, so the copy never peeks out along the sides.
                 */}
                 <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
-                <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div data-desk-mat className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div data-pitch className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
