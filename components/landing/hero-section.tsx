@@ -122,7 +122,7 @@ const MAT_SINK = 0.6;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
- * as one landing length plus this share of the screen's height. It ends at the
+ * as LEAN_HOLD of one landing length plus this share of the screen's height. It ends at the
  * section's --pitch-end (degrees, the same for every screen size).
  */
 const LEAN_ZOOM = 0.1;
@@ -138,6 +138,8 @@ const LAPTOP_FILL = 0.9;
 const SCENE_FILL = 0.9;
 const MAX_ZOOM = 1.6;
 const LEAN_SCREENS = 0.5;
+/** How much of that length the scene is held for: short, so it never feels stuck. */
+const LEAN_HOLD = 0.4;
 /** Room (px) kept clear above and below the desk scene while it is held for the lean. */
 const SCENE_MARGIN = 12;
 const PITCH_END = 77;
@@ -573,7 +575,7 @@ export default function HeroSection() {
                 // final angle (where the laptop rides furthest down the mat).
                 laptopHeight = rect.height * (1 - LAND_SHRINK);
                 edgeBelow = edge ? edgeBottom - (rect.bottom + window.scrollY + land) : 0;
-                leanPin = !reduceMotion && land > 0 ? land + LEAN_SCREENS * window.innerHeight : 0;
+                leanPin = !reduceMotion && land > 0 ? LEAN_HOLD * (land + LEAN_SCREENS * window.innerHeight) : 0;
                 section?.style.setProperty("--travel", `${land > 0 ? (2 * land + leanPin).toFixed(1) : 0}px`);
                 const room = window.innerHeight - HEADER_HEIGHT - 2 * SCENE_MARGIN;
                 const endShift = hingeShift(pitchTo + pitchLean);
@@ -1226,7 +1228,7 @@ export default function HeroSection() {
             {/* The scroll the stage is held for (see readLand; the fallback is close to it for the first paint) */}
             <div
                 aria-hidden="true"
-                className="h-0 animated:h-[var(--travel,calc(max(var(--land),var(--lw)*var(--land-min))*3_+_50svh))]"
+                className="h-0 animated:h-[var(--travel,calc(max(var(--land),var(--lw)*var(--land-min))*2.4_+_20svh))]"
             />
             </div>
         </section>
