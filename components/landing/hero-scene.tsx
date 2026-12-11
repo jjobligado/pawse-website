@@ -307,7 +307,7 @@ function SunAndMoon() {
     return (
         <>
             {/* Sun: one body on its arc, its colour warming at morning and dusk (crossfaded) */}
-            <div className="absolute w-0 h-0" style={{ ...SUN_PATH, ...depth(10, "early", 0, true) }}>
+            <div className="absolute w-0 h-0 will-change-[translate]" style={SUN_PATH} {...depth(10, "early", 0, true)}>
                 {(["dawn", "morning", "day", "dusk"] as const).map(glow)}
                 {(["dawn", "morning", "day", "dusk"] as const).map((p) => (
                     <PixelArt
@@ -320,7 +320,7 @@ function SunAndMoon() {
             </div>
 
             {/* Night: the moon on its own arc (at dawn it is setting) */}
-            <div className="absolute w-0 h-0" style={{ ...MOON_PATH, ...depth(9.5, "lag", 0, true) }}>
+            <div className="absolute w-0 h-0 will-change-[translate]" style={MOON_PATH} {...depth(9.5, "lag", 0, true)}>
                 {glow("night")}
                 <div className={`${fade} ${show("night")} ${SHOW_IN.dawn}`}>
                     <PixelArt
@@ -353,8 +353,7 @@ function Stars() {
 }
 
 /*
- * Looking through the window from where you stand. Each window tracks --look on
- * its sky: 0 when the window is level with the middle of the screen, rising to
+ * Looking through the window from where you stand. Each window's look is 0 when the window is level with the middle of the screen, rising to
  * 1 as it scrolls up and away (you look up at it, from below) and falling to -1
  * while it is still low on the screen (you look down into it, from above).
  *
@@ -379,32 +378,21 @@ function Stars() {
  * glass itself (prints, glints) are not in the view and do not shift.
  */
 type Curve = "even" | "early" | "late" | "lag" | "settle";
-const CURVE_VAR: Record<Curve, string> = {
-    even: "--look",
-    early: "--look-early",
-    late: "--look-late",
-    lag: "--look-lag",
-    settle: "--look-settle",
-};
 
 /**
- * The style that shifts one thing in the view by its depth (cqh), curve and
- * sideways drift (cqw). With `sinkOnly` it only moves down, never up, for the
- * sun and moon: an upward shift would push them under the top of the window.
- * The sink variants ease in past the middle (see sink()) rather than starting
- * with a kink.
+ * Marks one thing in the view with its depth (cqh), curve and sideways drift
+ * (cqw); spread it on the element, and useWindowLook moves it. With `sinkOnly`
+ * it only moves down, never up, for the sun and moon: an upward shift would push
+ * them under the top of the window. Those ease in past the middle (see sink())
+ * rather than starting with a kink.
  */
-function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false): React.CSSProperties {
-    const look = `var(${CURVE_VAR[curve]}${sinkOnly ? "-sink" : ""}, 0)`;
-    return {
-        translate: `${drift ? `calc(${look} * ${drift}cqw)` : "0"} calc(${look} * ${d}cqh)`,
-        willChange: "translate",
-    };
+function depth(d: number, curve: Curve = "even", drift = 0, sinkOnly = false) {
+    return { "data-depth": d, "data-curve": curve, "data-drift": drift, "data-sink": sinkOnly ? "" : undefined };
 }
 
 /**
- * How long (s) --look-lag takes to close most of the gap (time constant), and
- * the most it may trail --look. Lenis already smooths the page, so the lag is
+ * How long (s) the lag curve takes to close most of the gap (time constant), and
+ * the most it may trail the plain look. Lenis already smooths the page, so the lag is
  * kept short and capped: it adds a touch of give, never a glide after you stop.
  */
 const LAG_TIME = 0.08;
@@ -419,10 +407,11 @@ const SINK_EASE = 0.2;
 const sink = (x: number) => (x <= 0 ? 0 : x < SINK_EASE ? (x * x) / (2 * SINK_EASE) : x - SINK_EASE / 2);
 
 /**
- * Keeps the look variables on `ref` in step with the window's place on the
- * screen: --look and its two curves are written in the frame the page moves,
- * and --look-lag eases after them in one rAF loop that stops once it has
- * caught up, so a still page costs nothing.
+ * Moves everything marked with depth() inside `ref` to match the window's place
+ * on the screen: the plain look and its curves in the frame the page moves, and
+ * the lag curve easing after them in one rAF loop that stops once it has caught
+ * up, so a still page costs nothing. Each layer's `translate` is written
+ * directly: a variable on the sky would re-style everything in it every frame.
  *
  * The curves are blended with the plain look so no element ever moves much
  * faster or slower than the scroll (early: 1.5x at the middle, 0.5x at the
@@ -439,10 +428,21 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         let visible = false;
         let look = 0;
         let lag = 0;
-        const writeLag = () => {
-            el.style.setProperty("--look-lag", lag.toFixed(4));
-            el.style.setProperty("--look-lag-sink", sink(lag).toFixed(4));
+        const layers = Array.from(el.querySelectorAll<HTMLElement>("[data-depth]"), (node) => ({
+            node,
+            d: Number(node.dataset.depth),
+            curve: node.dataset.curve as Curve,
+            drift: Number(node.dataset.drift),
+            sinks: node.dataset.sink !== undefined,
+        }));
+        const shiftLayers = (curve: Curve, value: number) => {
+            for (const layer of layers) {
+                if (layer.curve !== curve) continue;
+                const v = layer.sinks ? sink(value) : value;
+                layer.node.style.translate = `${(v * layer.drift).toFixed(3)}cqw ${(v * layer.d).toFixed(3)}cqh`;
+            }
         };
+        const writeLag = () => shiftLayers("lag", lag);
         const ease = (now: number) => {
             // Time-based, so it behaves the same at 60Hz and 120Hz
             const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.1) : 1 / 60;
@@ -465,13 +465,10 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
             // -1 just below the screen, 0 centred, 1 just above it
             look = Math.min(1, Math.max(-1, (half - (rect.top + rect.height / 2)) / (half + rect.height / 2)));
             const out = 1 - (1 - Math.abs(look)) ** 2;
-            const early = 0.5 * look + 0.5 * Math.sign(look) * out;
-            el.style.setProperty("--look", look.toFixed(4));
-            el.style.setProperty("--look-sink", sink(look).toFixed(4));
-            el.style.setProperty("--look-early", early.toFixed(4));
-            el.style.setProperty("--look-early-sink", sink(early).toFixed(4));
-            el.style.setProperty("--look-late", (0.7 * look + 0.3 * look ** 3).toFixed(4));
-            el.style.setProperty("--look-settle", Math.sin((Math.PI / 2) * look).toFixed(4));
+            shiftLayers("even", look);
+            shiftLayers("early", 0.5 * look + 0.5 * Math.sign(look) * out);
+            shiftLayers("late", 0.7 * look + 0.3 * look ** 3);
+            shiftLayers("settle", Math.sin((Math.PI / 2) * look));
             // Clamp the lag at once, so even a sudden jump never leaves it far behind
             const clamped = Math.min(look + LAG_MAX, Math.max(look - LAG_MAX, lag));
             if (clamped !== lag) {
@@ -543,7 +540,7 @@ function SkylineLayer({ part }: { part: "hills" | "far" | "town" }) {
     const fill = town ? "var(--sky-roof)" : far ? FAR_FILL : "var(--sky-hill)";
     const lit = town ? LIT_WINDOWS : far ? FAR_LIT_WINDOWS : [];
     return (
-        <div className="absolute inset-0" style={depth(SKYLINE_DEPTH[part], "settle")}>
+        <div className="absolute inset-0 will-change-[translate]" {...depth(SKYLINE_DEPTH[part], "settle")}>
             <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
                 <svg
                     viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
@@ -622,7 +619,7 @@ export function WindowSky({
             style={lift ? ({ "--sky-lift": lift } as React.CSSProperties) : undefined}
         >
             {/* The backdrop: the sky itself, with the stars. It barely moves (under 1%). */}
-            <div className="absolute inset-0" style={depth(0.8)}>
+            <div className="absolute inset-0 will-change-[translate]" {...depth(0.8)}>
                 {/* Sky gradients, crossfaded when the phase changes. Each is padded above
                     and below with its end colours, so a shifted view never runs out of sky. */}
                 {SKY_PHASES.map((p) => (
@@ -646,21 +643,21 @@ export function WindowSky({
             <SunAndMoon />
 
             {/* Far: small clouds, the plane and the birds */}
-            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s]" style={depth(9, "late", 2.5)}>
+            <div className="absolute top-[14%] left-[8%] animate-cloud-drift-slow [animation-delay:-60s] will-change-[translate]" {...depth(9, "late", 2.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[96px] h-auto opacity-90" />
             </div>
-            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s]" style={depth(8.5, "lag", -1.5)}>
+            <div className="absolute top-[46%] left-[62%] animate-cloud-drift-slow [animation-delay:-150s] will-change-[translate]" {...depth(8.5, "lag", -1.5)}>
                 <PixelArt rows={CLOUD_SMALL} palette={CLOUD_PALETTE} className="w-[80px] h-auto opacity-80" />
             </div>
             {/* Now and then a plane crosses, high up (not at night) */}
-            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden" style={depth(9)}>
+            <div className="sky-plane absolute top-[9%] left-0 in-data-[sky=night]:hidden will-change-[translate]" {...depth(9)}>
                 <div className="relative">
                     <span className="absolute right-full top-[45%] mr-[2px] h-[2px] w-[90px] bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.75))]" />
                     <PixelArt rows={PLANE} palette={{ B: "#7E98B8", W: "#DCE8F5" }} className="w-[30px] h-auto" />
                 </div>
             </div>
             {/* Birds: morning to dusk, none at night */}
-            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden" style={depth(8, "early", 3)}>
+            <div className="absolute top-[22%] left-[30%] animate-bird-flight in-data-[sky=night]:hidden will-change-[translate]" {...depth(8, "early", 3)}>
                 <div className="flex gap-3 items-start">
                     <Bird className="w-[15px]" />
                     <Bird className="w-[12px] mt-2 [animation-delay:-180ms]" />
@@ -668,10 +665,10 @@ export function WindowSky({
             </div>
 
             {/* Nearer: the big clouds (still behind the hills and town, so they shift more than those) */}
-            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s]" style={depth(7.5, "lag", -2)}>
+            <div className="absolute top-[6%] left-[20%] animate-cloud-drift [animation-delay:-20s] will-change-[translate]" {...depth(7.5, "lag", -2)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[168px] lg:w-[196px] h-auto" />
             </div>
-            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s]" style={depth(7, "late", 1.5)}>
+            <div className="absolute top-[58%] left-[74%] animate-cloud-drift [animation-delay:-75s] will-change-[translate]" {...depth(7, "late", 1.5)}>
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[140px] lg:w-[168px] h-auto" />
             </div>
 
