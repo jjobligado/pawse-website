@@ -92,9 +92,8 @@ const SHADOW_LIP_PER_WIDTH = 10 / 720;
 const DESK_HIDDEN_MARGIN = 8;
 /** How far toward the viewer (× the laptop's width, on the mat) the shadow falls when the laptop is highest. */
 const SHADOW_THROW = 0.12;
-/** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width), and its blur (px). */
+/** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width). */
 const SHADOW_REST_THROW = 0.02;
-const SHADOW_REST_BLUR = 8;
 /** How much wider than the laptop's base its shadow reaches (penumbra). */
 const SHADOW_SPREAD = 1.04;
 /** Fallback shortest landing, as a share of the laptop's width; the section sets it per screen size (--land-min, longer on phones). */
@@ -278,6 +277,9 @@ function WindowLight({ top, surface }: { top: string; surface: "wood" | "felt" }
         </div>
     );
 }
+
+const CAST_SHADOW =
+    "absolute inset-0 bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] will-change-[opacity]";
 
 export default function HeroSection() {
     const sectionRef = useRef<HTMLElement>(null);
@@ -726,7 +728,11 @@ export default function HeroSection() {
                 // High up it is a faint, wide blur; it gathers and darkens as the laptop
                 // nears the mat, ending as the tight shadow it rests on.
                 cast.style.opacity = (Math.min(progress / 0.6, 1) * (0.04 + 0.6 * eased ** 3)).toFixed(3);
-                cast.style.filter = `blur(${(SHADOW_REST_BLUR + 30 * (1 - eased)).toFixed(1)}px)`;
+                // Cross-faded from a very soft copy to a tighter one: changing a blur
+                // itself would redraw the shadow every frame.
+                const [soft, tight] = cast.children as HTMLCollectionOf<HTMLElement>;
+                soft.style.opacity = (1 - eased).toFixed(3);
+                tight.style.opacity = eased.toFixed(3);
                 // The window light comes from behind the desk, so the higher the laptop,
                 // the further toward you the shadow falls, the bigger and rounder it
                 // spreads; it slides back under the laptop as it lands. At rest it is a soft
@@ -734,7 +740,6 @@ export default function HeroSection() {
                 // viewer's side, never a solid block.
                 const lift = 1 - eased;
                 cast.style.transform = `translateY(${((SHADOW_REST_THROW + lift * SHADOW_THROW) * laptopWidth).toFixed(1)}px) scale(${(1.04 + 0.2 * lift).toFixed(3)}, ${(1.08 + 0.36 * lift).toFixed(3)})`;
-                cast.style.borderRadius = `${(7 + 27 * lift).toFixed(1)}% / ${(11 + 34 * lift).toFixed(1)}%`;
             }
             const contact = laptopShadowRef.current;
             if (contact) {
@@ -1157,8 +1162,12 @@ export default function HeroSection() {
                     */}
                     <div
                         ref={castShadowRef}
-                        className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[var(--foot)] h-[var(--deck-depth,calc(var(--lw)*0.6))] rounded-[4%/7%] bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] blur-[8px] opacity-0 motion-reduce:opacity-60"
-                    />
+                        className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[var(--foot)] h-[var(--deck-depth,calc(var(--lw)*0.6))] opacity-0 motion-reduce:opacity-60"
+                    >
+                        {/* Held high (very soft), then resting (tighter): see apply() */}
+                        <div className={`${CAST_SHADOW} blur-[32px] opacity-0`} />
+                        <div className={`${CAST_SHADOW} blur-[8px]`} />
+                    </div>
                     <div
                         ref={laptopShadowRef}
                         className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[calc(var(--foot)_-_var(--lw)*0.03)] h-[var(--deck-depth,calc(var(--lw)*0.6))] bg-[linear-gradient(to_top,transparent,rgb(40_20_10/0.3)_9%,rgb(40_20_10/0.3))] [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] blur-[1px] opacity-0 max-sm:opacity-100 motion-reduce:opacity-100"
