@@ -1,6 +1,3 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
 import AnalyticsCard, { PixelNum } from "./analytics-card";
 import WeeklyFlow, { formatHm } from "./weekly-flow";
 
@@ -18,42 +15,33 @@ import WeeklyFlow, { formatHm } from "./weekly-flow";
  * width, so it scales like a picture: height follows width, the three cards
  * always sit in one row.
  *
- * Static on purpose (no entrance animation). The week and "today" follow the
- * visitor's clock; the numbers are illustrative, and each card's state is
- * worked out from them the way settings.js does it.
+ * Static on purpose: no entrance animation, and one fixed snapshot of a week
+ * (today is always Saturday), so every visitor sees the same chart on any day.
+ * The numbers are illustrative, and each card's state is worked out from them
+ * the way settings.js does it.
  */
 
-// A believable week of focus (seconds); today's bar always matches the Daily Focus card
-const SAMPLE_WEEK = [4300, 7600, 5800, 9400, 6100, 8300, 3200];
-const TODAY_SECONDS = 1 * 3600 + 52 * 60;
+// A believable week of focus (seconds), Sunday first, with a clear best day (Thu).
+// The last entry is today, so it also drives the Daily Focus card.
+const WEEK = [
+    45 * 60, // Sun
+    70 * 60, // Mon
+    125 * 60, // Tue
+    80 * 60, // Wed
+    160 * 60, // Thu
+    55 * 60, // Fri
+    112 * 60, // Sat (today)
+];
+const TODAY_INDEX = 6;
+const TODAY_SECONDS = WEEK[TODAY_INDEX];
 // The app compares today with the all-time daily average, not this week's
 const DAILY_AVERAGE = 1 * 3600 + 35 * 60;
-const STREAK = 6;
+// Every day of the sample week has focus time, so the streak covers at least all 7
+const STREAK = 7;
 const BEST_STREAK = 9;
 const TOP_COMPANION = { name: "Tux", tone: "companion-tux", share: 46 } as const;
 
-const subscribe = () => () => {};
-const getToday = () => new Date().toDateString();
-
-function weekRange(today: Date) {
-    const sunday = new Date(today);
-    sunday.setDate(today.getDate() - today.getDay());
-    const saturday = new Date(sunday);
-    saturday.setDate(sunday.getDate() + 6);
-    const mon = (d: Date) => d.toLocaleDateString("en-US", { month: "short" });
-    return `${mon(sunday)} ${sunday.getDate()} - ${mon(saturday)} ${saturday.getDate()}`;
-}
-
 export default function DashboardCards() {
-    // Null on the server (no date yet); the visitor's date on the client
-    const todayKey = useSyncExternalStore(subscribe, getToday, () => null);
-    const today = todayKey ? new Date(todayKey) : null;
-    const todayIndex = today ? today.getDay() : -1;
-
-    // Past days from the sample, today's real total, nothing yet for the days ahead
-    const week = SAMPLE_WEEK.map((s, i) =>
-        todayIndex < 0 || i < todayIndex ? s : i === todayIndex ? TODAY_SECONDS : 0
-    );
     const focus = formatHm(TODAY_SECONDS);
     const aboveAverage = TODAY_SECONDS > DAILY_AVERAGE;
     const bestStreak = STREAK >= BEST_STREAK;
@@ -99,7 +87,7 @@ export default function DashboardCards() {
                     />
                 </div>
 
-                <WeeklyFlow week={week} todayIndex={todayIndex} range={today ? weekRange(today) : "This Week"} />
+                <WeeklyFlow week={WEEK} todayIndex={TODAY_INDEX} range="This Week" />
             </div>
         </div>
     );
