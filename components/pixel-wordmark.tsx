@@ -343,7 +343,8 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
 
             width = rect.width;
             height = rect.height;
-            rows = width < 520 ? 14 : 20;
+            // Always the full 20-row grid: a coarser one (14 rows) closes the S's counters until it reads as an 8.
+            rows = 20;
             const gapCols = width < 520 ? 2 : 3;
             const sampled = sampleGlyphs(glyphData, rows);
             if (!sampled) return;
