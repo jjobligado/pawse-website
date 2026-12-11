@@ -71,7 +71,12 @@ export function measureGlyphs(fontFamily: string): GlyphData | null {
     return { glyphs, minTop, totalH: maxBot - minTop };
 }
 
-export function sampleGlyphs(data: GlyphData, rows: number): SampledGlyph[] | null {
+/**
+ * @param openGaps  Widen the S's two one-row gaps to two rows. The font's S is closed on both
+ *   sides of each counter, so only those gaps tell it apart from an 8; when the cells are only
+ *   a few px wide the outline and drop shadow fill a one-row gap and the S reads as an 8.
+ */
+export function sampleGlyphs(data: GlyphData, rows: number, openGaps = false): SampledGlyph[] | null {
     const sampled: SampledGlyph[] = [];
 
     for (const rg of data.glyphs) {
@@ -105,6 +110,22 @@ export function sampleGlyphs(data: GlyphData, rows: number): SampledGlyph[] | nu
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < Math.floor(gCols / 2); c++) {
                     grid[r][gCols - 1 - c] = grid[r][c];
+                }
+            }
+        }
+
+        if (openGaps && rg.ch === "S") {
+            const stem = 4;
+            for (let r = 1; r < rows - 1; r++) {
+                const leftStem = grid[r].slice(0, stem).every(Boolean);
+                const rightStem = grid[r].slice(gCols - stem).every(Boolean);
+                // Gap on the right: also lift the right stem cell row above it
+                if (leftStem && !grid[r][gCols - 1] && grid[r - 1][gCols - 1]) {
+                    for (let c = stem; c < gCols; c++) grid[r - 1][c] = false;
+                }
+                // Gap on the left: also lift the left stem row below it
+                if (rightStem && !grid[r][0] && grid[r + 1][0]) {
+                    for (let c = 0; c < gCols - stem; c++) grid[r + 1][c] = false;
                 }
             }
         }
