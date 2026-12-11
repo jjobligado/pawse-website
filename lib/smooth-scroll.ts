@@ -32,10 +32,36 @@ export function onSmoothScroll(fn: () => void): () => void {
     };
 }
 
+/**
+ * Gliding across the hero's scroll show would draw every step of it on the way
+ * past, which stutters and takes long. So a trip that crosses it jumps over that
+ * stretch, and only glides the rest.
+ */
+function skipHeroShow(targetY: number) {
+    const hero = document.getElementById("hero");
+    if (!hero || document.documentElement.dataset.motion !== "full") return;
+    const end = hero.offsetTop + hero.offsetHeight - window.innerHeight / 2;
+    const from = window.scrollY;
+    if (from < end && targetY > end) jumpToY(end);
+    else if (from > end && targetY < end) jumpToY(targetY);
+}
+
+function jumpToY(top: number) {
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: "instant" });
+}
+
+/** Jump to an element with no animation, keeping its `scroll-mt-*` clearance. */
+export function jumpTo(el: HTMLElement) {
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const top = el.getBoundingClientRect().top + window.scrollY - margin;
+    lenis?.resize(); // the page may have just grown
+    jumpToY(top);
+}
+
 /** Jump to the very top with no animation (used on page changes). */
 export function jumpToTop() {
-    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-    else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    jumpToY(0);
 }
 
 export interface SmoothScrollOptions {
@@ -117,6 +143,8 @@ export function smoothScrollTo(
     const scrollMarginTop = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
     const offset = scrollMarginTop > 0 ? scrollMarginTop : (options?.offset ?? 74);
     const targetY = Math.max(0, el.getBoundingClientRect().top + window.scrollY - offset);
+
+    skipHeroShow(targetY);
 
     if (lenis) {
         const distance = Math.abs(targetY - window.scrollY);

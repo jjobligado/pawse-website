@@ -1,8 +1,10 @@
 "use client";
 
 import { FooterLink } from "@/components/footer-controls";
+import FooterMotionToggle from "@/components/footer-motion-toggle";
 import { WindowSky, useSkyPhase } from "@/components/landing/hero-scene";
 import PixelWordmark from "@/components/pixel-wordmark";
+import { rectPath } from "@/lib/pixel-path";
 import { CONTACT_EMAIL } from "@/lib/site-config";
 
 /*
@@ -54,6 +56,11 @@ const DITHER_CELLS = DITHER_DENSITY.flatMap((d, r) =>
     )
 );
 
+/** The dither cells and the solid bridge row under them, as one path. */
+const DITHER_PATH =
+    DITHER_CELLS.map(({ c, r }) => rectPath(c - 0.02, r, 1.04, 1.06)).join("") +
+    rectPath(0, DITHER_DENSITY.length - 0.04, DITHER_COLS, 1.08);
+
 /**
  * Dithered pixel transition from the white page into the sky's top color.
  * The bottom bridge row is 100% solid and bleeds past the SVG edge (-mb-px) so
@@ -68,10 +75,7 @@ function DitherEdge() {
             className="relative z-10 -mb-0.5 block w-full transition-colors duration-1000 ease-out"
             style={{ color: SKY_TOP }}
         >
-            {DITHER_CELLS.map(({ c, r }) => (
-                <rect key={`${c}-${r}`} x={c - 0.02} y={r} width={1.04} height={1.06} fill="currentColor" />
-            ))}
-            <rect x={0} y={DITHER_DENSITY.length - 0.04} width={DITHER_COLS} height={1.08} fill="currentColor" />
+            <path d={DITHER_PATH} fill="currentColor" />
         </svg>
     );
 }
@@ -199,10 +203,11 @@ export default function Footer() {
 
             {/* Clean white wall below the sill */}
             <div className="w-full bg-white">
-                <div className="w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-2 pb-6 flex justify-center text-center">
+                <div className="w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-2 pb-6 flex flex-col items-center gap-2 text-center">
                     <p className="text-caption text-ink-soft">
                         © 2026 PAWSE · Built by meowskrrt. All rights reserved.
                     </p>
+                    <FooterMotionToggle />
                 </div>
             </div>
         </footer>

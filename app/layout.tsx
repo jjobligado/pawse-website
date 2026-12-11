@@ -5,8 +5,10 @@ import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 import ScrollToTop from "@/components/scroll-to-top";
+import BackToTop from "@/components/back-to-top";
 import SmoothScrollProvider from "@/components/smooth-scroll-provider";
 import SkyPhaseSync from "@/components/sky-phase-sync";
+import { MOTION_SCRIPT } from "@/lib/motion";
 import { DEFAULT_SKY_PHASE, SKY_PHASE_CSS, SKY_PHASE_SCRIPT } from "@/lib/sky-phase";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site-config";
 
@@ -59,11 +61,10 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_US",
-    // images: add app/opengraph-image.png (1200×630) once design delivers it; Next.js picks it up automatically.
+    // Share image: app/opengraph-image.png (1200×630, a capture of the hero; replace it with designed art any time).
   },
   twitter: {
-    // Switch to "summary_large_image" when the share image exists.
-    card: "summary",
+    card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -86,6 +87,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: SKY_PHASE_CSS }} />
         {/* Sets <html data-sky> from the visitor's clock before anything paints, so the windows never start on the wrong sky */}
         <script dangerouslySetInnerHTML={{ __html: SKY_PHASE_SCRIPT }} />
+        {/* Sets <html data-motion> before the first paint, so the hero never changes height under the visitor */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <SkyPhaseSync />
@@ -103,6 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

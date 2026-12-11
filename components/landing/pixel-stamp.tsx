@@ -1,3 +1,4 @@
+import { rectPath } from "@/lib/pixel-path";
 import { stampRuns, type StampFrame, type StampName } from "./pixel-stamps";
 
 /** Number of distinct presses (ink noise patterns); stamps cycle through them. */
@@ -49,7 +50,7 @@ export default function PixelStamp({
     ghost?: boolean;
 }) {
     const { W, H, runs } = stampRuns(name, frame);
-    const body = runs.map(([x, y, len]) => <rect key={`${x}-${y}`} x={x} y={y} width={len} height={1} />);
+    const d = runs.map(([x, y, len]) => rectPath(x, y, len, 1)).join("");
     return (
         <svg
             className="hiw-stamp"
@@ -59,14 +60,8 @@ export default function PixelStamp({
             focusable="false"
         >
             <g filter={`url(#stamp-press-${press % STAMP_PRESSES})`} fill="currentColor">
-                {ghost && (
-                    <g opacity={0.22} transform="translate(0.7 0.45)">
-                        {runs.map(([x, y, len]) => (
-                            <rect key={`${x}-${y}`} x={x} y={y} width={len} height={1} />
-                        ))}
-                    </g>
-                )}
-                {body}
+                {ghost && <path d={d} opacity={0.22} transform="translate(0.7 0.45)" />}
+                <path d={d} />
             </g>
         </svg>
     );
