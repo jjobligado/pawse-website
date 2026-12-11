@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Pixelify_Sans } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -107,6 +108,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <BackToTop />
+        {/* Vercel Web Analytics: page views, no cookies */}
+        <Analytics />
       </body>
     </html>
   );
