@@ -309,6 +309,18 @@ body {
   animation-play-state: paused !important;
 }
 
+/*
+ * Lite mode (lib/motion): the window's clouds, birds, plane and stars hold still,
+ * and the window light on the desk keeps its soft glow without the blurred layers.
+ */
+html[data-lite] :is([class*="animate-cloud-drift"], .animate-bird-flight, [class*="animate-wing"], .sky-plane, .sky-shooting-star, .animate-twinkle) {
+  animation-play-state: paused !important;
+}
+
+html[data-lite] [data-light-layer] {
+  display: none;
+}
+
 @keyframes town-light-on {
   from {
     opacity: 0;

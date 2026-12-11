@@ -1,6 +1,7 @@
 "use client";
 
 import { FooterLink } from "@/components/footer-controls";
+import FooterMotionToggle from "@/components/footer-motion-toggle";
 import { WindowSky, useSkyPhase } from "@/components/landing/hero-scene";
 import PixelWordmark from "@/components/pixel-wordmark";
 import { rectPath } from "@/lib/pixel-path";
@@ -202,10 +203,11 @@ export default function Footer() {
 
             {/* Clean white wall below the sill */}
             <div className="w-full bg-white">
-                <div className="w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-2 pb-6 flex justify-center text-center">
+                <div className="w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-2 pb-6 flex flex-col items-center gap-2 text-center">
                     <p className="text-caption text-ink-soft">
                         © 2026 PAWSE · Built by meowskrrt. All rights reserved.
                     </p>
+                    <FooterMotionToggle />
                 </div>
             </div>
         </footer>

@@ -12,6 +12,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { DEFAULT_SKY_PHASE, SKY_PHASES, THEMES, isSkyPhase, type SkyPhase } from "@/lib/sky-phase";
 import { onSmoothScroll } from "@/lib/smooth-scroll";
 import { rectPath } from "@/lib/pixel-path";
+import { isLite } from "@/lib/motion";
 
 type Palette = Record<string, string>;
 
@@ -420,7 +421,7 @@ const sink = (x: number) => (x <= 0 ? 0 : x < SINK_EASE ? (x * x) / (2 * SINK_EA
 function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
     useEffect(() => {
         const el = ref.current;
-        if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!el || isLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         let frame = 0;
         let lagFrame = 0;

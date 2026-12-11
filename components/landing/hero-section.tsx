@@ -281,7 +281,7 @@ function WindowLight({ top, surface }: { top: string; surface: "wood" | "felt" }
             {/* The glow spilling around the patch */}
             <div className="absolute -inset-x-[18%] -top-[6%] bottom-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_35%,rgb(var(--wall-light)/0.35),transparent)]" />
             {LIGHT_LAYERS.map((layer, i) => (
-                <div key={i} className={`absolute inset-0 ${layer.filter} ${layer.mask}`}>
+                <div key={i} data-light-layer className={`absolute inset-0 ${layer.filter} ${layer.mask}`}>
                     <LightShape />
                 </div>
             ))}
@@ -369,12 +369,11 @@ export default function HeroSection() {
     // Parallax writes transforms straight to the DOM via refs, so scrolling never
     // re-renders this component. Updates stop once the hero is scrolled out of range.
     useEffect(() => {
-        // With reduced motion nothing moves (--land is 0 and the sky stays put), but the
-        // deck is still fitted to the desk below.
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        // The laptop show (laptop-show): with reduced motion it is simply already done.
+        // With reduced motion, or in lite mode (lib/motion), nothing moves (--land is 0
+        // and the sky stays put), but the deck is still fitted to the desk below.
+        const reduceMotion = !motionReady();
+        // The laptop show (laptop-show): on a still page it is simply already done.
         if (reduceMotion) laptopShow.settle();
-        else motionReady();
 
         let frame = 0;
         let lastScroll = -1;
