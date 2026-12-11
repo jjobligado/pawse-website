@@ -138,10 +138,10 @@ Fixed: #5, #6, #15, #19, #20.
 - Without JavaScript the page is still and complete, but the keyboard deck overhangs the desk's front edge a little.
 - Not tested on a real phone: touch scrolling and the address-bar behaviour.
 
-### Phases 4 to 7 (done, waiting for a visual check)
+### Phases 4 to 7 (done)
 Fixed: #8, #9, #10, #12, #13, #14, #16, #17, #18, #21, #22, #24, #25, #26.
 
-- #17: lite turns on for data saver, 2G, 4 GB memory or less, 4 cores or fewer, or slow frames while scrolling (remembered 7 days). This includes many ordinary budget laptops, and possibly some phones; the footer switch turns the full show back on.
+- #17: lite turns on for data saver, 2G, 4 GB memory or less, 4 cores or fewer, or two slow readings in a row while scrolling (remembered 7 days). This includes many ordinary budget laptops, and possibly some phones; the footer switch turns the full show back on.
 - #23: parse weight was solved by #4. `content-visibility` was **not** added: guessed section heights would break deep links again.
 - #26: `app/opengraph-image.png` is a capture of the hero, to be replaced by designed art if wanted.
 - Not tested: the error screen (#21) in a real failure, a real contact send, real phones, Safari, Firefox.

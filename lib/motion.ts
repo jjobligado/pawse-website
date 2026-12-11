@@ -53,10 +53,12 @@ export function chooseMotion(choice: "full" | "lite") {
 const SLOW_FRAME = 40;
 /** Frames of scrolling to judge by, and how long to let the page load first. */
 const SAMPLE = 60;
+/** Slow samples in a row it takes, so one busy moment doesn't count. */
+const SLOW_IN_A_ROW = 2;
 const SETTLE_AFTER_LOAD = 3000;
 
 /**
- * Watches frame times while the visitor scrolls. If most are slow, turns lite on:
+ * Watches frame times while the visitor scrolls. If they stay slow, turns lite on:
  * what can change under their eyes changes at once (data-lite, and `onSlow`);
  * the hero's layout only from the next visit, so nothing moves around them.
  * A visitor who chose "full" is left alone. Returns a function that stops it.
@@ -72,6 +74,7 @@ export function watchScrollFrames(onSlow: () => void): () => void {
     let frame = 0;
     let last = 0;
     let scrolledAt = 0;
+    let slowRuns = 0;
     const stop = () => {
         window.removeEventListener("scroll", onScroll);
         cancelAnimationFrame(frame);
@@ -83,7 +86,8 @@ export function watchScrollFrames(onSlow: () => void): () => void {
         if (frames.length >= SAMPLE) {
             const slow = [...frames].sort((a, b) => a - b)[SAMPLE / 2] > SLOW_FRAME;
             frames.length = 0;
-            if (slow) {
+            slowRuns = slow ? slowRuns + 1 : 0;
+            if (slowRuns >= SLOW_IN_A_ROW) {
                 stop();
                 try {
                     localStorage.setItem(SLOW_KEY, String(Date.now()));
