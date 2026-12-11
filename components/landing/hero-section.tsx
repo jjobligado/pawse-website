@@ -147,12 +147,13 @@ const PITCH_END = 77;
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
 /**
- * The laptop show (laptop-show) starts as the laptop touches down on the mat, with
- * the dust puff: SHOW_AFTER_DUST ms after it (0: at once), so the pointer goes for
- * Pawse the moment it lands. It doesn't wait for the scroll to finish the press
- * and rebound, so it starts even if the visitor stops scrolling right at touch-down.
+ * The dust puff and the laptop show (laptop-show) are for a visitor who is
+ * looking: while the page scrolls faster than FAST_SCROLL (px per ms) they are
+ * passing by. The show starts once it has been slower than that for SHOW_SETTLE
+ * ms, so it never starts up in the middle of a fling.
  */
-const SHOW_AFTER_DUST = 0;
+const FAST_SCROLL = 1.2;
+const SHOW_SETTLE = 180;
 /** Landing progress below touch-down at which the laptop counts as lifted off (so a tiny scroll back doesn't pause it). */
 const LIFT_GAP = 0.02;
 /** Share of the laptop on screen for its show to run (it pauses below this). */
@@ -380,10 +381,11 @@ export default function HeroSection() {
         // The dust puff: the last landing progress seen, and whether it may play again.
         let lastProgress = Number.NaN;
         let puffArmed = true;
-        // When the dust last puffed (performance.now(); 0: not this landing), and the
-        // pending start of the laptop show, if it is waiting for the dust.
-        let puffedAt = 0;
+        // The pending start of the laptop show, waiting for the scroll to slow, and
+        // when the scroll was last read.
         let showTimer = 0;
+        let lastTime = 0;
+        let showing = false;
         const cancelShow = () => {
             if (showTimer) window.clearTimeout(showTimer);
             showTimer = 0;
@@ -644,7 +646,10 @@ export default function HeroSection() {
             frame = 0;
             const raw = Math.max(window.scrollY, 0);
             if (raw === lastScroll) return;
+            const now = performance.now();
+            const fast = lastScroll >= 0 && Math.abs(raw - lastScroll) / Math.max(now - lastTime, 16) > FAST_SCROLL;
             lastScroll = raw;
+            lastTime = now;
 
             // Desk landing: the laptop eases to a near-standstill mid-screen while the
             // window scrolls away, then eases back into the scroll as the desk meets it.
@@ -726,27 +731,26 @@ export default function HeroSection() {
                 if (unclamped < PUFF_REARM) puffArmed = true;
                 if (puffArmed && lastProgress < touchDown && unclamped >= touchDown) {
                     puffArmed = false;
-                    puffedAt = performance.now();
-                    puffDust(laptop, sc * laptopZoom);
+                    if (!fast) puffDust(laptop, sc * laptopZoom);
                 }
                 lastProgress = unclamped;
-                // The laptop show plays (or resumes) once the laptop has settled on the
-                // mat and the dust has puffed (straight away if it landed without a
-                // puff, e.g. the page opened scrolled past it). As soon as the laptop
-                // lifts off again it pauses, keeping its state, and Void hops home.
+                // The laptop show plays (or resumes) once the laptop is on the mat and
+                // the scroll has slowed. As soon as the laptop lifts off again it
+                // pauses, keeping its state, and Void hops home.
                 if (unclamped >= touchDown) {
-                    if (!showTimer) {
-                        const wait = puffedAt ? puffedAt + SHOW_AFTER_DUST - performance.now() : 0;
-                        if (wait <= 0) laptopShow.land();
-                        else showTimer = window.setTimeout(() => {
+                    // Each fast step starts the wait again.
+                    if (!showing && (fast || !showTimer)) {
+                        cancelShow();
+                        showTimer = window.setTimeout(() => {
                             showTimer = 0;
+                            showing = true;
                             laptopShow.land();
-                        }, wait);
+                        }, SHOW_SETTLE);
                     }
                 } else if (unclamped < touchDown - LIFT_GAP) {
                     cancelShow();
+                    showing = false;
                     laptopShow.lift();
-                    if (unclamped < PUFF_REARM) puffedAt = 0;
                 }
             }
 
