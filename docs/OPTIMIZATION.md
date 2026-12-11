@@ -137,3 +137,15 @@ Fixed: #5, #6, #15, #19, #20.
 - Frame timing varies a lot between runs on the test machine. Compared back to back: median 17 ms (unchanged); with the CPU 4x slower, 67 to 83 ms against 167 to 200 ms before; p95 at normal speed 130 to 150 ms against 100 to 150 ms, so still not at target.
 - Without JavaScript the page is still and complete, but the keyboard deck overhangs the desk's front edge a little.
 - Not tested on a real phone: touch scrolling and the address-bar behaviour.
+
+### Phases 4 to 7 (done, waiting for a visual check)
+Fixed: #8, #9, #10, #12, #13, #14, #16, #17, #18, #21, #22, #24, #25, #26.
+
+- #17: lite turns on for data saver, 2G, 4 GB memory or less, 4 cores or fewer, or slow frames while scrolling (remembered 7 days). This includes many ordinary budget laptops, and possibly some phones; the footer switch turns the full show back on.
+- #23: parse weight was solved by #4. `content-visibility` was **not** added: guessed section heights would break deep links again.
+- #26: `app/opengraph-image.png` is a capture of the hero, to be replaced by designed art if wanted.
+- Not tested: the error screen (#21) in a real failure, a real contact send, real phones, Safari, Firefox.
+
+Frame timing on the test machine swings widely (the same build measured 117 ms and 317 ms per frame at 4x CPU slowdown), so compare builds back to back only. The p95 target of 33 ms is still not met.
+
+Still open: #1 (downloads, release to be attached).
