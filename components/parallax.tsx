@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { isLite } from "@/lib/motion";
 
 const MAX_DRIFT = 40; // px
 
@@ -25,7 +26,7 @@ export default function Parallax({ children, depth = 0.06, className = "" }: Par
 
     useEffect(() => {
         const el = ref.current;
-        if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!el || isLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         // Only drift when the visual sits beside its copy (lg+). Below that it stacks under the copy with a
         // 32-40px gap, and the drift would slide it right up against the text.

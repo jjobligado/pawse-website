@@ -308,6 +308,28 @@ body {
  * threshold), flicking rather than fading. Not an `animate-` class: under
  * reduced motion the windows keep their own opacity (most are off by day).
  */
+/* The full scroll show (lib/motion): `animated:` styles apply only when it runs. */
+@custom-variant animated (&:is(html[data-motion="full"] *));
+
+/* A window's view holds still while it is off screen (set by useWindowLook, hero-scene). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * Lite mode (lib/motion): the window's clouds, birds, plane and stars hold still,
+ * and the window light on the desk keeps its soft glow without the blurred layers.
+ */
+html[data-lite] :is([class*="animate-cloud-drift"], .animate-bird-flight, [class*="animate-wing"], .sky-plane, .sky-shooting-star, .animate-twinkle) {
+  animation-play-state: paused !important;
+}
+
+html[data-lite] [data-light-layer] {
+  display: none;
+}
+
 @keyframes town-light-on {
   from {
     opacity: 0;

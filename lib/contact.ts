@@ -9,6 +9,9 @@
 
 const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
+/** How long (ms) to wait for the send before giving up. */
+const SEND_TIMEOUT = 15_000;
+
 /** Public by design (it ships in the page); set in .env.local and the host's env vars. */
 const ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ?? "";
 
@@ -33,9 +36,16 @@ export async function sendContactMessage(input: ContactMessage): Promise<SendRes
         return { ok: false, reason: "The contact form isn't set up yet." };
     }
 
+    if (!navigator.onLine) {
+        return { ok: false, reason: "You're offline. Your message is still here, so send it once you're back online." };
+    }
+
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), SEND_TIMEOUT);
     try {
         const response = await fetch(WEB3FORMS_ENDPOINT, {
             method: "POST",
+            signal: abort.signal,
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
@@ -62,6 +72,11 @@ export async function sendContactMessage(input: ContactMessage): Promise<SendRes
 
         return { ok: false, reason: "We couldn't send your message." };
     } catch {
-        return { ok: false, reason: "We couldn't reach the server. Check your connection." };
+        const reason = abort.signal.aborted
+            ? "Sending took too long. Check your connection and try again."
+            : "We couldn't reach the server. Check your connection.";
+        return { ok: false, reason };
+    } finally {
+        clearTimeout(timer);
     }
 }

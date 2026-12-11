@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- a pixel sprite frame, scaled with sharp pixels */
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { BEATS, between, clock, reached, useShowTime, vnow, type Beat } from "./laptop-show";
 import {
     BROWSER_X,
@@ -315,7 +315,7 @@ const REVIEWER_SHEET = (
 );
 
 /** The reviewer, creeping by (before Pawse) or flying by (the time-lapse). */
-function ReviewerPage({ page, speed }: { page: number; speed: "slow" | "fast" | "still" }) {
+const ReviewerPage = memo(function ReviewerPage({ page, speed }: { page: number; speed: "slow" | "fast" | "still" }) {
     return (
         <PdfFrame page={page} pages={12} scrolling={speed !== "still"}>
             <div className="absolute left-1/2 -translate-x-1/2 top-[1.6cqw] w-[40cqw]">
@@ -326,7 +326,7 @@ function ReviewerPage({ page, speed }: { page: number; speed: "slow" | "fast" | 
             </div>
         </PdfFrame>
     );
-}
+});
 
 const PAST_EXAM = (
     <PdfFrame page={1} pages={4}>
@@ -622,7 +622,7 @@ const CARDS = [
  * The last three flashcards of round 2, `clicks` clicks in (laptop-script): a click
  * on the card flips it to the definition, a click on Know moves to the next card.
  */
-function CardsPage({ clicks }: { clicks: number }) {
+const CardsPage = memo(function CardsPage({ clicks }: { clicks: number }) {
     const known = Math.floor(clicks / 2);
     const done = known >= CARDS.length;
     const card = CARDS[Math.min(known, CARDS.length - 1)];
@@ -659,7 +659,7 @@ function CardsPage({ clicks }: { clicks: number }) {
             <span className="absolute left-[33cqw] top-[29.4cqw] w-[16cqw] h-[3.6cqw] rounded-full bg-[#18AE79] text-white text-[1.1cqw] font-semibold flex items-center justify-center">✓&nbsp; Know</span>
         </div>
     );
-}
+});
 
 /*
  * Confetti, as the course site throws it when an assignment is submitted: paper
@@ -715,7 +715,7 @@ function Confetti() {
 }
 
 /** The course site's assignment page; `sent` once Submit is clicked (with confetti, unless `still`). */
-function AssignmentPage({ sent, still = false }: { sent: boolean; still?: boolean }) {
+const AssignmentPage = memo(function AssignmentPage({ sent, still = false }: { sent: boolean; still?: boolean }) {
     return (
         <div className="absolute inset-0 bg-white text-[#2D3B45]">
             {/* Course navigation */}
@@ -773,7 +773,7 @@ function AssignmentPage({ sent, still = false }: { sent: boolean; still?: boolea
             {sent && !still && <Confetti />}
         </div>
     );
-}
+});
 
 
 /* ------------------------------------------------------------------ */
@@ -867,7 +867,7 @@ function useIdleScene(frozen: number | null, running: boolean) {
 }
 
 /** The Clock app's timer: an orange ring running down around the time, the end time, Cancel and Pause. */
-function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
+const ClockTimer = memo(function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
     const r = 15.5;
     const C = 2 * Math.PI * r;
     const minutes = 42 + Math.ceil(left / 60);
@@ -898,7 +898,7 @@ function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
             </div>
         </div>
     );
-}
+});
 
 /**
  * The desktop's wallpaper: the image at WALLPAPER (in public/, cropped to fill
@@ -921,7 +921,7 @@ const NOTICE_MS = 4500;
  * Pawse's notification as the focus session ends: a Mac banner sliding in at the
  * top right (the app really sends one; no sound on a web page).
  */
-function SessionNotice({ on }: { on: boolean }) {
+const SessionNotice = memo(function SessionNotice({ on }: { on: boolean }) {
     return (
         <div
             className={`absolute right-[1.4cqw] top-[3.6cqw] z-[6] w-[31cqw] flex items-start gap-[1cqw] rounded-[1.4cqw] bg-white/55 backdrop-blur-[2cqw] backdrop-saturate-[1.8] px-[1.2cqw] py-[1.1cqw] shadow-[0_1cqw_3cqw_-0.6cqw_rgb(15_30_60/0.45),0_0_0_0.08cqw_rgb(0_0_0/0.1)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.9,.3,1.1)] ${on ? "" : "translate-x-[110%] opacity-0"}`}
@@ -937,7 +937,7 @@ function SessionNotice({ on }: { on: boolean }) {
             </span>
         </div>
     );
-}
+});
 
 /** The Notes app (its sidebar hidden): a toolbar of icons, the note's date, its title and checklist. */
 function NotesWindow({ ticked, settled }: { ticked: (t: number) => boolean; settled: boolean }) {

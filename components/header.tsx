@@ -149,6 +149,7 @@ export default function Header() {
                     })}
                 </nav>
 
+                <div className="flex items-center gap-2">
                 {/* Charcoal Download Button: a plain <a>, not next/link (Link prefetches its href as a page; installers are files) */}
                 <a
                     suppressHydrationWarning
@@ -168,6 +169,39 @@ export default function Header() {
                         Download
                     </span>
                 </a>
+
+                {/* Phones and tablets: the section links, in a native popover (closes on outside click and Escape) */}
+                <button
+                    type="button"
+                    popoverTarget="site-menu"
+                    aria-label="Menu"
+                    className="lg:hidden flex items-center justify-center w-10 h-10 rounded-control text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+                <nav
+                    id="site-menu"
+                    popover="auto"
+                    aria-label="Main"
+                    className="lg:hidden fixed inset-auto top-[68px] right-3 m-0 w-[min(260px,calc(100vw_-_24px))] rounded-card border-2 border-stroke bg-white p-1.5 shadow-elevated"
+                >
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.id}
+                            href={`/#${link.id}`}
+                            onClick={(e) => {
+                                e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+                                handleNavClick(e, link.id);
+                            }}
+                            className="block rounded-control px-3 py-3 text-sm font-medium text-ink hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                            {link.label}
+                        </Link>
+                    ))}
+                </nav>
+                </div>
             </div>
         </header>
     );

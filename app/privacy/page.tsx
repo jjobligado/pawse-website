@@ -13,7 +13,7 @@ export default function PrivacyPolicy() {
                 <div className="mb-16 text-center">
                     <h1 className="mb-8 font-pixel text-5xl font-semibold text-accent sm:text-6xl">Privacy Policy</h1>
                     <div className="font-sans text-[#141414] pt-4">
-                        <p><strong className="text-[#141414]">Effective: </strong>December 3, 2026</p> 
+                        <p><strong className="text-[#141414]">Effective: </strong>December 3, 2026</p>
                         <p><strong className="text-[#141414]">Last updated: </strong>December 3, 2026</p>
                     </div>
                 </div>

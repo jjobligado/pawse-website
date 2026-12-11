@@ -10,9 +10,17 @@ import LaptopPopouts from "./laptop-popouts";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
-import { onSmoothScroll } from "@/lib/smooth-scroll";
+import { jumpTo, onSmoothScroll } from "@/lib/smooth-scroll";
+import { motionReady } from "@/lib/motion";
 
 /**
+ * Holding the scene: the window, the laptop and the desk sit in one "stage" that
+ * CSS holds with position: sticky from half a landing in until the lean is over
+ * (--travel is the scroll it is held for). The browser holds it in step with the
+ * page by itself, even while this script is busy; the script only adds the
+ * differences from that straight hold, which ease it in and out and move the
+ * desk and the window. Through the lean those differences don't change at all.
+ *
  * Desk landing, with no hard stops: every speed change is gradual (see smoothRamp).
  * L = the section's `--land`. Two equal sin² ramps, offset by half:
  *
@@ -92,9 +100,8 @@ const SHADOW_LIP_PER_WIDTH = 10 / 720;
 const DESK_HIDDEN_MARGIN = 8;
 /** How far toward the viewer (× the laptop's width, on the mat) the shadow falls when the laptop is highest. */
 const SHADOW_THROW = 0.12;
-/** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width), and its blur (px). */
+/** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width). */
 const SHADOW_REST_THROW = 0.02;
-const SHADOW_REST_BLUR = 8;
 /** How much wider than the laptop's base its shadow reaches (penumbra). */
 const SHADOW_SPREAD = 1.04;
 /** Fallback shortest landing, as a share of the laptop's width; the section sets it per screen size (--land-min, longer on phones). */
@@ -115,7 +122,7 @@ const MAT_SINK = 0.6;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
- * as one landing length plus this share of the screen's height. It ends at the
+ * as LEAN_HOLD of one landing length plus this share of the screen's height. It ends at the
  * section's --pitch-end (degrees, the same for every screen size).
  */
 const LEAN_ZOOM = 0.1;
@@ -131,6 +138,8 @@ const LAPTOP_FILL = 0.9;
 const SCENE_FILL = 0.9;
 const MAX_ZOOM = 1.6;
 const LEAN_SCREENS = 0.5;
+/** How much of that length the scene is held for: short, so it never feels stuck. */
+const LEAN_HOLD = 0.4;
 /** Room (px) kept clear above and below the desk scene while it is held for the lean. */
 const SCENE_MARGIN = 12;
 const PITCH_END = 77;
@@ -138,12 +147,13 @@ const PITCH_END = 77;
 /** Landing progress below which the dust puff re-arms (after scrolling back up). */
 const PUFF_REARM = 0.8;
 /**
- * The laptop show (laptop-show) starts as the laptop touches down on the mat, with
- * the dust puff: SHOW_AFTER_DUST ms after it (0: at once), so the pointer goes for
- * Pawse the moment it lands. It doesn't wait for the scroll to finish the press
- * and rebound, so it starts even if the visitor stops scrolling right at touch-down.
+ * The dust puff and the laptop show (laptop-show) are for a visitor who is
+ * looking: while the page scrolls faster than FAST_SCROLL (px per ms) they are
+ * passing by. The show starts once it has been slower than that for SHOW_SETTLE
+ * ms, so it never starts up in the middle of a fling.
  */
-const SHOW_AFTER_DUST = 0;
+const FAST_SCROLL = 1.2;
+const SHOW_SETTLE = 180;
 /** Landing progress below touch-down at which the laptop counts as lifted off (so a tiny scroll back doesn't pause it). */
 const LIFT_GAP = 0.02;
 /** Share of the laptop on screen for its show to run (it pauses below this). */
@@ -271,13 +281,16 @@ function WindowLight({ top, surface }: { top: string; surface: "wood" | "felt" }
             {/* The glow spilling around the patch */}
             <div className="absolute -inset-x-[18%] -top-[6%] bottom-0 bg-[radial-gradient(ellipse_50%_55%_at_50%_35%,rgb(var(--wall-light)/0.35),transparent)]" />
             {LIGHT_LAYERS.map((layer, i) => (
-                <div key={i} className={`absolute inset-0 ${layer.filter} ${layer.mask}`}>
+                <div key={i} data-light-layer className={`absolute inset-0 ${layer.filter} ${layer.mask}`}>
                     <LightShape />
                 </div>
             ))}
         </div>
     );
 }
+
+const CAST_SHADOW =
+    "absolute inset-0 bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] will-change-[opacity]";
 
 export default function HeroSection() {
     const sectionRef = useRef<HTMLElement>(null);
@@ -288,6 +301,7 @@ export default function HeroSection() {
     const deskRef = useRef<HTMLDivElement>(null);
     const deskEdgeRef = useRef<HTMLDivElement>(null);
     const windowRef = useRef<HTMLDivElement>(null);
+    const stageRef = useRef<HTMLDivElement>(null);
     const glassRef = useRef<HTMLDivElement>(null);
     const { copied, sendToDesktop } = useSendToDesktop();
     const [platformsOpen, setPlatformsOpen] = useState(false);
@@ -355,10 +369,10 @@ export default function HeroSection() {
     // Parallax writes transforms straight to the DOM via refs, so scrolling never
     // re-renders this component. Updates stop once the hero is scrolled out of range.
     useEffect(() => {
-        // With reduced motion nothing moves (--land is 0 and the sky stays put), but the
-        // deck is still fitted to the desk below.
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        // The laptop show (laptop-show): with reduced motion it is simply already done.
+        // With reduced motion, or in lite mode (lib/motion), nothing moves (--land is 0
+        // and the sky stays put), but the deck is still fitted to the desk below.
+        const reduceMotion = !motionReady();
+        // The laptop show (laptop-show): on a still page it is simply already done.
         if (reduceMotion) laptopShow.settle();
 
         let frame = 0;
@@ -366,10 +380,11 @@ export default function HeroSection() {
         // The dust puff: the last landing progress seen, and whether it may play again.
         let lastProgress = Number.NaN;
         let puffArmed = true;
-        // When the dust last puffed (performance.now(); 0: not this landing), and the
-        // pending start of the laptop show, if it is waiting for the dust.
-        let puffedAt = 0;
+        // The pending start of the laptop show, waiting for the scroll to slow, and
+        // when the scroll was last read.
         let showTimer = 0;
+        let lastTime = 0;
+        let showing = false;
         const cancelShow = () => {
             if (showTimer) window.clearTimeout(showTimer);
             showTimer = 0;
@@ -431,6 +446,13 @@ export default function HeroSection() {
             const cot = (deg: number) => 1 / Math.tan((deg * Math.PI) / 180);
             return (vanish - shift - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
         };
+        // The per-frame camera variables go on just the elements that read them. Set on
+        // the section (or the whole laptop), every change re-styled everything inside,
+        // which cost tens of milliseconds a frame.
+        const inHero = (selector: string) => sectionRef.current?.querySelectorAll<HTMLElement>(selector) ?? [];
+        const pitched = inHero("[data-pitch]");
+        const setPitch = (value: string) => pitched.forEach((el) => el.style.setProperty("--pitch", value));
+        const deckCamera = inHero("[data-deck-camera]")[0];
         const readLand = () => {
             const section = sectionRef.current;
             const laptop = laptopParallaxRef.current;
@@ -439,6 +461,13 @@ export default function HeroSection() {
             // Start from the section's own --land (an earlier pass may have raised it).
             section?.style.removeProperty("--land");
             section?.style.removeProperty("--shadow-scale");
+            // Measure the stage where the page puts it, not where sticky holds it.
+            const stage = stageRef.current;
+            if (stage) {
+                stage.style.position = "relative";
+                stage.style.top = ""; // an offset moves a relative box too
+            }
+            const stageTop = stage ? stage.getBoundingClientRect().top + window.scrollY : 0;
             const styles = section ? getComputedStyle(section) : null;
             land = styles ? parseFloat(styles.getPropertyValue("--land")) || 0 : 0;
             pitchFrom = styles ? parseFloat(styles.getPropertyValue("--pitch-from")) || DESK_PITCH_FROM : DESK_PITCH_FROM;
@@ -452,7 +481,7 @@ export default function HeroSection() {
                 // with the desk at its landed camera angle.
                 const laptopTransform = laptop.style.transform;
                 const deskTransform = desk?.style.transform ?? "";
-                const sectionPitch = section?.style.getPropertyValue("--pitch") ?? "";
+                const livePitch = pitched[0]?.style.getPropertyValue("--pitch") ?? "";
                 laptop.style.transform = "none";
                 const windowTransform = windowRef.current?.style.transform ?? "";
                 if (windowRef.current) windowRef.current.style.transform = "none";
@@ -471,7 +500,7 @@ export default function HeroSection() {
                 // and the landing with it, until it starts just below the first screen.
                 const deskTop = desk?.firstElementChild;
                 if (!reduceMotion && section && deskTop) {
-                    section.style.setProperty("--pitch", `${pitchFrom}deg`);
+                    setPitch(`${pitchFrom}deg`);
                     const showing = window.innerHeight + DESK_HIDDEN_MARGIN - (deskTop.getBoundingClientRect().top + window.scrollY);
                     if (showing > 0) {
                         land += showing;
@@ -479,7 +508,7 @@ export default function HeroSection() {
                     }
                 }
 
-                section?.style.setProperty("--pitch", `${pitchTo}deg`);
+                setPitch(`${pitchTo}deg`);
                 const rect = laptop.getBoundingClientRect();
 
                 // Raise the town until the top of the skyline (TOWN_PEEK of its height)
@@ -520,15 +549,15 @@ export default function HeroSection() {
                     // the laptop on the mat looks narrower than the deck. Widen the shadows
                     // to the deck's front edge as it appears landed, plus a little penumbra.
                     const deckEl = laptop.querySelector<HTMLElement>("[data-laptop-deck]");
-                    if (deckEl && footprint.width > 0) {
-                        const prevPitch = laptop.style.getPropertyValue("--deck-pitch");
-                        const prevVp = laptop.style.getPropertyValue("--vp");
-                        laptop.style.setProperty("--deck-pitch", `${pitchTo}deg`);
-                        laptop.style.setProperty("--vp", `${deckOrigin(pitchTo, pitchTo, sc).toFixed(1)}px`);
+                    if (deckEl && deckCamera && footprint.width > 0) {
+                        const prevPitch = deckCamera.style.getPropertyValue("--deck-pitch");
+                        const prevVp = deckCamera.style.getPropertyValue("--vp");
+                        deckCamera.style.setProperty("--deck-pitch", `${pitchTo}deg`);
+                        deckCamera.style.setProperty("--vp", `${deckOrigin(pitchTo, pitchTo, sc).toFixed(1)}px`);
                         const deckWidth = deckEl.getBoundingClientRect().width * sc;
                         landedDeckW = deckWidth;
-                        laptop.style.setProperty("--deck-pitch", prevPitch);
-                        laptop.style.setProperty("--vp", prevVp);
+                        deckCamera.style.setProperty("--deck-pitch", prevPitch);
+                        deckCamera.style.setProperty("--vp", prevVp);
                         const scale = (deckWidth * SHADOW_SPREAD) / footprint.width;
                         if (Number.isFinite(scale) && scale > 0) section?.style.setProperty("--shadow-scale", scale.toFixed(3));
                     }
@@ -547,8 +576,8 @@ export default function HeroSection() {
                 // final angle (where the laptop rides furthest down the mat).
                 laptopHeight = rect.height * (1 - LAND_SHRINK);
                 edgeBelow = edge ? edgeBottom - (rect.bottom + window.scrollY + land) : 0;
-                leanPin = !reduceMotion && land > 0 ? land + LEAN_SCREENS * window.innerHeight : 0;
-                section?.style.setProperty("--lean-pin", `${leanPin.toFixed(1)}px`);
+                leanPin = !reduceMotion && land > 0 ? LEAN_HOLD * (land + LEAN_SCREENS * window.innerHeight) : 0;
+                section?.style.setProperty("--travel", `${land > 0 ? (2 * land + leanPin).toFixed(1) : 0}px`);
                 const room = window.innerHeight - HEADER_HEIGHT - 2 * SCENE_MARGIN;
                 const endShift = hingeShift(pitchTo + pitchLean);
                 const sceneEnd = laptopHeight + edgeBelow - endShift;
@@ -572,8 +601,7 @@ export default function HeroSection() {
                 laptop.style.transform = laptopTransform;
                 if (windowRef.current) windowRef.current.style.transform = windowTransform;
                 if (desk) desk.style.transform = deskTransform;
-                if (sectionPitch) section?.style.setProperty("--pitch", sectionPitch);
-                else section?.style.removeProperty("--pitch");
+                setPitch(livePitch);
 
                 const top = rect.top + window.scrollY;
                 const screenMiddle = HEADER_HEIGHT + (window.innerHeight - HEADER_HEIGHT) / 2;
@@ -582,6 +610,11 @@ export default function HeroSection() {
                 // start where that puts the scene's middle at the middle of the screen.
                 const sceneMiddle = edge ? (top + land + edgeBottom) / 2 : top + land + rect.height / 2;
                 start = Math.max(sceneMiddle - land - screenMiddle - land / 2, 0);
+            }
+            if (stage) {
+                stage.style.position = "";
+                // Held from half a landing in: the sticky offset is where it was on screen then.
+                stage.style.top = land > 0 && !reduceMotion ? `${(stageTop - start - land / 2).toFixed(1)}px` : "";
             }
             touchDown = contactProgress(land);
             lastScroll = -1;
@@ -612,7 +645,10 @@ export default function HeroSection() {
             frame = 0;
             const raw = Math.max(window.scrollY, 0);
             if (raw === lastScroll) return;
+            const now = performance.now();
+            const fast = lastScroll >= 0 && Math.abs(raw - lastScroll) / Math.max(now - lastTime, 16) > FAST_SCROLL;
             lastScroll = raw;
+            lastTime = now;
 
             // Desk landing: the laptop eases to a near-standstill mid-screen while the
             // window scrolls away, then eases back into the scroll as the desk meets it.
@@ -657,60 +693,63 @@ export default function HeroSection() {
                 else if (after <= leanPin) hold = land / 2 + after;
                 else hold = land / 2 + leanPin + land * (smoothRamp(0.5 + (after - leanPin) / (2 * land)) - 0.5);
             }
+            // The stage is already held by CSS (sticky) for part of that.
+            const held = land > 0 && !reduceMotion ? Math.min(Math.max(raw - start - land / 2, 0), 2 * land + leanPin) : 0;
+            const drag = hold - held;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + hold + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
-            laptop.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
+            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
+            deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
             // deck is never seen from below.
-            laptop.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
+            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
             const desk = deskRef.current;
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
                 desk.style.transformOrigin = `50% ${(deskAnchor + shift).toFixed(1)}px`;
-                desk.style.transform = `translate3d(0, ${(hold + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
+                desk.style.transform = `translate3d(0, ${(drag + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
             }
 
             // The window is farther away, so it trails the lowering a little.
             if (windowRef.current) {
-                windowRef.current.style.transform = `translate3d(0, ${(lowered * WINDOW_LAG + hold + centre).toFixed(2)}px, 0)`;
+                windowRef.current.style.transform = `translate3d(0, ${(lowered * WINDOW_LAG + drag + centre).toFixed(2)}px, 0)`;
             }
             // The camera pitches down toward the desk as the laptop is set down
-            // (on the section, so the desk, the mat and the keyboard deck share it).
-            sectionRef.current?.style.setProperty("--pitch", `${pitch.toFixed(2)}deg`);
+            // (the desk and the mat; the keyboard deck has it as --deck-pitch).
+            setPitch(`${pitch.toFixed(2)}deg`);
 
             // Shadows, lying on the mat in the laptop's footprint: a soft one that
             // sharpens and darkens as the laptop comes down, then a tight contact
             // shadow in the last stretch.
             // The felt sinks under the laptop as it presses in (never rising above rest).
-            sectionRef.current?.style.setProperty("--mat-sink", `${(Math.max(press, 0) * MAT_SINK).toFixed(2)}px`);
+            const sink = `${(Math.max(press, 0) * MAT_SINK).toFixed(2)}px`;
+            pitched.forEach((el) => el.style.setProperty("--mat-sink", sink));
 
             // The dust puffs once as the laptop touches down while scrolling down.
             if (land > 0) {
                 if (unclamped < PUFF_REARM) puffArmed = true;
                 if (puffArmed && lastProgress < touchDown && unclamped >= touchDown) {
                     puffArmed = false;
-                    puffedAt = performance.now();
-                    puffDust(laptop, sc * laptopZoom);
+                    if (!fast) puffDust(laptop, sc * laptopZoom);
                 }
                 lastProgress = unclamped;
-                // The laptop show plays (or resumes) once the laptop has settled on the
-                // mat and the dust has puffed (straight away if it landed without a
-                // puff, e.g. the page opened scrolled past it). As soon as the laptop
-                // lifts off again it pauses, keeping its state, and Void hops home.
+                // The laptop show plays (or resumes) once the laptop is on the mat and
+                // the scroll has slowed. As soon as the laptop lifts off again it
+                // pauses, keeping its state, and Void hops home.
                 if (unclamped >= touchDown) {
-                    if (!showTimer) {
-                        const wait = puffedAt ? puffedAt + SHOW_AFTER_DUST - performance.now() : 0;
-                        if (wait <= 0) laptopShow.land();
-                        else showTimer = window.setTimeout(() => {
+                    // Each fast step starts the wait again.
+                    if (!showing && (fast || !showTimer)) {
+                        cancelShow();
+                        showTimer = window.setTimeout(() => {
                             showTimer = 0;
+                            showing = true;
                             laptopShow.land();
-                        }, wait);
+                        }, SHOW_SETTLE);
                     }
                 } else if (unclamped < touchDown - LIFT_GAP) {
                     cancelShow();
+                    showing = false;
                     laptopShow.lift();
-                    if (unclamped < PUFF_REARM) puffedAt = 0;
                 }
             }
 
@@ -719,7 +758,11 @@ export default function HeroSection() {
                 // High up it is a faint, wide blur; it gathers and darkens as the laptop
                 // nears the mat, ending as the tight shadow it rests on.
                 cast.style.opacity = (Math.min(progress / 0.6, 1) * (0.04 + 0.6 * eased ** 3)).toFixed(3);
-                cast.style.filter = `blur(${(SHADOW_REST_BLUR + 30 * (1 - eased)).toFixed(1)}px)`;
+                // Cross-faded from a very soft copy to a tighter one: changing a blur
+                // itself would redraw the shadow every frame.
+                const [soft, tight] = cast.children as HTMLCollectionOf<HTMLElement>;
+                soft.style.opacity = (1 - eased).toFixed(3);
+                tight.style.opacity = eased.toFixed(3);
                 // The window light comes from behind the desk, so the higher the laptop,
                 // the further toward you the shadow falls, the bigger and rounder it
                 // spreads; it slides back under the laptop as it lands. At rest it is a soft
@@ -727,7 +770,6 @@ export default function HeroSection() {
                 // viewer's side, never a solid block.
                 const lift = 1 - eased;
                 cast.style.transform = `translateY(${((SHADOW_REST_THROW + lift * SHADOW_THROW) * laptopWidth).toFixed(1)}px) scale(${(1.04 + 0.2 * lift).toFixed(3)}, ${(1.08 + 0.36 * lift).toFixed(3)})`;
-                cast.style.borderRadius = `${(7 + 27 * lift).toFixed(1)}% / ${(11 + 34 * lift).toFixed(1)}%`;
             }
             const contact = laptopShadowRef.current;
             if (contact) {
@@ -745,6 +787,17 @@ export default function HeroSection() {
         const handleResize = () => {
             readLand();
             handleScroll();
+        };
+        // On phones the address bar shows and hides as you scroll, resizing the
+        // window's height only. Re-measuring then would shift the page mid-scroll.
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        let { innerWidth: lastWidth, innerHeight: lastHeight } = window;
+        const handleWindowResize = () => {
+            const toolbar = touch && window.innerWidth === lastWidth && Math.abs(window.innerHeight - lastHeight) < lastHeight * 0.25;
+            if (toolbar) return handleScroll();
+            lastWidth = window.innerWidth;
+            lastHeight = window.innerHeight;
+            handleResize();
         };
 
         // Re-measure when the hero's layout settles (fonts, images) or changes size.
@@ -766,19 +819,27 @@ export default function HeroSection() {
 
         readLand();
         apply();
+        // A link to a section below ("/#faq") was aimed before the hero took its
+        // final height: aim again, unless the visitor has already moved.
+        const anchor = document.getElementById(window.location.hash.slice(1));
+        const reaim =
+            anchor && !sectionRef.current?.contains(anchor)
+                ? window.requestAnimationFrame(() => jumpTo(anchor))
+                : 0;
         // Lenis moves the page inside its own animation frame: update in that same
         // frame so the laptop, desk and window never trail the page by a frame.
         // (apply skips repeat positions, so the native listener below is a no-op then.)
         const unsubscribe = onSmoothScroll(apply);
         window.addEventListener("scroll", handleScroll, { passive: true });
-        window.addEventListener("resize", handleResize);
+        window.addEventListener("resize", handleWindowResize);
         return () => {
             unsubscribe();
             observer.disconnect();
             showObserver.disconnect();
             cancelShow();
+            if (reaim) window.cancelAnimationFrame(reaim);
             window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("resize", handleResize);
+            window.removeEventListener("resize", handleWindowResize);
             if (frame) window.cancelAnimationFrame(frame);
         };
     }, []);
@@ -792,7 +853,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] sm:[--land:140px] lg:[--land:220px] xl:[--land:260px] lg:short:[--land:180px] motion-reduce:[--land:0px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
@@ -803,6 +864,9 @@ export default function HeroSection() {
               There the copy takes 60% of the screen below the header, 50% on tall
               phones (taller than 2:1), or its natural height if that is more, and the window fills the rest above the peeking laptop.
             */}
+            {/* The track the stage is held along: the stage, then the room to scroll while it is held */}
+            <div className="w-full flex flex-col">
+            <div ref={stageRef} className="relative animated:sticky w-full flex flex-col items-center">
             <div ref={windowRef} className="relative w-[var(--ww)] mt-[var(--wt)] flex flex-col items-center">
                     <div className="relative w-full grid grid-cols-1 grid-rows-[minmax(auto,calc((100svh_-_64px)*0.6_-_var(--wt)))_minmax(120px,1fr)] [@media(max-aspect-ratio:1/2)]:grid-rows-[minmax(auto,calc((100svh_-_64px)*0.5_-_var(--wt)))_minmax(120px,1fr)] min-h-[calc(100svh_-_64px_-_var(--wt)_-_var(--sill)_-_var(--wb))] sm:grid-rows-1 sm:min-h-0">
                         {/*
@@ -1103,11 +1167,11 @@ export default function HeroSection() {
             <div
                 ref={deskRef}
                 aria-hidden="true"
-                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_+_var(--land)_+_var(--lean-pin,0px))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
+                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
             >
                 <DeskLightFilters />
                 {/* Desk top */}
-                <div className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
+                <div data-pitch className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
                     <div className="absolute inset-0 rounded-t-[6px] bg-[linear-gradient(180deg,rgb(40_20_10/0.22)_0%,transparent_12%,rgb(255_236_210/0.2)_42%,transparent_78%,rgb(30_14_4/0.08)_100%)]" />
                     {/* Soft light bounced around the room, toward the back of the desk */}
                     <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_60%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*0.5)),rgb(var(--wall-light)/calc(var(--wall-a)*0.15))_55%,transparent_100%)]" />
@@ -1134,8 +1198,8 @@ export default function HeroSection() {
                   Clipped to the front band, so the copy never peeks out along the sides.
                 */}
                 <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
-                <div className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div data-desk-mat className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div data-pitch className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -1150,14 +1214,25 @@ export default function HeroSection() {
                     */}
                     <div
                         ref={castShadowRef}
-                        className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[var(--foot)] h-[var(--deck-depth,calc(var(--lw)*0.6))] rounded-[4%/7%] bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] blur-[8px] opacity-0 motion-reduce:opacity-60"
-                    />
+                        className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[var(--foot)] h-[var(--deck-depth,calc(var(--lw)*0.6))] opacity-0 motion-reduce:opacity-60"
+                    >
+                        {/* Held high (very soft), then resting (tighter): see apply() */}
+                        <div className={`${CAST_SHADOW} blur-[32px] opacity-0`} />
+                        <div className={`${CAST_SHADOW} blur-[8px]`} />
+                    </div>
                     <div
                         ref={laptopShadowRef}
                         className="absolute left-1/2 -ml-[calc(var(--lw)*0.5*var(--shadow-scale,1))] w-[calc(var(--lw)*var(--shadow-scale,1))] bottom-[calc(var(--foot)_-_var(--lw)*0.03)] h-[var(--deck-depth,calc(var(--lw)*0.6))] bg-[linear-gradient(to_top,transparent,rgb(40_20_10/0.3)_9%,rgb(40_20_10/0.3))] [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] blur-[1px] opacity-0 max-sm:opacity-100 motion-reduce:opacity-100"
                     />
                 </div>
                 </div>
+            </div>
+            </div>
+            {/* The scroll the stage is held for (see readLand; the fallback is close to it for the first paint) */}
+            <div
+                aria-hidden="true"
+                className="h-0 animated:h-[var(--travel,calc(max(var(--land),var(--lw)*var(--land-min))*2.4_+_20svh))]"
+            />
             </div>
         </section>
     );
