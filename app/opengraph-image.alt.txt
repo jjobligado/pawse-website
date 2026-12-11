@@ -1,0 +1,1 @@
+PAWSE: the coziest way to get things done. A pixel-art window above a laptop.

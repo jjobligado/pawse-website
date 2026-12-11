@@ -61,11 +61,10 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_US",
-    // images: add app/opengraph-image.png (1200×630) once design delivers it; Next.js picks it up automatically.
+    // Share image: app/opengraph-image.png (1200×630, a capture of the hero; replace it with designed art any time).
   },
   twitter: {
-    // Switch to "summary_large_image" when the share image exists.
-    card: "summary",
+    card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
