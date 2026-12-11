@@ -114,3 +114,17 @@ Read the matching guide in `node_modules/next/dist/docs/` before writing code (p
 - Lighthouse budget from `docs/PERFORMANCE_BASELINE.md`: mobile 90+, desktop 95+, no layout shift.
 - Manual: `/#faq` and reload mid-page land correctly; Skip and nav jumps work; JavaScript off, offline form submit, reduced motion and lite mode all show a complete page.
 - Your teammate retries on the device that lagged.
+
+## Progress
+
+### Phases 0 to 2 (done, waiting for a visual check)
+Fixed: #2, #3, #4, #7, #11. Measured with `scripts/scroll-timing.mjs` on a local production build, headless Chrome.
+
+| Hero scroll | Before | After |
+|---|---|---|
+| 1366x768, median / p95 frame | 84 / 217 ms | 17 / 67 to 83 ms |
+| 1366x768, CPU 4x slower, median / p95 | 1183 / 2817 ms | 117 / 217 to 300 ms |
+| Elements / SVG rects | 11,577 / 8,190 | 3,888 / 201 |
+
+Not yet at target: p95 should be under 33 ms, and slow processors still struggle (phases 3 and 5).
+On hold: #1 (the GitHub release will be attached).
