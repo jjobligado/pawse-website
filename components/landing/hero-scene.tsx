@@ -11,6 +11,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { DEFAULT_SKY_PHASE, SKY_PHASES, THEMES, isSkyPhase, type SkyPhase } from "@/lib/sky-phase";
 import { onSmoothScroll } from "@/lib/smooth-scroll";
+import { rectPath } from "@/lib/pixel-path";
 
 type Palette = Record<string, string>;
 
@@ -28,9 +29,9 @@ export function PixelArt({
 }) {
     const width = rows[0].length;
     const height = rows.length;
-    const rects: React.ReactNode[] = [];
+    // One path per colour: the pixel runs of each, in the order the colours first appear.
+    const paths = new Map<string, string>();
     rows.forEach((row, y) => {
-        // Merge horizontal runs of the same color into one rect (fewer nodes, no seams).
         let x = 0;
         while (x < width) {
             const ch = row[x];
@@ -41,13 +42,7 @@ export function PixelArt({
             let run = 1;
             while (x + run < width && row[x + run] === ch) run++;
             const fill = palette[ch];
-            rects.push(
-                fill.startsWith("var(") ? (
-                    <rect key={`${x}-${y}`} x={x} y={y} width={run} height={1} style={{ fill }} />
-                ) : (
-                    <rect key={`${x}-${y}`} x={x} y={y} width={run} height={1} fill={fill} />
-                ),
-            );
+            paths.set(fill, (paths.get(fill) ?? "") + rectPath(x, y, run, 1));
             x += run;
         }
     });
@@ -60,7 +55,9 @@ export function PixelArt({
             role={title ? "img" : undefined}
         >
             {title && <title>{title}</title>}
-            {rects}
+            {Array.from(paths, ([fill, d]) =>
+                fill.startsWith("var(") ? <path key={fill} d={d} style={{ fill }} /> : <path key={fill} d={d} fill={fill} />,
+            )}
         </svg>
     );
 }
@@ -555,13 +552,14 @@ function SkylineLayer({ part }: { part: "hills" | "far" | "town" }) {
                     className={`block w-full ${SKYLINE_HEIGHT}`}
                     aria-hidden="true"
                 >
-                    {part === "hills"
-                        ? HILLS.map((h, x) => (
-                              <rect key={x} x={x} y={SKY_ROWS - h - 4} width={1.02} height={h + 4.1} style={{ fill }} />
-                          ))
-                        : (town ? ROOFS : FAR).map((h, x) => (
-                              <rect key={x} x={x} y={SKY_ROWS - h} width={1.02} height={h + 0.1} style={{ fill }} />
-                          ))}
+                    <path
+                        style={{ fill }}
+                        d={
+                            part === "hills"
+                                ? HILLS.map((h, x) => rectPath(x, SKY_ROWS - h - 4, 1.02, h + 4.1)).join("")
+                                : (town ? ROOFS : FAR).map((h, x) => rectPath(x, SKY_ROWS - h, 1.02, h + 0.1)).join("")
+                        }
+                    />
                     {lit.length > 0 && (
                         <g opacity={far ? 0.7 : undefined}>
                             {/* On load they also switch on in threshold order (town-light, globals.css) */}
