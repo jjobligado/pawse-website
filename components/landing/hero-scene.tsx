@@ -485,6 +485,8 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         const observer = new IntersectionObserver(
             ([entry]) => {
                 visible = entry.isIntersecting;
+                // Clouds, birds and stars stop while the window is off screen (globals.css).
+                el.toggleAttribute("data-offscreen", !visible);
                 schedule();
             },
             { rootMargin: "100px 0px" },
