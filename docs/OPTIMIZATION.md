@@ -128,3 +128,12 @@ Fixed: #2, #3, #4, #7, #11. Measured with `scripts/scroll-timing.mjs` on a local
 
 Not yet at target: p95 should be under 33 ms, and slow processors still struggle (phases 3 and 5).
 On hold: #1 (the GitHub release will be attached).
+
+### Phase 3 (done, waiting for a visual check)
+Fixed: #5, #6, #15, #19, #20.
+
+- The held scene now uses CSS `position: sticky`. Before the hold was shortened, laptop, desk and window positions matched the old build at 262 scroll points across four screen sizes.
+- The hold (the lean) is now 40% as long. At 1366x768, How It Works starts about 430 px sooner.
+- Frame timing varies a lot between runs on the test machine. Compared back to back: median 17 ms (unchanged); with the CPU 4x slower, 67 to 83 ms against 167 to 200 ms before; p95 at normal speed 130 to 150 ms against 100 to 150 ms, so still not at target.
+- Without JavaScript the page is still and complete, but the keyboard deck overhangs the desk's front edge a little.
+- Not tested on a real phone: touch scrolling and the address-bar behaviour.
