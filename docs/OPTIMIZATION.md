@@ -149,3 +149,42 @@ Fixed: #8, #9, #10, #12, #13, #14, #16, #17, #18, #21, #22, #24, #25, #26.
 Frame timing on the test machine swings widely (the same build measured 117 ms and 317 ms per frame at 4x CPU slowdown), so compare builds back to back only. The p95 target of 33 ms is still not met.
 
 Still open: #1 (downloads, release to be attached).
+
+## How lite mode works (reference)
+
+Checked against the code on 2026-12-12. Source: `lib/motion.ts`, `components/footer-motion-toggle.tsx`.
+
+**In one line:** the site automatically uses a lighter version on devices likely to struggle, and visitors can switch it in the footer.
+
+### How the mode is chosen
+Decided before the page appears, in this order:
+
+1. **Reduced motion set on the device:** respected, and the footer link is hidden.
+2. **The visitor used the footer link before:** their choice wins, even on a weak device.
+3. **The device or connection looks weak:** lite (data saver, 2G, 4 GB of memory or less, 4 cores or fewer, or slow scrolling measured in the past 7 days).
+4. **Otherwise:** full.
+
+Not every browser reports these (Safari, for one), so a weak device can still get full at first.
+
+### Footer link
+It names the action, not the current state. Clicking saves the choice in that browser and reloads.
+
+| Current mode | Link says |
+| --- | --- |
+| Full | Reduce Animations |
+| Lite | Turn Animations On |
+
+### Slow scrolling during a visit
+On full, scrolling is watched. Under 25 frames a second for two checks in a row switches to lite: smooth scrolling and sky animations stop at once, and the link changes. The hero layout changes only on the next visit. Visitors who chose full are never switched.
+
+### What lite turns off
+- The hero's scroll-driven landing (shown still)
+- Moving clouds, birds, plane, shooting stars and twinkling
+- Parallax, smooth scrolling and the blurred light layers on the desk
+
+The cats, app demos and paw trail do not check for lite, so they can still move. Decided 2026-12-12: leave as is.
+
+### Unstable internet
+Instability itself is not detected. Data saver and 2G are (where the browser reports them). If the app's JavaScript has not arrived within 8 seconds, the still hero shows instead of an empty gap; if it arrives later, the full version returns.
+
+Not tested: real weak devices, real phones, Safari, Firefox.
