@@ -146,7 +146,7 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 ### Phase 1: foundations (`feat/stats-foundation`)
 - [x] 1.1 Jasmin: check for a free Supabase project slot, create the project
 - [x] 1.2 Tables and row level security in `supabase/migrations/`
-- [~] 1.3 Jasmin: run the SQL, add variables to `.env.local` and Vercel (SQL and `.env.local` done; Vercel Preview pending)
+- [x] 1.3 Jasmin: run the SQL, add variables to `.env.local` and Vercel
 - [x] 1.4 Server-only Supabase client; `.env.example`
 
 ### Phase 2: collection (`feat/stats-collection`)
@@ -164,7 +164,7 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 
 ### Phase 4: dashboard (`feat/stats-dashboard`)
 - [x] 4.1 Split routes into `(site)` and `(dashboard)`; check URLs, 404, error page
-- [~] 4.2 Login, signed cookie, attempt limit, owner-device exclusion
+- [x] 4.2 Login, signed cookie, attempt limit, owner-device exclusion
 - [x] 4.3 Overview and Traffic, phone layout first
 - [x] 4.4 Behaviour, Conversion, Downloads, Site quality
 - [x] 4.5 Notes, tagged-link builder, CSV export, links
@@ -210,3 +210,4 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | 2026-12-12 | Tested with a stand-in database. Not yet tested: the SQL itself, the real database, contact events, send-to-desktop, the error screen, INP. Scroll timing unchanged (median 17 ms with and without the tracker). |
 | 2026-12-12 | SQL run on the real database. Verified locally: visits, events, vitals (including INP), the daily job and link checks. |
 | 2026-12-12 | `feat/stats-collection` pushed; Vercel preview deployed. Phase 4 coded on `feat/stats-dashboard` and tested with sample data; 4.2 waits for `0002_dashboard.sql` on the real database. Added a Live/Previews/Local switch. Daily GitHub history is stored and returned but not yet charted. Share image moved into `app/(site)/`. |
+| 2026-12-12 | `0002_dashboard.sql` run. Sign-in and dashboard verified against the real database. `feat/stats-dashboard` pushed for preview testing (6.1 next). |
