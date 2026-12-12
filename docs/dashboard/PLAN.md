@@ -131,6 +131,10 @@ A teammate owns these pages: share the two tables above and agree who edits, to 
 4. In `.env.local` add `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, plus `CRON_SECRET` (any long random text).
 5. In Vercel add the same three for **Preview** only. Add them to **Production** only once the updated Privacy Policy is going live (phase 5): without them nothing is recorded.
 
+## Dashboard setup (before `/stats` works)
+1. Supabase SQL Editor: run all of `supabase/migrations/0002_dashboard.sql` once.
+2. In `.env.local` and in Vercel (Production and Preview) add `STATS_PASSWORD` (long, shared with the team) and `STATS_SESSION_SECRET` (random, 16+ characters).
+
 ## Tracker
 Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 
@@ -159,11 +163,11 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 - [x] 3.3 GitHub download snapshot (handles "no release yet") and link health check
 
 ### Phase 4: dashboard (`feat/stats-dashboard`)
-- [ ] 4.1 Split routes into `(site)` and `(dashboard)`; check URLs, 404, error page
-- [ ] 4.2 Login, signed cookie, attempt limit, owner-device exclusion
-- [ ] 4.3 Overview and Traffic, phone layout first
-- [ ] 4.4 Behaviour, Conversion, Downloads, Site quality
-- [ ] 4.5 Notes, tagged-link builder, CSV export, links
+- [x] 4.1 Split routes into `(site)` and `(dashboard)`; check URLs, 404, error page
+- [~] 4.2 Login, signed cookie, attempt limit, owner-device exclusion
+- [x] 4.3 Overview and Traffic, phone layout first
+- [x] 4.4 Behaviour, Conversion, Downloads, Site quality
+- [x] 4.5 Notes, tagged-link builder, CSV export, links
 
 ### Phase 5: policy (`docs/privacy-stats`)
 - [ ] 5.1 Agree wording with the teammate
@@ -205,3 +209,4 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | 2026-12-12 | Phases 0, 2 and 3 coded on `chore/docs-reorg` < `feat/stats-foundation` < `feat/stats-collection` (each branch contains the one before; none merged or pushed). `demo_use` dropped: the demos are not interactive. Installer names moved to `lib/downloads.ts`. |
 | 2026-12-12 | Tested with a stand-in database. Not yet tested: the SQL itself, the real database, contact events, send-to-desktop, the error screen, INP. Scroll timing unchanged (median 17 ms with and without the tracker). |
 | 2026-12-12 | SQL run on the real database. Verified locally: visits, events, vitals (including INP), the daily job and link checks. |
+| 2026-12-12 | `feat/stats-collection` pushed; Vercel preview deployed. Phase 4 coded on `feat/stats-dashboard` and tested with sample data; 4.2 waits for `0002_dashboard.sql` on the real database. Added a Live/Previews/Local switch. Daily GitHub history is stored and returned but not yet charted. Share image moved into `app/(site)/`. |

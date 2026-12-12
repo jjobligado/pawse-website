@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Pixelify_Sans } from "next/font/google";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
-import Header from "@/components/header";
-import Footer from "@/components/footer";
-import ScrollToTop from "@/components/scroll-to-top";
-import BackToTop from "@/components/back-to-top";
-import AnalyticsTracker from "@/components/analytics-tracker";
-import SmoothScrollProvider from "@/components/smooth-scroll-provider";
-import SkyPhaseSync from "@/components/sky-phase-sync";
 import { MOTION_SCRIPT } from "@/lib/motion";
 import { DEFAULT_SKY_PHASE, SKY_PHASE_CSS, SKY_PHASE_SCRIPT } from "@/lib/sky-phase";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site-config";
@@ -93,26 +85,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <SkyPhaseSync />
-        {/* Keyboard users can jump past the header; hidden until focused */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-full focus:bg-white focus:text-sm focus:font-medium focus:text-ink focus:shadow-elevated focus:outline-none focus:ring-2 focus:ring-accent"
-        >
-          Skip to content
-        </a>
-        <SmoothScrollProvider />
-        <ScrollToTop />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="@container flex-1 focus:outline-none">
-          {children}
-        </main>
-        <Footer />
-        <BackToTop />
-        {/* Vercel Web Analytics: page views, no cookies */}
-        <Analytics />
-        {/* Our own event counts for the team dashboard (docs/dashboard/PLAN.md) */}
-        <AnalyticsTracker />
+        {/* The public pages add their header and footer in (site)/layout.tsx; the dashboard has neither */}
+        {children}
       </body>
     </html>
   );
