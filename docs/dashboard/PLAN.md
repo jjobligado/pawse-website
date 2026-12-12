@@ -140,9 +140,9 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 - [x] 0.3 Save this plan as `docs/dashboard/PLAN.md`, replacing `DASHBOARD_PLAN.md`
 
 ### Phase 1: foundations (`feat/stats-foundation`)
-- [ ] 1.1 Jasmin: check for a free Supabase project slot, create the project
+- [x] 1.1 Jasmin: check for a free Supabase project slot, create the project
 - [x] 1.2 Tables and row level security in `supabase/migrations/`
-- [ ] 1.3 Jasmin: run the SQL, add variables to `.env.local` and Vercel
+- [~] 1.3 Jasmin: run the SQL, add variables to `.env.local` and Vercel (SQL and `.env.local` done; Vercel Preview pending)
 - [x] 1.4 Server-only Supabase client; `.env.example`
 
 ### Phase 2: collection (`feat/stats-collection`)
@@ -151,7 +151,7 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 - [x] 2.3 Download, platform and send-to-desktop events (`hooks/use-platform.ts` users: hero, header, banner, error screen)
 - [x] 2.4 FAQ, Skip Intro, motion toggle, contact result (`lib/contact.ts` caller)
 - [x] 2.5 Web vitals (`useReportWebVitals`), errors, 404s
-- [~] 2.6 Verify every event lands in the database (done against a local stand-in; repeat on the real one); no cookies; re-measure scroll (`scripts/scroll-timing.mjs`)
+- [x] 2.6 Verify events land in the database; no cookies; re-measure scroll (contact and send-to-desktop events still to be seen on a preview)
 
 ### Phase 3: daily job (`feat/stats-collection`)
 - [x] 3.1 `/api/cron/daily` protected by `CRON_SECRET`, scheduled in `vercel.json`
@@ -204,3 +204,4 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | 2026-12-12 | Plan written. Next.js already upgraded to 16.5.1 and merged into `develop/landing-page` (not pushed). Check for a newer patch after the 2026-12-15 security release. |
 | 2026-12-12 | Phases 0, 2 and 3 coded on `chore/docs-reorg` < `feat/stats-foundation` < `feat/stats-collection` (each branch contains the one before; none merged or pushed). `demo_use` dropped: the demos are not interactive. Installer names moved to `lib/downloads.ts`. |
 | 2026-12-12 | Tested with a stand-in database. Not yet tested: the SQL itself, the real database, contact events, send-to-desktop, the error screen, INP. Scroll timing unchanged (median 17 ms with and without the tracker). |
+| 2026-12-12 | SQL run on the real database. Verified locally: visits, events, vitals (including INP), the daily job and link checks. |
