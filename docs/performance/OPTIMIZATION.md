@@ -88,7 +88,7 @@ I do not recommend an offline mode (service worker): it adds risk of visitors se
 - **#24 to 26:** new UI rather than fixes. Default: leave for last, and skip any you do not want.
 
 ## Phases (after approval)
-0. Create `website-optimization` from `develop/landing-page`. Save this list as `docs/OPTIMIZATION.md`.
+0. Create `website-optimization` from `develop/landing-page`. Save this list as `docs/performance/OPTIMIZATION.md`.
 1. **Baseline and downloads:** repeatable scroll-timing script, #1.
 2. **Cheap, large speed wins:** #2, #3, #4, #7, #11, then re-measure.
 3. **Rebuild the hold:** #5, #6, #15, #19, #20.
@@ -111,7 +111,7 @@ Read the matching guide in `node_modules/next/dist/docs/` before writing code (p
 ## Verification
 - `npm run lint` and `npm run build` after each phase.
 - Scroll timing on a production build: target median at or under 17 ms and p95 under 33 ms on this machine, and re-check at 4x CPU slowdown.
-- Lighthouse budget from `docs/PERFORMANCE_BASELINE.md`: mobile 90+, desktop 95+, no layout shift.
+- Lighthouse budget from `docs/performance/PERFORMANCE_BASELINE.md`: mobile 90+, desktop 95+, no layout shift.
 - Manual: `/#faq` and reload mid-page land correctly; Skip and nav jumps work; JavaScript off, offline form submit, reduced motion and lite mode all show a complete page.
 - Your teammate retries on the device that lagged.
 

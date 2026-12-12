@@ -3,7 +3,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * A pixel-art companion drawn from horizontal sprite sheets (see docs/SPRITES.md).
+ * A pixel-art companion drawn from horizontal sprite sheets (see docs/design/SPRITES.md).
  *
  * - Idle: loops on its own as soon as the cat appears. It holds the first frame,
  *   then plays the rest (a blink / glance), so it reads as calm, not twitchy.

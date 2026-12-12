@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import Image from "next/image";
 import { usePlatform, type DetectedPlatform } from "@/hooks/use-platform";
 import { isContactFormConfigured, sendContactMessage } from "@/lib/contact";
+import { track } from "@/lib/analytics/track";
 import { CONTACT_EMAIL } from "@/lib/site-config";
 import Section from "./section";
 import { SectionSubtitle, SectionTitle } from "./section-heading";
@@ -121,6 +122,9 @@ export default function ContactSection() {
             botcheck,
         });
         setStatus(result.ok ? { state: "sent" } : { state: "error", reason: result.reason });
+        // Only whether it worked: nothing the visitor typed is recorded.
+        if (result.ok) track("contact_sent");
+        else track("contact_failed", { reason: result.reason });
     };
 
     const handleReset = () => {

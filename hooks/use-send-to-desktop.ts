@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { track } from "@/lib/analytics/track";
 
 const SHARE_TITLE = "PAWSE — The Coziest Way to Get Things Done";
 const SHARE_TEXT =
@@ -23,6 +24,8 @@ export function useSendToDesktop() {
     const sendToDesktop = useCallback(async () => {
         // Share the page itself, without any #section hash.
         const url = `${window.location.origin}${window.location.pathname}`;
+
+        track("send_to_desktop");
 
         if (navigator.share) {
             try {
