@@ -1,5 +1,6 @@
 "use client";
 
+import { flush, track } from "@/lib/analytics/track";
 import { useSyncExternalStore } from "react";
 import { chooseMotion, isLite } from "@/lib/motion";
 
@@ -21,7 +22,12 @@ export default function FooterMotionToggle() {
     return (
         <button
             type="button"
-            onClick={() => chooseMotion(state === "lite" ? "full" : "lite")}
+            onClick={() => {
+                const to = state === "lite" ? "full" : "lite";
+                track("motion_toggle", { to });
+                flush(); // the choice reloads the page
+                chooseMotion(to);
+            }}
             className="-my-2 px-2 py-3 text-caption text-ink-soft underline underline-offset-2 rounded cursor-pointer hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             {state === "lite" ? "Turn Animations On" : "Reduce Animations"}

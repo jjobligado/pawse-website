@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import TrackOnce from "@/components/track-once";
 import Link from "next/link";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
     return (
         <section className="w-full max-w-content mx-auto px-6 md:px-12 lg:px-20 py-20 md:py-28 flex flex-col items-center text-center">
+            <TrackOnce name="not_found" />
             {/* Void, napping on the job */}
             <div aria-hidden="true" className="relative mb-2">
                 <div className="absolute -top-9 left-1/2 -translate-x-1/2 px-3 py-1 bg-white border-2 border-ink shadow-pixel whitespace-nowrap">

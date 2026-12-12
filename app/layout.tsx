@@ -7,6 +7,7 @@ import Header from "@/components/header";
 import Footer from "@/components/footer";
 import ScrollToTop from "@/components/scroll-to-top";
 import BackToTop from "@/components/back-to-top";
+import AnalyticsTracker from "@/components/analytics-tracker";
 import SmoothScrollProvider from "@/components/smooth-scroll-provider";
 import SkyPhaseSync from "@/components/sky-phase-sync";
 import { MOTION_SCRIPT } from "@/lib/motion";
@@ -110,6 +111,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BackToTop />
         {/* Vercel Web Analytics: page views, no cookies */}
         <Analytics />
+        {/* Our own event counts for the team dashboard (docs/dashboard/PLAN.md) */}
+        <AnalyticsTracker />
       </body>
     </html>
   );
