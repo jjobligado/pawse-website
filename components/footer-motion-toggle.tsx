@@ -22,7 +22,7 @@ export default function FooterMotionToggle() {
         <button
             type="button"
             onClick={() => chooseMotion(state === "lite" ? "full" : "lite")}
-            className="text-caption text-ink-soft underline underline-offset-2 rounded cursor-pointer hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="-my-2 px-2 py-3 text-caption text-ink-soft underline underline-offset-2 rounded cursor-pointer hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
             {state === "lite" ? "Turn Animations On" : "Reduce Animations"}
         </button>

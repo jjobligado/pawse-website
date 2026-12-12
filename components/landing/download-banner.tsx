@@ -41,7 +41,7 @@ export default function DownloadBanner() {
                     <WindowSky entrance={false} />
                     <WindowFrame alwaysOpen />
 
-                    <div className="relative z-10 flex flex-col items-center text-center gap-3 md:gap-4 px-8 sm:px-16 pt-14 sm:pt-20 lg:pt-24 pb-28 sm:pb-36 lg:pb-44">
+                    <div className="relative z-10 flex flex-col items-center text-center gap-3 md:gap-4 px-10 sm:px-16 pt-14 sm:pt-20 lg:pt-24 pb-28 sm:pb-36 lg:pb-44">
                         {/* Soft light behind the copy, so it reads on every sky */}
                         <div
                             aria-hidden="true"

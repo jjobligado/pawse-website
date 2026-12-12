@@ -866,7 +866,7 @@ export default function HeroSection() {
             */}
             {/* The track the stage is held along: the stage, then the room to scroll while it is held */}
             <div className="w-full flex flex-col">
-            <div ref={stageRef} className="relative animated:sticky w-full flex flex-col items-center">
+            <div ref={stageRef} data-hero-stage className="relative animated:sticky w-full flex flex-col items-center">
             <div ref={windowRef} className="relative w-[var(--ww)] mt-[var(--wt)] flex flex-col items-center">
                     <div className="relative w-full grid grid-cols-1 grid-rows-[minmax(auto,calc((100svh_-_64px)*0.6_-_var(--wt)))_minmax(120px,1fr)] [@media(max-aspect-ratio:1/2)]:grid-rows-[minmax(auto,calc((100svh_-_64px)*0.5_-_var(--wt)))_minmax(120px,1fr)] min-h-[calc(100svh_-_64px_-_var(--wt)_-_var(--sill)_-_var(--wb))] sm:grid-rows-1 sm:min-h-0">
                         {/*
@@ -901,7 +901,7 @@ export default function HeroSection() {
 
                 {/* Subtitle */}
                 <div className="w-full flex justify-center items-center px-4 animate-hero-fade-up-2">
-                    <p className="max-w-[620px] text-base md:text-lg text-muted sm:font-medium sm:text-[#33404D] text-center tracking-[0.01em] leading-relaxed transition-colors duration-1000 sm:in-data-[sky=night]:text-ink sm:in-data-[sky=dawn]:text-ink">
+                    <p className="max-w-[620px] sm:max-w-[min(620px,calc(var(--ww)*0.64))] text-balance text-base md:text-lg text-muted sm:font-medium sm:text-[#33404D] text-center tracking-[0.01em] leading-relaxed transition-colors duration-1000 sm:in-data-[sky=night]:text-ink sm:in-data-[sky=dawn]:text-ink">
                         A calm Pomodoro timer for your desktop, with a cat who focuses
                         alongside you. Free to download.
                     </p>
