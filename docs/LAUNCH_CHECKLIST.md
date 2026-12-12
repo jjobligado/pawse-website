@@ -10,7 +10,7 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 ## 1. Blockers (cannot launch without these)
 
 - [ ] **Publish the installers.** On 2026-12-12 all four links returned 404 and `educ-jkescritor/Pawse-Releases` had no release at all: `PawseSetup.exe`, `Pawse.dmg`, `Pawse.AppImage`, `Pawse.deb`. File names must match exactly. *Owner: backend dev*
-- [ ] **Upgrade Next.js** (awaiting approval). `next@16.3.0` has published security advisories. Patching within 16.3 is not enough: at least 16.4.5 is needed. Next.js has announced another security release for 2026-12-15, so take the patched 16.5.x after it, bump `eslint-config-next` too, then run `npm audit`, lint, build and a visual check.
+- [ ] **Merge the Next.js upgrade.** Done on `chore/upgrade-next` (16.5.1, `npm audit` clean, 2026-12-12). After the 2026-12-15 Next.js security release, check for a newer patch.
 - [ ] **Make the Privacy Policy match the site.** Re-checked on `origin/main` and `origin/develop/footer-pages`, 2026-12-12: both mismatches are still there. *Owner: dev (being discussed)*
   - [ ] It says the site uses **Vercel Speed Insights** (`app/privacy/page.tsx`, sections 6 and 8), but that was removed from the code in `4416b1f` (2026-12-05). Decide: add it back, or delete the claim.
   - [ ] It says nothing is saved in persistent browser storage (section 6), but the site saves the **Reduce Animations** choice and a "slow device" flag in `localStorage` (`lib/motion.ts`).
