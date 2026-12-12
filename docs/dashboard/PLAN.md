@@ -70,14 +70,14 @@ Date range (today, 7, 30, 90 days, custom) with change against the previous peri
 | --- | --- |
 | **Overview** | Visits, page views, download clicks, download click rate, GitHub downloads, contact messages |
 | **Traffic** | Visits per day, referrer, our tagged links, country, device, OS |
-| **Behaviour** | Sections reached (How It Works to Contact), nav clicks, FAQ questions opened, Skip Intro, demo use, Reduce Animations |
+| **Behaviour** | Sections reached (How It Works to Contact), nav clicks, FAQ questions opened, Skip Intro, Reduce Animations |
 | **Conversion** | Funnel: visit, reached download, clicked, plus downloads; clicks by OS and button; "Other platforms"; send-to-desktop on phones; contact sent/failed; rate by traffic source |
 | **Downloads** | GitHub count per installer over time, per release; link health |
 | **Site quality** | LCP, INP, CLS from real visitors by device, share of lite mode, errors, 404s |
 | **Notes** | Release and post markers drawn on the charts |
 | **Links** | Vercel Analytics, Vercel deployments, Supabase, GitHub repo and releases, Web3Forms, live site |
 
-Events: `page_view`, `section_view`, `nav_click`, `faq_open`, `skip_intro`, `demo_use`, `motion_toggle`, `download_click {os, build, placement}`, `other_platforms_open`, `send_to_desktop`, `contact_sent`, `contact_failed`, `not_found`, `page_error`. No typed text, names or emails are ever recorded.
+Events: `page_view`, `section_view`, `nav_click`, `faq_open`, `skip_intro`, `motion_toggle`, `download_click {os, build, placement}`, `other_platforms_open`, `send_to_desktop`, `contact_sent`, `contact_failed`, `not_found`, `page_error`. No typed text, names or emails are ever recorded.
 
 ## Access
 - Open `https://trypawse.vercel.app/stats` in any browser, phone included. No terminal and no laptop needed. It can be added to the phone's home screen.
@@ -124,6 +124,13 @@ This is not legal advice. EU rules on device access are interpreted strictly; if
 
 A teammate owns these pages: share the two tables above and agree who edits, to avoid conflicting changes.
 
+## Setup steps for Jasmin (tasks 1.1 and 1.3)
+1. Supabase: create a project in the Singapore region (check a free slot is available).
+2. SQL Editor: paste all of `supabase/migrations/0001_stats.sql` and run it once.
+3. Project Settings, API Keys: copy the Project URL and a **secret** key (`sb_secret_...`).
+4. In `.env.local` add `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, plus `CRON_SECRET` (any long random text).
+5. In Vercel add the same three for **Preview** only. Add them to **Production** only once the updated Privacy Policy is going live (phase 5): without them nothing is recorded.
+
 ## Tracker
 Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 
@@ -134,22 +141,22 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 
 ### Phase 1: foundations (`feat/stats-foundation`)
 - [ ] 1.1 Jasmin: check for a free Supabase project slot, create the project
-- [ ] 1.2 Tables and row level security in `supabase/migrations/`
+- [x] 1.2 Tables and row level security in `supabase/migrations/`
 - [ ] 1.3 Jasmin: run the SQL, add variables to `.env.local` and Vercel
-- [ ] 1.4 Server-only Supabase client; `.env.example`
+- [x] 1.4 Server-only Supabase client; `.env.example`
 
 ### Phase 2: collection (`feat/stats-collection`)
-- [ ] 2.1 `lib/analytics/` and `/api/track` (validation, daily hash, bot filter)
-- [ ] 2.2 Page views, traffic source, section views, nav clicks
-- [ ] 2.3 Download, platform and send-to-desktop events (`hooks/use-platform.ts` users: hero, header, banner, error screen)
-- [ ] 2.4 FAQ, Skip Intro, demos, motion toggle, contact result (`lib/contact.ts` caller)
-- [ ] 2.5 Web vitals (`useReportWebVitals`), errors, 404s
-- [ ] 2.6 Verify every event lands in the database; no cookies; re-measure scroll (`scripts/scroll-timing.mjs`)
+- [x] 2.1 `lib/analytics/` and `/api/track` (validation, daily hash, bot filter)
+- [x] 2.2 Page views, traffic source, section views, nav clicks
+- [x] 2.3 Download, platform and send-to-desktop events (`hooks/use-platform.ts` users: hero, header, banner, error screen)
+- [x] 2.4 FAQ, Skip Intro, motion toggle, contact result (`lib/contact.ts` caller)
+- [x] 2.5 Web vitals (`useReportWebVitals`), errors, 404s
+- [~] 2.6 Verify every event lands in the database (done against a local stand-in; repeat on the real one); no cookies; re-measure scroll (`scripts/scroll-timing.mjs`)
 
 ### Phase 3: daily job (`feat/stats-collection`)
-- [ ] 3.1 `/api/cron/daily` protected by `CRON_SECRET`, scheduled in `vercel.json`
-- [ ] 3.2 Cleanup of salts, hashes and old records
-- [ ] 3.3 GitHub download snapshot (handles "no release yet") and link health check
+- [x] 3.1 `/api/cron/daily` protected by `CRON_SECRET`, scheduled in `vercel.json`
+- [x] 3.2 Cleanup of salts, hashes and old records
+- [x] 3.3 GitHub download snapshot (handles "no release yet") and link health check
 
 ### Phase 4: dashboard (`feat/stats-dashboard`)
 - [ ] 4.1 Split routes into `(site)` and `(dashboard)`; check URLs, 404, error page
@@ -195,3 +202,5 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | Date | Change |
 | --- | --- |
 | 2026-12-12 | Plan written. Next.js already upgraded to 16.5.1 and merged into `develop/landing-page` (not pushed). Check for a newer patch after the 2026-12-15 security release. |
+| 2026-12-12 | Phases 0, 2 and 3 coded on `chore/docs-reorg` < `feat/stats-foundation` < `feat/stats-collection` (each branch contains the one before; none merged or pushed). `demo_use` dropped: the demos are not interactive. Installer names moved to `lib/downloads.ts`. |
+| 2026-12-12 | Tested with a stand-in database. Not yet tested: the SQL itself, the real database, contact events, send-to-desktop, the error screen, INP. Scroll timing unchanged (median 17 ms with and without the tracker). |
