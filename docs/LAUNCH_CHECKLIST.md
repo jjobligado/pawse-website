@@ -10,28 +10,28 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 ## 1. Blockers (cannot launch without these)
 
 - [ ] **Publish the installers.** On 2026-12-12 all four links returned 404 and `educ-jkescritor/Pawse-Releases` had no release at all: `PawseSetup.exe`, `Pawse.dmg`, `Pawse.AppImage`, `Pawse.deb`. File names must match exactly. *Owner: backend dev*
-- [ ] **Upgrade Next.js.** `npm audit` flags `next@16.3.0` as critical and `sharp` as high. Move to the latest patched release (16.3.8 or newer in the 16.3 line; `npm audit` may ask for 16.5.1), bump `eslint-config-next` with it, then `npm audit` again.
-- [ ] **Make the Privacy Policy match the site.** *Owner: teammate (footer pages)*
+- [ ] **Upgrade Next.js** (awaiting approval). `next@16.3.0` has published security advisories. Patching within 16.3 is not enough: at least 16.4.5 is needed. Next.js has announced another security release for 2026-12-15, so take the patched 16.5.x after it, bump `eslint-config-next` too, then run `npm audit`, lint, build and a visual check.
+- [ ] **Make the Privacy Policy match the site.** Re-checked on `origin/main` and `origin/develop/footer-pages`, 2026-12-12: both mismatches are still there. *Owner: dev (being discussed)*
   - [ ] It says the site uses **Vercel Speed Insights** (`app/privacy/page.tsx`, sections 6 and 8), but that was removed from the code in `4416b1f` (2026-12-05). Decide: add it back, or delete the claim.
   - [ ] It says nothing is saved in persistent browser storage (section 6), but the site saves the **Reduce Animations** choice and a "slow device" flag in `localStorage` (`lib/motion.ts`).
   - [ ] Confirm the Web3Forms retention figure ("up to 30 days") against our plan.
-- [ ] **Put the final work on `main`.** `develop/landing-page` has commits that are not on `main`, so the live site is behind. Push, open the PR, merge, check the deploy.
+- [ ] **Put the final work on `main`** once the build is confirmed stable. *Owner: Jasmin*
 
 ## 2. Verify it works (needs a person or a real device)
 
-- [ ] **Contact form:** the key is set in production. Send one real message from the live site; check that it arrives, is not in spam, and "Reply" goes to the visitor.
+- [x] **Contact form:** the team confirmed messages from the website arrive properly.
 - [ ] **Downloads, after the release exists:** each of the four links on a real machine, OS detection, "Other platforms", and "send to desktop" on a phone.
-- [ ] **First install** on Windows, macOS and Linux. Check the FAQ's SmartScreen, Gatekeeper and `chmod +x` steps against what really appears.
+- [ ] **First install** on Windows, macOS and Linux, once the release is ready. Check the FAQ's SmartScreen, Gatekeeper and `chmod +x` steps against what really appears.
 - [ ] **Confirm the Mac build is universal** (the site says "Apple Silicon & Intel").
 - [ ] **Terms and Privacy claims about the app** (offline, local SQLite storage, auto-update behaviour, uninstall steps, the release repo's LICENSE and notices) checked against the shipped build. *Owner: backend dev*
-- [ ] **Real phones and a tablet:** iOS Safari and Android Chrome, touch scrolling, landscape.
+- [ ] **Real phones and a tablet:** iOS Safari and Android Chrome, touch scrolling, landscape. Planned after the merge to `main`. *Owner: Jasmin*
 - [ ] **Browsers:** Edge, Safari, Firefox (only Chrome has been tested).
 - [ ] **Error screen** (`app/error.tsx`) seen in a real failure.
 
 ## 3. QA still open (we can do these here)
 
 - [ ] Lighthouse against `docs/PERFORMANCE_BASELINE.md`. The baseline predates the sky, desk and scroll work.
-- [ ] Scroll smoothness: p95 frame time was still above the 33 ms target (`docs/OPTIMIZATION.md`). Re-measure after the visual changes.
+- [ ] Scroll smoothness: p95 frame time was still above the 33 ms target (`docs/OPTIMIZATION.md`). **Re-measure after every major visual change that could affect scrolling** (`scripts/scroll-timing.mjs`).
 - [ ] Accessibility: axe, keyboard-only pass, reduced motion.
 - [ ] `docs/RESPONSIVE_AUDIT.md` leftovers: headline near 640px, to-do note near 740px, widths 360 to 568px, footer wordmark and header menu on small screens.
 - [ ] `scripts/check-downloads.mjs`: fail if any installer link is a 404. Run before launch and after each release.
@@ -40,16 +40,16 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 
 - [ ] **Security headers** in `next.config.ts`. Live only sends HSTS. Add a CSP (allow `api.web3forms.com` and Vercel Analytics), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - [ ] **Domain (optional):** `trypawse.vercel.app` works and `NEXT_PUBLIC_SITE_URL` is unset by choice. If a domain is bought, set it, redeploy, and update links already shared.
-- [ ] **Analytics events:** page views are counted, but download clicks are not. Vercel custom events need a paid plan; otherwise use GitHub release `download_count`.
+- [ ] **Visitor counter and download stats, before launch** (proposal, awaiting approval): a cookieless visit counter stored by us, so it can be shown on the site later; GitHub `download_count` for downloads; one private stats page for both.
 - [ ] **Sitemap dates:** `app/sitemap.ts` stamps every page with the build date.
 - [ ] **README:** `public/figma-mockup.png` is missing (broken image), the "Work in Progress" badge is still there, and the repo is public.
 
 ## 5. Decisions
 
-- [ ] **Testimonials:** collect real quotes with consent and merge `feat/testimonials`, or launch without the section.
-- [ ] **About page:** each member confirms they are fine with their LinkedIn and GitHub links being public.
+- [x] **Testimonials:** backlogged until there is real feedback after launch. `feat/testimonials` stays unmerged.
+- [x] **About page:** everyone is fine with their profile links being public.
 - [ ] **Share image:** the current one is a capture of the hero. Replace with designed art if wanted, after the visual changes.
-- [ ] **Better contact emails** (auto-reply to the visitor via Resend): needs a domain, so post-launch is fine.
+- [ ] **Contact emails look plain and unorganised** (team feedback): redesign the received email, and optionally auto-reply to the visitor. A custom layout likely means Resend, which needs a domain.
 
 ## 6. After launch
 
@@ -78,3 +78,4 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 | --- | --- |
 | 2026-11-28 | Checklist created. |
 | 2026-12-12 | Full re-audit. New: Next.js security advisories, two Privacy Policy mismatches. |
+| 2026-12-12 | Team confirmed contact form delivery. Testimonials backlogged; About links approved. |
