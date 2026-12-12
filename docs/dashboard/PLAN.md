@@ -178,7 +178,7 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 - [ ] 6.2 Lint, types, build, `npm audit`, scroll timing
 
 ### Phase 7: launch
-- [ ] 7.1 Jasmin approves the merge to `main`
+- [x] 7.1 Jasmin approves the merge to `main` (PR #26)
 - [ ] 7.2 Confirm the cron ran on production
 - [ ] 7.3 Clear test data
 - [ ] 7.4 After the installers are published: confirm download counts appear
@@ -211,3 +211,4 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | 2026-12-12 | SQL run on the real database. Verified locally: visits, events, vitals (including INP), the daily job and link checks. |
 | 2026-12-12 | `feat/stats-collection` pushed; Vercel preview deployed. Phase 4 coded on `feat/stats-dashboard` and tested with sample data; 4.2 waits for `0002_dashboard.sql` on the real database. Added a Live/Previews/Local switch. Daily GitHub history is stored and returned but not yet charted. Share image moved into `app/(site)/`. |
 | 2026-12-12 | `0002_dashboard.sql` run. Sign-in and dashboard verified against the real database. `feat/stats-dashboard` pushed for preview testing (6.1 next). |
+| 2026-12-12 | Merged to `main` (PR #26) and live at `/stats`. **Still open:** Privacy Policy and Terms (phase 5) while tracking is live, preview/phone/Safari test (6.1), first cron run (7.2), clearing any test data (7.3). |

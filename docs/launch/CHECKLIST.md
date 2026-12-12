@@ -10,12 +10,12 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 ## 1. Blockers (cannot launch without these)
 
 - [ ] **Publish the installers.** On 2026-12-12 all four links returned 404 and `educ-jkescritor/Pawse-Releases` had no release at all: `PawseSetup.exe`, `Pawse.dmg`, `Pawse.AppImage`, `Pawse.deb`. File names must match exactly. *Owner: backend dev*
-- [ ] **Merge the Next.js upgrade.** Done on `chore/upgrade-next` (16.5.1, `npm audit` clean, 2026-12-12). After the 2026-12-15 Next.js security release, check for a newer patch.
-- [ ] **Make the Privacy Policy match the site.** Re-checked on `origin/main` and `origin/develop/footer-pages`, 2026-12-12: both mismatches are still there. *Owner: dev (being discussed)*
+- [ ] After the 2026-12-15 Next.js security release, check for a newer patch (16.5.1 is live).
+- [ ] **URGENT: update the Privacy Policy and Terms.** Statistics tracking went live on 2026-12-12 and the policy does not mention it (tables in [the dashboard plan](../dashboard/PLAN.md)). *Owner: teammate*
   - [ ] It says the site uses **Vercel Speed Insights** (`app/privacy/page.tsx`, sections 6 and 8), but that was removed from the code in `4416b1f` (2026-12-05). Decide: add it back, or delete the claim.
   - [ ] It says nothing is saved in persistent browser storage (section 6), but the site saves the **Reduce Animations** choice and a "slow device" flag in `localStorage` (`lib/motion.ts`).
   - [ ] Confirm the Web3Forms retention figure ("up to 30 days") against our plan.
-- [ ] **Put the final work on `main`** once the build is confirmed stable. *Owner: Jasmin*
+- [x] **Put the final work on `main`** (PR #26, 2026-12-12).
 
 ## 2. Verify it works (needs a person or a real device)
 
