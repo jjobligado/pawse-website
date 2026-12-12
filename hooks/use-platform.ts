@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { DOWNLOAD_BASE } from "@/lib/downloads";
 
 export type DetectedPlatform = "windows" | "mac" | "linux" | "mobile" | "other";
 
@@ -25,7 +26,6 @@ export interface DesktopDownload {
  * educ-jkescritor/Pawse-Releases repo. File names carry no version, so these
  * links always serve the newest release without changes here.
  */
-const DOWNLOAD_BASE = "https://github.com/educ-jkescritor/Pawse-Releases/releases/latest/download";
 
 function download(d: Omit<DesktopDownload, "href">): DesktopDownload {
     return { ...d, href: `${DOWNLOAD_BASE}/${d.fileName}` };
