@@ -29,11 +29,12 @@ import { reached, useShowTime } from "./laptop-show";
  * perspective, size and depth. All three are the same size (CAT_W).
  *
  * Each cat has two copies, rendered into place with portals: on its spot (the
- * deck, [data-laptop-deck], or the mat, [data-desk-mat]) and in the air (fixed to
- * the page, so it can cross from the laptop's layer to the desk's). The flight is
- * measured every frame from the live positions of the dock icon
- * ([data-lp-dock-icon], in laptop-desktop) and the spot, so it stays true even if
- * the page scrolls mid-jump. The icon's hops and catches play on its wrapper
+ * deck, [data-laptop-deck], or the mat, [data-desk-mat]) and in the air (in the
+ * hero's stage, [data-hero-stage], above the laptop's and desk's layers). The
+ * flight is measured every frame from the live positions of the dock icon
+ * ([data-lp-dock-icon], in laptop-desktop) and the spot, relative to the stage,
+ * so the browser scrolls a flying cat along with the laptop: however fast the
+ * page is dragged, it can't be left behind over another section. The icon's hops and catches play on its wrapper
  * ([data-lp-dock-hop]), from here, so they always match the cats.
  *
  * With reduced motion they simply sit on their spots. Void and Tux do their focus
@@ -136,13 +137,17 @@ const iconBox = (el: Element | null | undefined): Box | null => {
     return b && { x: b.x, y: b.y - b.w * 0.35, w: b.w * 0.7 };
 };
 
-/** Places the flying copy between two boxes, `u` of the way, on an arc `lift` × the larger width high, sized `size` of the way. */
-function place(el: HTMLElement, from: Box, to: Box, u: number, size: number, lift: number, tilt: number) {
+/**
+ * Places the flying copy between two boxes, `u` of the way, on an arc `lift` × the larger width high, sized `size` of the way.
+ * The boxes are on-screen; the copy is positioned inside `stage`, so they are taken relative to it.
+ */
+function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, size: number, lift: number, tilt: number) {
     const w = from.w + (to.w - from.w) * size;
     const x = from.x + (to.x - from.x) * easeInOut(u);
     const y = from.y + (to.y - from.y) * u - lift * Math.max(from.w, to.w) * 4 * u * (1 - u);
+    const o = stage.getBoundingClientRect();
     el.style.width = `${w.toFixed(1)}px`;
-    el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - w).toFixed(1)}px, 0) rotate(${(tilt * Math.sin(Math.PI * u)).toFixed(2)}deg)`;
+    el.style.transform = `translate3d(${(x - o.left - w / 2).toFixed(1)}px, ${(y - o.top - w).toFixed(1)}px, 0) rotate(${(tilt * Math.sin(Math.PI * u)).toFixed(2)}deg)`;
 }
 
 /** Restarts a one-off CSS animation on an element. */
@@ -163,14 +168,15 @@ export default function LaptopPopouts() {
 
     // The places in the hero the cats are rendered into, and the dock icon they come out of.
     const rootRef = useRef<HTMLDivElement>(null);
-    const [targets, setTargets] = useState<{ deck: Element; mat: Element; icon: HTMLElement; hop: HTMLElement } | null>(null);
+    const [targets, setTargets] = useState<{ stage: Element; deck: Element; mat: Element; icon: HTMLElement; hop: HTMLElement } | null>(null);
     useLayoutEffect(() => {
         const hero = rootRef.current?.closest("section") ?? document;
+        const stage = hero.querySelector("[data-hero-stage]");
         const deck = hero.querySelector("[data-laptop-deck]");
         const mat = hero.querySelector("[data-desk-mat]");
         const icon = hero.querySelector<HTMLElement>("[data-lp-dock-icon]");
         const hop = hero.querySelector<HTMLElement>("[data-lp-dock-hop]");
-        if (deck && mat && icon && hop) setTargets({ deck, mat, icon, hop });
+        if (stage && deck && mat && icon && hop) setTargets({ stage, deck, mat, icon, hop });
     }, []);
 
     // Each cat's copies: in the air, and on its spot(s).
@@ -179,7 +185,7 @@ export default function LaptopPopouts() {
 
     useEffect(() => {
         if (!targets) return;
-        const { icon, hop } = targets;
+        const { stage, icon, hop } = targets;
         const spotEls = (i: number) => spots.current[i].filter(Boolean) as HTMLDivElement[];
         // The spot in use at this screen size (the others are display: none).
         const spotOf = (i: number) => spotEls(i).find((s) => s.getClientRects().length > 0)?.querySelector("[data-card]");
@@ -230,7 +236,7 @@ export default function LaptopPopouts() {
                     if (!f || !from || !to) return;
                     fly(i, true);
                     // Toward you: it grows fast as it leaves the glass, overshoots a touch, then settles onto its spot.
-                    place(f, from, to, u, easeOut(u) * (1 + 0.12 * Math.sin(Math.PI * u)), 0.6, to.x < from.x ? -12 : 12);
+                    place(f, stage, from, to, u, easeOut(u) * (1 + 0.12 * Math.sin(Math.PI * u)), 0.6, to.x < from.x ? -12 : 12);
                 });
                 if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
             };
@@ -259,7 +265,7 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
-                    place(f, from, to, u, easeIn(u), 0.5, from.x < to.x ? 12 : -12);
+                    place(f, stage, from, to, u, easeIn(u), 0.5, from.x < to.x ? 12 : -12);
                 });
                 if (home.size < order.length) raf = requestAnimationFrame(frame);
             };
@@ -289,7 +295,7 @@ export default function LaptopPopouts() {
         <div ref={rootRef} aria-hidden="true" className="hidden">
             {targets && (
                 <>
-                    {/* In the air: fixed to the page, so it can cross from the laptop to the desk */}
+                    {/* In the air: in the stage, so it can cross from the laptop to the desk and scrolls with both */}
                     {createPortal(
                         <div aria-hidden="true" className="pointer-events-none select-none">
                             {CATS.map((c, i) => (
@@ -298,14 +304,14 @@ export default function LaptopPopouts() {
                                     ref={(el) => {
                                         flying.current[i] = el;
                                     }}
-                                    className="fixed left-0 top-0 z-[45] aspect-square origin-bottom will-change-transform"
+                                    className="absolute left-0 top-0 z-[45] aspect-square origin-bottom will-change-transform"
                                     style={{ visibility: "hidden" }}
                                 >
                                     <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} />
                                 </div>
                             ))}
                         </div>,
-                        document.body,
+                        targets.stage,
                     )}
 
                     {/* On their spots: upright cards standing in the deck's and the mat's 3D planes */}
