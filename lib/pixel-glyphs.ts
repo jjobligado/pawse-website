@@ -1,8 +1,7 @@
 /**
  * Rasterizes "PAWSE" in the loaded Pixelify Sans font onto an integer pixel grid.
  *
- * Used by components/pixel-wordmark.tsx. A and W are mirrored so they stay
- * perfectly symmetrical, and the bars on P and A are capped so they don't look bloated.
+ * Used by components/pixel-wordmark.tsx. A and W are mirrored, and the S is point-symmetrical, and the bars on P and A are capped so they don't look bloated.
  */
 
 export const LETTERS = ["P", "A", "W", "S", "E"] as const;
@@ -114,17 +113,28 @@ export function sampleGlyphs(data: GlyphData, rows: number, openGaps = false): S
             }
         }
 
+        // Turn the S's top half 180° onto its bottom half, so both tails are exactly the same
+        if (rg.ch === "S") {
+            for (let r = 0; r < Math.floor(rows / 2); r++) {
+                for (let c = 0; c < gCols; c++) {
+                    grid[rows - 1 - r][gCols - 1 - c] = grid[r][c];
+                }
+            }
+        }
+
         if (openGaps && rg.ch === "S") {
             const stem = 4;
+            // Read from an untouched copy: reading rows already cleared cascades and eats the lower tail
+            const src = grid.map((row) => row.slice());
             for (let r = 1; r < rows - 1; r++) {
-                const leftStem = grid[r].slice(0, stem).every(Boolean);
-                const rightStem = grid[r].slice(gCols - stem).every(Boolean);
+                const leftStem = src[r].slice(0, stem).every(Boolean);
+                const rightStem = src[r].slice(gCols - stem).every(Boolean);
                 // Gap on the right: also lift the right stem cell row above it
-                if (leftStem && !grid[r][gCols - 1] && grid[r - 1][gCols - 1]) {
+                if (leftStem && !src[r][gCols - 1] && src[r - 1][gCols - 1]) {
                     for (let c = stem; c < gCols; c++) grid[r - 1][c] = false;
                 }
                 // Gap on the left: also lift the left stem row below it
-                if (rightStem && !grid[r][0] && grid[r + 1][0]) {
+                if (rightStem && !src[r][0] && src[r + 1][0]) {
                     for (let c = 0; c < gCols - stem; c++) grid[r + 1][c] = false;
                 }
             }
