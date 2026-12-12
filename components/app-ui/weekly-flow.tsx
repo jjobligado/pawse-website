@@ -24,9 +24,9 @@ export function formatAvg(seconds: number) {
 type WeeklyFlowProps = {
     /** Focus seconds per day, Sunday first */
     week: number[];
-    /** 0-6, or -1 before the visitor's date is known (server render) */
+    /** 0-6, the day highlighted as today */
     todayIndex: number;
-    /** e.g. "Nov 29 - Dec 5" */
+    /** The week picker's label, e.g. "This Week" */
     range: string;
 };
 

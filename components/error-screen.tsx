@@ -1,5 +1,6 @@
 "use client";
 
+import TrackOnce from "@/components/track-once";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 import { DESKTOP_DOWNLOADS } from "@/hooks/use-platform";
 
@@ -10,6 +11,7 @@ import { DESKTOP_DOWNLOADS } from "@/hooks/use-platform";
 export default function ErrorScreen({ retry }: { retry: () => void }) {
     return (
         <section role="alert" className="w-full max-w-content mx-auto px-6 md:px-12 py-20 md:py-28 flex flex-col items-center text-center">
+            <TrackOnce name="page_error" />
             <h1 className="font-pixel text-display-md font-semibold text-ink text-balance">Something Went Wrong</h1>
             <p className="mt-4 max-w-[460px] text-base text-muted leading-relaxed text-balance">
                 This page didn&apos;t load properly. Check your connection and try again.

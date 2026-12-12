@@ -256,6 +256,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Jasmin Joyce Obligado on LinkedIn"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
@@ -271,6 +272,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Jasmin Joyce Obligado on GitHub"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"
@@ -303,6 +305,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Jude Keith Escritor on LinkedIn"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
@@ -318,6 +321,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Jude Keith Escritor on GitHub"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"
@@ -348,6 +352,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Ysabel Delos Santos on LinkedIn"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/linkedin-icon.svg"
@@ -363,6 +368,7 @@ export default function AboutPage() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label="Ysabel Delos Santos on GitHub"
+                                    className="-m-2.5 p-2.5"
                                 >
                                     <Image
                                         src="/images/github-icon.svg"

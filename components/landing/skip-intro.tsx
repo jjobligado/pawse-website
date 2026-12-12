@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { jumpTo } from "@/lib/smooth-scroll";
+import { track } from "@/lib/analytics/track";
 
 /**
  * "Skip Intro": offered while the hero's scroll show is on screen, jumping
@@ -40,6 +41,7 @@ export default function SkipIntro() {
             onClick={() => {
                 const next = document.getElementById("how-it-works");
                 if (!next) return;
+                track("skip_intro");
                 jumpTo(next);
                 // Keyboard and screen reader users continue from there too.
                 next.setAttribute("tabindex", "-1");

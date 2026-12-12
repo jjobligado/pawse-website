@@ -26,7 +26,7 @@ const IDLE: Record<TimerCat, { frames: 5; seconds: number }> = {
 };
 
 // The break strips (64px frames), played once when the cat is clicked: Tux grooms,
-// Ginger does zoomies, Void gets petted (docs/SPRITES.md)
+// Ginger does zoomies, Void gets petted (docs/design/SPRITES.md)
 const BREAK: Record<TimerCat, 7 | 9 | 10> = { tux: 10, ginger: 9, void: 7 };
 /** How long one break animation lasts. */
 export const BREAK_FRAME_MS = 130;
