@@ -8,7 +8,7 @@
  * crisp SVG rects, so it stays sharp at any size.
  */
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { DEFAULT_SKY_PHASE, SKY_PHASES, THEMES, isSkyPhase, type SkyPhase } from "@/lib/sky-phase";
 import { onSmoothScroll } from "@/lib/smooth-scroll";
 import { rectPath } from "@/lib/pixel-path";
@@ -116,80 +116,72 @@ const PLANE = [
 const BIRD_UP = ["B...B", ".B.B.", "..B.."] as const;
 const BIRD_DOWN = [".....", "BB.BB", "..B.."] as const;
 
-/** Deterministic stepped silhouette: column heights from a few summed waves. */
-function silhouette(cols: number, base: number, amp: number, seed: number) {
-    return Array.from({ length: cols }, (_, x) =>
-        Math.round(
-            base +
-                amp * Math.sin((x + seed) / 9) +
-                (amp / 2) * Math.sin((x + seed * 3) / 4.3) +
-                (amp / 4) * Math.sin((x + seed * 7) / 2.1),
-        ),
-    );
-}
-
-/** Rooftops: blocks of varying width/height, deterministic. */
-function rooftops(cols: number, seed: number) {
-    const heights: number[] = [];
-    let x = 0;
-    let n = seed;
-    while (x < cols) {
-        n = (n * 9301 + 49297) % 233280;
-        const w = 4 + (n % 7);
-        const h = 5 + ((n >> 3) % 9);
-        for (let i = 0; i < w && x < cols; i++, x++) heights.push(h);
-        n = (n * 9301 + 49297) % 233280;
-        const gap = n % 3;
-        for (let i = 0; i < gap && x < cols; i++, x++) heights.push(3 + (n % 3));
-    }
-    return heights;
-}
-
-/**
- * The far row of buildings, between the hills and the town: narrower and
- * taller blocks with only shallow dips between them, so their tops stand above
- * the town's rooftops and the two rows visibly slide past each other.
+/*
+ * The town: three rows of separate buildings, back to front. Everything is on
+ * a whole-pixel grid (one unit is --u on screen: 3, 4 or 5px), each building
+ * runs down past the bottom of the glass, and its windows are laid out inside
+ * its own walls, so it keeps its shape however tall the window is.
  */
-function farTowers(cols: number, seed: number) {
-    const heights: number[] = [];
-    let x = 0;
-    let n = seed;
-    while (x < cols) {
-        n = (n * 9301 + 49297) % 233280;
-        const w = 3 + (n % 5);
-        const h = 9 + ((n >> 3) % 8);
-        for (let i = 0; i < w && x < cols; i++, x++) heights.push(h);
-        n = (n * 9301 + 49297) % 233280;
-        const gap = n % 2;
-        for (let i = 0; i < gap && x < cols; i++, x++) heights.push(7 + (n % 2));
-    }
-    return heights;
+const TOWN_COLS = 480; // wide enough for a 2400px window at 5px a unit
+const TOWN_ROWS = 200; // how far down the walls go, in units
+const SKYLINE_ROWS = 22; // the band the tallest rooftops stand in
+
+interface RowStyle {
+    seed: number;
+    /** Building height above the row's base, in units: min and spread. */
+    h: [number, number];
+    /** Windows across: min and spread. */
+    across: [number, number];
+    /** One window cell and the window in it. */
+    cell: [number, number];
+    pane: [number, number];
+    /** Share of the hero's --sky-lift this row stands on, so tall windows show tiers of roofs. */
+    lift: number;
+    /** How strongly the window colour shows against the wall (far rows are hazier). */
+    glass: number;
+    /** Share of the upper windows that come on one by one in the evening. */
+    lit: number;
 }
 
-const SKY_COLS = 240;
-const SKY_ROWS = 22;
-const HILLS = silhouette(SKY_COLS, 9, 3, 11);
-const FAR = farTowers(SKY_COLS, 23);
-const ROOFS = rooftops(SKY_COLS, 7);
+const ROWS = {
+    back: { seed: 23, h: [12, 9], across: [2, 2], cell: [3, 4], pane: [1, 2], lift: 1, glass: 45, lit: 0.18 },
+    mid: { seed: 61, h: [9, 9], across: [2, 2], cell: [4, 5], pane: [2, 2], lift: 0.62, glass: 65, lit: 0.26 },
+    front: { seed: 7, h: [6, 8], across: [2, 3], cell: [4, 5], pane: [2, 3], lift: 0.22, glass: 85, lit: 0.32 },
+} satisfies Record<string, RowStyle>;
 
-/**
- * Lit windows on the taller buildings. Deterministic. Each has its own `on`
- * threshold, scattered through 0..1: it shows once --lights-on (the share of
- * the town that is home and awake, lib/sky-phase.ts) passes it, so windows come
- * on one at a time through the evening and go out one at a time after midnight.
- */
-const LIT_WINDOWS = ROOFS.flatMap((h, x) =>
-    h >= 8 && x % 3 === 1 && (x * 7) % 5 !== 0
-        ? [{ x, y: SKY_ROWS - h + 2 + ((x * 5) % 3) * 2, on: 0.02 + (((x * 37 + 11) % 97) / 97) * 0.96 }]
-        : [],
-);
+type TownRow = keyof typeof ROWS;
 
-/** Lit windows on the far row: sparser, and dimmed by distance (see SkylineLayer). */
-const FAR_LIT_WINDOWS = FAR.flatMap((h, x) =>
-    h >= 11 && x % 4 === 2 && (x * 11) % 7 !== 0
-        ? [{ x, y: SKY_ROWS - h + 2 + ((x * 3) % 4) * 2, on: 0.04 + (((x * 53 + 7) % 89) / 89) * 0.94 }]
-        : [],
-);
+/** A repeatable 0..1 for a few integers, so the town is the same on every visit. */
+function hash(a: number, b: number, c: number) {
+    let n = (Math.imul(a + 1, 374761393) + Math.imul(b + 1, 668265263) + Math.imul(c + 1, 2147483647)) >>> 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function buildRow({ seed, h, across, cell, pane, lit }: RowStyle) {
+    const buildings = [];
+    const lights: { x: number; y: number; on: number }[] = [];
+    let x = 0;
+    for (let i = 0; x < TOWN_COLS; i++) {
+        const n = across[0] + Math.floor(hash(seed, i, 1) * across[1]);
+        const inner = n * cell[0] - (cell[0] - pane[0]); // windows and the wall between them
+        const width = inner + 5; // 2 units of wall each side, and a shaded edge
+        const height = h[0] + Math.floor(hash(seed, i, 2) * h[1]);
+        const top = SKYLINE_ROWS - height;
+        // Some roofs carry a water tank, a stair head or an aerial
+        const kind = Math.floor(hash(seed, i, 3) * 6);
+        buildings.push({ x, top, width, inner, roof: kind });
+        for (let r = 0; r < 4; r++)
+            for (let c = 0; c < n; c++)
+                if (hash(seed + r, i, c + 4) < lit)
+                    lights.push({ x: x + 2 + c * cell[0], y: top + 2 + r * cell[1], on: 0.02 + hash(seed + c, i, r + 9) * 0.96 });
+        // Buildings either touch or stand clearly apart: a sliver reads as a stray shape
+        x += width + (hash(seed, i, 5) < 0.65 ? 0 : 3 + Math.floor(hash(seed, i, 6) * 3));
+    }
+    return { buildings, lights };
+}
+
+const TOWN = { back: buildRow(ROWS.back), mid: buildRow(ROWS.mid), front: buildRow(ROWS.front) };
 
 /* ------------------------------------------------------------------ */
 /* Time of day                                                         */
@@ -513,86 +505,85 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
     }, [ref]);
 }
 
-const SKYLINE_HEIGHT = "h-[72px] sm:h-[88px] lg:h-[104px]";
-
 /*
- * Window panes on the town's lower floors (below the drawn rooftops), as two
- * offset grids of one-pixel squares. --u is one skyline pixel. Faint glass by
- * day; in the evening some of them light up, as brightly as the town is lit.
+ * One row of the skyline. Each shifts by its own depth, so the rows slide past
+ * each other as you scroll. It stands its share of --sky-lift above the bottom
+ * of the glass (the hero raises the town clear of the laptop).
  */
-const pane = (color: string, w: number, h: number, x: number, y: number) =>
-    `conic-gradient(from 270deg at var(--u) var(--u),${color} 25%,transparent 0) calc(var(--u)*${x}) calc(var(--u)*${y})/calc(var(--u)*${w}) calc(var(--u)*${h})`;
-const PANES = [pane("rgb(40 60 120/0.1)", 7, 6, 2, 3), pane("rgb(40 60 120/0.1)", 11, 5, 6, 1)].join(",");
-const LIT_PANES = pane("#FFE08A", 7, 6, 2, 3);
+const SKYLINE_DEPTH: Record<TownRow, number> = { back: 7, mid: 5.5, front: 4 };
 
-/**
- * One row of the skyline: the hills at the back, the far row of buildings, or
- * the town in front. Each shifts by its own depth, so the rows slide past each
- * other as you scroll (the far rooftops rise and sink behind the town). It
- * stands --sky-lift above the bottom of the glass (the hero raises the town
- * clear of the laptop), and its ground carries on below, down past the sill, so
- * no shift of the view ever opens a gap under it.
- */
-const SKYLINE_DEPTH = { hills: 7, far: 5.5, town: 4 } as const;
-/** The far row sits between the hills and the town in colour too, so it follows every time of day. */
-const FAR_FILL = "color-mix(in oklab, var(--sky-roof) 50%, var(--sky-hill))";
-
-function SkylineLayer({ part }: { part: "hills" | "far" | "town" }) {
-    const town = part === "town";
-    const far = part === "far";
-    const fill = town ? "var(--sky-roof)" : far ? FAR_FILL : "var(--sky-hill)";
-    const lit = town ? LIT_WINDOWS : far ? FAR_LIT_WINDOWS : [];
+function SkylineLayer({ row }: { row: TownRow }) {
+    const style = ROWS[row];
+    const { buildings, lights } = TOWN[row];
+    const id = useId();
+    const [cw, ch] = style.cell;
+    const [pw, ph] = style.pane;
+    const wall = `var(--sky-town-${row})`;
+    const glass = `color-mix(in oklab, var(--sky-pane) ${style.glass}%, ${wall})`;
+    const edge = `color-mix(in oklab, var(--sky-pane) ${Math.round(style.glass * 0.35)}%, ${wall})`;
+    // Lower floors that light up: a few windows of a 4 x 4 block, on the same grid
+    const lowerLit = [[0, 1], [2, 0], [3, 3], [1, 2], [2, 2], [0, 3]] as const;
     return (
-        <div className="absolute inset-0 will-change-[translate]" {...depth(SKYLINE_DEPTH[part], "settle")}>
-            <div className="absolute inset-x-0 bottom-[var(--sky-lift,0px)]">
+        <div className="absolute inset-0 will-change-[translate]" {...depth(SKYLINE_DEPTH[row], "settle")}>
+            <div
+                data-skyline
+                className="absolute inset-x-0 h-[calc(var(--u)*22)] [--u:3px] sm:[--u:4px] lg:[--u:5px]"
+                style={{ bottom: `calc(var(--sky-lift, 0px) * ${style.lift})` }}
+            >
                 <svg
-                    viewBox={`0 0 ${SKY_COLS} ${SKY_ROWS}`}
-                    preserveAspectRatio="xMidYMax slice"
+                    viewBox={`0 0 ${TOWN_COLS} ${TOWN_ROWS}`}
                     shapeRendering="crispEdges"
-                    className={`block w-full ${SKYLINE_HEIGHT}`}
+                    className="absolute top-0 left-[calc(50%_-_var(--u)*240)] w-[calc(var(--u)*480)] h-[calc(var(--u)*200)] max-w-none"
                     aria-hidden="true"
                 >
-                    <path
-                        style={{ fill }}
-                        d={
-                            part === "hills"
-                                ? HILLS.map((h, x) => rectPath(x, SKY_ROWS - h - 4, 1.02, h + 4.1)).join("")
-                                : (town ? ROOFS : FAR).map((h, x) => rectPath(x, SKY_ROWS - h, 1.02, h + 0.1)).join("")
-                        }
-                    />
-                    {lit.length > 0 && (
-                        <g opacity={far ? 0.7 : undefined}>
-                            {/* On load they also switch on in threshold order (town-light, globals.css) */}
-                            {lit.map(({ x, y, on }) => (
-                                <rect
-                                    key={`w${x}`}
-                                    x={x}
-                                    y={y}
-                                    width={1}
-                                    height={1}
-                                    fill="#FFE08A"
-                                    className="town-light transition-opacity duration-1000"
-                                    style={{
-                                        opacity: `clamp(0, (var(--lights-on, 0) - ${on.toFixed(3)}) * 25, 1)`,
-                                        animationDelay: `${(0.6 + on * 4).toFixed(2)}s`,
-                                    }}
-                                />
+                    <defs>
+                        <pattern id={`${id}p`} width={cw} height={ch} patternUnits="userSpaceOnUse">
+                            <rect width={pw} height={ph} style={{ fill: glass }} />
+                        </pattern>
+                        <pattern id={`${id}l`} width={cw * 4} height={ch * 4} patternUnits="userSpaceOnUse">
+                            {lowerLit.map(([c, r]) => (
+                                <rect key={`${c}-${r}`} x={c * cw} y={r * ch} width={pw} height={ph} fill="#FFE08A" />
                             ))}
+                        </pattern>
+                    </defs>
+                    {buildings.map(({ x, top, width, inner, roof }) => (
+                        // Drawn from the building's own corner, so its windows line up with its walls
+                        <g key={x} transform={`translate(${x} ${top})`}>
+                            {roof === 0 && <rect x={2} y={-3} width={4} height={3} style={{ fill: wall }} />}
+                            {roof === 1 && <rect x={width - 5} y={-5} width={1} height={5} style={{ fill: wall }} />}
+                            {roof === 2 && <rect x={1} y={-2} width={width - 3} height={2} style={{ fill: wall }} />}
+                            <rect width={width} height={TOWN_ROWS} style={{ fill: wall }} />
+                            <rect x={width - 1} width={1} height={TOWN_ROWS} style={{ fill: edge }} />
+                            <g transform="translate(2 2)">
+                                <rect width={inner} height={TOWN_ROWS} fill={`url(#${id}p)`} />
+                                <rect
+                                    y={ch * 4}
+                                    width={inner}
+                                    height={TOWN_ROWS}
+                                    fill={`url(#${id}l)`}
+                                    className="transition-opacity duration-1000"
+                                    style={{ opacity: "var(--lights-on, 0)" }}
+                                />
+                            </g>
                         </g>
-                    )}
-                </svg>
-                {/* The ground under it, carried on past the bottom of the glass */}
-                <div
-                    className="absolute inset-x-0 top-[calc(100%_-_1px)] h-[calc(var(--sky-lift,0px)_+_45vh)] [--u:calc(72px/22)] sm:[--u:calc(88px/22)] lg:[--u:calc(104px/22)]"
-                    style={{ background: town ? `${PANES},${fill}` : fill }}
-                >
-                    {town && (
-                        <div
-                            className="absolute inset-0 transition-opacity duration-1000"
-                            style={{ background: LIT_PANES, opacity: "var(--lights-on, 0)" }}
+                    ))}
+                    {/* On load they also switch on in threshold order (town-light, globals.css) */}
+                    {lights.map(({ x, y, on }) => (
+                        <rect
+                            key={`${x}-${y}`}
+                            x={x}
+                            y={y}
+                            width={pw}
+                            height={ph}
+                            fill="#FFE08A"
+                            className="town-light transition-opacity duration-1000"
+                            style={{
+                                opacity: `clamp(0, (var(--lights-on, 0) - ${on.toFixed(3)}) * 25, 1)`,
+                                animationDelay: `${(0.6 + on * 4).toFixed(2)}s`,
+                            }}
                         />
-                    )}
-                </div>
+                    ))}
+                </svg>
             </div>
         </div>
     );
@@ -675,9 +666,9 @@ export function WindowSky({
                 <PixelArt rows={CLOUD_LARGE} palette={CLOUD_PALETTE} className="w-[140px] lg:w-[168px] h-auto" />
             </div>
 
-            <SkylineLayer part="hills" />
-            <SkylineLayer part="far" />
-            <SkylineLayer part="town" />
+            <SkylineLayer row="back" />
+            <SkylineLayer row="mid" />
+            <SkylineLayer row="front" />
 
             {/* Soft shade under the head of the frame */}
             <div className="absolute inset-0 shadow-[inset_0_14px_28px_-16px_rgb(16_60_100/0.35)]" />

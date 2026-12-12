@@ -514,7 +514,7 @@ export default function HeroSection() {
                 // Raise the town until the top of the skyline (TOWN_PEEK of its height)
                 // stands above the laptop's lid instead of behind it.
                 const glass = glassRef.current?.getBoundingClientRect();
-                const skyline = glassRef.current?.querySelector("svg[viewBox='0 0 240 22']")?.getBoundingClientRect();
+                const skyline = glassRef.current?.querySelector("[data-skyline]")?.getBoundingClientRect();
                 if (section && glass && skyline) {
                     const lift = Math.max(glass.bottom - rect.top - skyline.height * (1 - TOWN_PEEK), 0);
                     section.style.setProperty("--town-lift", `${lift.toFixed(1)}px`);

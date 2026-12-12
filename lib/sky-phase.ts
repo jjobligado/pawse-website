@@ -136,8 +136,10 @@ export interface PhaseTheme {
     horizon: string;
     glow: string;
     cloud: { W: string; S: string };
-    hill: string;
-    roof: string;
+    /** The town's walls, back row to front: each a clear step darker than the one behind. */
+    town: [string, string, string];
+    /** Unlit window glass, a different colour from the walls in every phase. */
+    pane: string;
 }
 
 /*
@@ -153,8 +155,8 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
         horizon: "#FFE3D2",
         glow: "radial-gradient(circle,rgb(255 200 180/0.85) 0%,rgb(255 200 180/0.35) 35%,transparent 68%)",
         cloud: { W: "#F6E6EE", S: "#C9B4D8" },
-        hill: "#B3AED8",
-        roof: "#928FC4",
+        town: ["#BDB5DC", "#9F99CA", "#807BB4"],
+        pane: "#4F4B86",
     },
     morning: {
         gradient: "linear-gradient(180deg,#B9DDFB 0%,#D6E8FA 40%,#FBE4D4 80%,#FFF2E8 100%)",
@@ -162,8 +164,8 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
         horizon: "#FFF2E8",
         glow: "radial-gradient(circle,rgb(255 220 180/0.9) 0%,rgb(255 220 180/0.35) 35%,transparent 68%)",
         cloud: { W: "#FFFFFF", S: "#F6DCCD" },
-        hill: "#D8DEF0",
-        roof: "#C0CAE6",
+        town: ["#CDD6EE", "#B0BEE3", "#8FA2D2"],
+        pane: "#4A619E",
     },
     day: {
         gradient: "linear-gradient(180deg,#9FD6FF 0%,#C6E8FF 42%,#E6F5FF 78%,#F3FAFF 100%)",
@@ -171,8 +173,8 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
         horizon: "#F3FAFF",
         glow: "radial-gradient(circle,rgb(255 244 204/0.85) 0%,rgb(255 244 204/0.35) 35%,transparent 68%)",
         cloud: { W: "#FFFFFF", S: "#DDEFFC" },
-        hill: "#C4E4FA",
-        roof: "#A9D6F5",
+        town: ["#BFE0F8", "#9CCDF2", "#76B2E6"],
+        pane: "#2F6DA8",
     },
     dusk: {
         gradient: "linear-gradient(180deg,#F0A79C 0%,#F6C2A6 40%,#FCDDC2 75%,#FFEEDF 100%)",
@@ -180,8 +182,8 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
         horizon: "#FFEEDF",
         glow: "radial-gradient(circle,rgb(255 196 140/0.9) 0%,rgb(255 196 140/0.4) 35%,transparent 68%)",
         cloud: { W: "#FFF1E7", S: "#EFB8A8" },
-        hill: "#E2B3B0",
-        roof: "#C6939C",
+        town: ["#DFAFB2", "#C48D9C", "#A36B85"],
+        pane: "#63395F",
     },
     night: {
         gradient: "linear-gradient(180deg,#5E73B8 0%,#8597D2 30%,#B9C5EC 55%,#D3DAF3 80%,#E4E8F8 100%)",
@@ -189,8 +191,8 @@ export const THEMES: Record<SkyPhase, PhaseTheme> = {
         horizon: "#E4E8F8",
         glow: "radial-gradient(circle,rgb(226 232 255/0.6) 0%,rgb(226 232 255/0.2) 35%,transparent 68%)",
         cloud: { W: "#DDE3F7", S: "#AEB9E0" },
-        hill: "#8F9ED1",
-        roof: "#6E7EB9",
+        town: ["#909FD2", "#7282BC", "#54639F"],
+        pane: "#2F3A6E",
     },
 };
 
@@ -252,7 +254,7 @@ const LIGHT_SOURCE_CSS = 'html{--body-t:var(--sun-t, 0.5)}html[data-sky="night"]
 /** Per-phase CSS variables on <html>, rendered into <head> by the root layout. */
 export const SKY_PHASE_CSS = LIGHT_SOURCE_CSS + SKY_PHASES.map((p) => {
     const t = THEMES[p];
-    return `html[data-sky="${p}"]{--sky-top:${t.top};--sky-cloud-w:${t.cloud.W};--sky-cloud-s:${t.cloud.S};--sky-hill:${t.hill};--sky-roof:${t.roof};--hero-done-sky:${DONE_COLOR[p]};--fish-1:${FISH_COLORS[p][0]};--fish-2:${FISH_COLORS[p][1]};--fish-3:${FISH_COLORS[p][2]};--fish-eye:${FISH_EYE[p]};--wall-light:${WALL_LIGHT[p].rgb};--wall-a:${WALL_LIGHT[p].alpha}}`;
+    return `html[data-sky="${p}"]{--sky-top:${t.top};--sky-cloud-w:${t.cloud.W};--sky-cloud-s:${t.cloud.S};--sky-town-back:${t.town[0]};--sky-town-mid:${t.town[1]};--sky-town-front:${t.town[2]};--sky-pane:${t.pane};--hero-done-sky:${DONE_COLOR[p]};--fish-1:${FISH_COLORS[p][0]};--fish-2:${FISH_COLORS[p][1]};--fish-3:${FISH_COLORS[p][2]};--fish-eye:${FISH_EYE[p]};--wall-light:${WALL_LIGHT[p].rgb};--wall-a:${WALL_LIGHT[p].alpha}}`;
 }).join("");
 
 /**
