@@ -116,4 +116,4 @@ You can test how the landing page adapts its primary Call-to-Action (CTA) for di
 - **Linux Desktop:** [`http://localhost:3000/?os=linux`](http://localhost:3000/?os=linux) → *[🔔] Notify Me for Linux (Waitlist anchor)*
 - **Mobile / Tablet:** [`http://localhost:3000/?os=mobile`](http://localhost:3000/?os=mobile) → *[↗] Send to My Desktop (Clipboard copy feedback)*
 
-For browser DevTools User-Agent emulation instructions, automated Playwright/Cypress test snippets, and developer handoff guidelines for installer files, see the [Download System Specification & Platform Matrix](docs/DOWNLOAD_SPEC.md).
+For browser DevTools User-Agent emulation instructions, automated Playwright/Cypress test snippets, and developer handoff guidelines for installer files, see the [Download System Specification & Platform Matrix](docs/design/DOWNLOAD_SPEC.md).

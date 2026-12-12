@@ -1,5 +1,5 @@
 /**
- * The three companions as sill sprites (see docs/SPRITES.md). Shared by the hero
+ * The three companions as sill sprites (see docs/design/SPRITES.md). Shared by the hero
  * and the closing download banner, so a cat behaves the same everywhere.
  *
  * Idle loops on its own; hover / tap plays the break sheet once.

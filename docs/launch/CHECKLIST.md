@@ -30,17 +30,17 @@ Last audited **2026-12-12** against `develop/landing-page` and https://trypawse.
 
 ## 3. QA still open (we can do these here)
 
-- [ ] Lighthouse against `docs/PERFORMANCE_BASELINE.md`. The baseline predates the sky, desk and scroll work.
-- [ ] Scroll smoothness: p95 frame time was still above the 33 ms target (`docs/OPTIMIZATION.md`). **Re-measure after every major visual change that could affect scrolling** (`scripts/scroll-timing.mjs`).
+- [ ] Lighthouse against `docs/performance/PERFORMANCE_BASELINE.md`. The baseline predates the sky, desk and scroll work.
+- [ ] Scroll smoothness: p95 frame time was still above the 33 ms target (`docs/performance/OPTIMIZATION.md`). **Re-measure after every major visual change that could affect scrolling** (`scripts/scroll-timing.mjs`).
 - [ ] Accessibility: axe, keyboard-only pass, reduced motion.
-- [ ] `docs/RESPONSIVE_AUDIT.md` leftovers: headline near 640px, to-do note near 740px, widths 360 to 568px, footer wordmark and header menu on small screens.
+- [ ] `docs/performance/RESPONSIVE_AUDIT.md` leftovers: headline near 640px, to-do note near 740px, widths 360 to 568px, footer wordmark and header menu on small screens.
 - [ ] `scripts/check-downloads.mjs`: fail if any installer link is a 404. Run before launch and after each release.
 
 ## 4. Should do before launch
 
 - [ ] **Security headers** in `next.config.ts`. Live only sends HSTS. Add a CSP (allow `api.web3forms.com` and Vercel Analytics), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - [ ] **Domain (optional):** `trypawse.vercel.app` works and `NEXT_PUBLIC_SITE_URL` is unset by choice. If a domain is bought, set it, redeploy, and update links already shared.
-- [ ] **Visitor counter and download stats, before launch** (proposal, awaiting approval): a cookieless visit counter stored by us, so it can be shown on the site later; GitHub `download_count` for downloads; one private stats page for both.
+- [ ] **Stats dashboard, before launch:** see [the plan and tracker](../dashboard/PLAN.md).
 - [ ] **Sitemap dates:** `app/sitemap.ts` stamps every page with the build date.
 - [ ] **README:** `public/figma-mockup.png` is missing (broken image), the "Work in Progress" badge is still there, and the repo is public.
 
