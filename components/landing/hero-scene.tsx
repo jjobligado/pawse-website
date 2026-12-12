@@ -117,44 +117,37 @@ const BIRD_UP = ["B...B", ".B.B.", "..B.."] as const;
 const BIRD_DOWN = [".....", "BB.BB", "..B.."] as const;
 
 /*
- * The town: three rows of separate buildings, back to front. Everything is on
- * a whole-pixel grid (one unit is --u on screen: 3, 4 or 5px), each building
- * runs down past the bottom of the glass, and its windows are laid out inside
- * its own walls, so it keeps its shape however tall the window is.
- *
- * A row is only a few paths, however many buildings and windows it has: every
- * building starts on the row's window grid, so one repeating pattern fills all
- * their windows. (A shape per window made scrolling noticeably slower.)
+ * The town: three rows of flat silhouettes, back to front, kept deliberately
+ * plain. Everything is on a whole-pixel grid (one unit is --u on screen: 3, 4
+ * or 5px) and runs down past the bottom of the glass, so the outlines hold
+ * however tall the window is. The two back rows are plain stepped outlines;
+ * only the front row is split into separate blocks, with small squares in even
+ * columns. A row is only a few paths (one pattern fills every window), as a
+ * shape per window made scrolling noticeably slower.
  */
 const TOWN_COLS = 480; // wide enough for a 2400px window at 5px a unit
 const TOWN_ROWS = 160; // how far down the walls go, in units
 const SKYLINE_ROWS = 22; // the band the tallest rooftops stand in
 /** Evening windows come on in this many steps. */
 const LIGHT_STEPS = 12;
+/** The front row's window grid: a square window in each cell, three units of wall either side. */
+const CELL_W = 5;
+const CELL_H = 6;
+const PANE = 2;
+const PAD = 3;
 
 interface RowStyle {
     seed: number;
-    /** Building height above the row's base, in units: min and spread. */
-    h: [number, number];
-    /** Windows across: min and spread. */
-    across: [number, number];
-    /** One window cell and the window in it. */
-    cell: [number, number];
-    pane: [number, number];
-    /** Wall left of the first window, in units. */
-    pad: number;
+    /** Lowest roof above the row's base, in units; roofs go up from it in steps of two. */
+    base: number;
     /** Share of the hero's --sky-lift this row stands on, so tall windows show tiers of roofs. */
     lift: number;
-    /** How strongly the window colour shows against the wall (far rows are hazier). */
-    glass: number;
-    /** Share of the upper windows that come on one by one in the evening. */
-    lit: number;
 }
 
 const ROWS = {
-    back: { seed: 23, h: [12, 9], across: [2, 2], cell: [3, 4], pane: [1, 2], pad: 2, lift: 1, glass: 45, lit: 0.18 },
-    mid: { seed: 61, h: [9, 9], across: [2, 2], cell: [4, 5], pane: [2, 2], pad: 3, lift: 0.62, glass: 65, lit: 0.26 },
-    front: { seed: 7, h: [6, 8], across: [2, 3], cell: [4, 5], pane: [2, 3], pad: 3, lift: 0.22, glass: 85, lit: 0.32 },
+    back: { seed: 23, base: 12, lift: 1 },
+    mid: { seed: 61, base: 8, lift: 0.76 },
+    front: { seed: 7, base: 6, lift: 0.52 },
 } satisfies Record<string, RowStyle>;
 
 type TownRow = keyof typeof ROWS;
@@ -166,41 +159,40 @@ function hash(a: number, b: number, c: number) {
     return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-function buildRow({ seed, h, across, cell, pane, pad, lit }: RowStyle) {
-    const [cw, ch] = cell;
+function buildRow({ seed, base }: RowStyle, windowed: boolean) {
     let walls = "";
-    let edges = "";
     let windows = "";
     let lower = "";
     const steps = Array.from({ length: LIGHT_STEPS }, () => "");
     let x = 0;
+    let level = 0;
     for (let i = 0; x < TOWN_COLS; i++) {
-        const n = across[0] + Math.floor(hash(seed, i, 1) * across[1]);
-        const width = (n + 1) * cw; // a whole number of window cells
-        const inner = n * cw - (cw - pane[0]); // windows and the wall between them
-        const top = SKYLINE_ROWS - h[0] - Math.floor(hash(seed, i, 2) * h[1]);
+        const across = 2 + Math.floor(hash(seed, i, 1) * 2);
+        // Front blocks are sized to their windows, with a two-unit street between
+        // them; the back rows are one continuous outline
+        const width = windowed ? across * CELL_W + 3 : 8 + 2 * Math.floor(hash(seed, i, 1) * 4);
+        // Never the same height as the neighbour, so each block reads on its own
+        level = (level + 1 + Math.floor(hash(seed, i, 2) * 3)) % 4;
+        const top = SKYLINE_ROWS - base - level * 2;
         walls += rectPath(x, top, width, TOWN_ROWS - top);
-        edges += rectPath(x + width - 1, top, 1, TOWN_ROWS - top);
-        // Some roofs carry a stair head, an aerial or a water tank
-        const roof = Math.floor(hash(seed, i, 3) * 6);
-        if (roof === 0) walls += rectPath(x + 2, top - 3, 4, 3);
-        if (roof === 1) walls += rectPath(x + width - 5, top - 5, 1, 5);
-        if (roof === 2) walls += rectPath(x + 1, top - 2, width - 3, 2);
-        // The first floor of the row's shared grid that is clear of this roof
-        const first = Math.ceil((top + 2) / ch) * ch;
-        windows += rectPath(x + pad, first, inner, TOWN_ROWS - first);
-        lower += rectPath(x + pad, first + ch * 4, inner, TOWN_ROWS - first - ch * 4);
-        for (let r = 0; r < 4; r++)
-            for (let c = 0; c < n; c++)
-                if (hash(seed + r, i, c + 4) < lit)
-                    steps[Math.floor(hash(seed + c, i, r + 9) * LIGHT_STEPS)] += rectPath(x + pad + c * cw, first + r * ch, pane[0], pane[1]);
-        // Buildings either touch or stand clearly apart: a sliver reads as a stray shape
-        x += width + (hash(seed, i, 5) < 0.65 ? 0 : cw);
+        // A few step in at the top
+        if (hash(seed, i, 3) < 0.25) walls += rectPath(x + 2, top - 2, width - 4, 2);
+        if (windowed) {
+            const inner = across * CELL_W - (CELL_W - PANE);
+            const first = Math.ceil((top + 3) / CELL_H) * CELL_H;
+            windows += rectPath(x + PAD, first, inner, TOWN_ROWS - first);
+            lower += rectPath(x + PAD, first + CELL_H * 3, inner, TOWN_ROWS - first - CELL_H * 3);
+            for (let r = 0; r < 3; r++)
+                for (let c = 0; c < across; c++)
+                    if (hash(seed + r, i, c + 4) < 0.35)
+                        steps[Math.floor(hash(seed + c, i, r + 9) * LIGHT_STEPS)] += rectPath(x + PAD + c * CELL_W, first + r * CELL_H, PANE, PANE);
+        }
+        x += width + (windowed ? 2 : 0);
     }
-    return { walls, edges, windows, lower, steps };
+    return { walls, windows, lower, steps };
 }
 
-const TOWN = { back: buildRow(ROWS.back), mid: buildRow(ROWS.mid), front: buildRow(ROWS.front) };
+const TOWN = { back: buildRow(ROWS.back, false), mid: buildRow(ROWS.mid, false), front: buildRow(ROWS.front, true) };
 
 /* ------------------------------------------------------------------ */
 /* Time of day                                                         */
@@ -532,23 +524,16 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
 const SKYLINE_DEPTH: Record<TownRow, number> = { back: 7, mid: 5.5, front: 4 };
 
 function SkylineLayer({ row }: { row: TownRow }) {
-    const style = ROWS[row];
-    const { walls, edges, windows, lower, steps } = TOWN[row];
+    const { walls, windows, lower, steps } = TOWN[row];
     const id = useId();
-    const [cw, ch] = style.cell;
-    const [pw, ph] = style.pane;
-    const { pad } = style;
-    const wall = `var(--sky-town-${row})`;
-    const glass = `color-mix(in oklab, var(--sky-pane) ${style.glass}%, ${wall})`;
-    const edge = `color-mix(in oklab, var(--sky-pane) ${Math.round(style.glass * 0.35)}%, ${wall})`;
     // Lower floors that light up: a few windows of a 4 x 4 block, on the same grid
-    const lowerLit = [[0, 1], [2, 0], [3, 3], [1, 2], [2, 2], [0, 3]] as const;
+    const lowerLit = [[0, 1], [2, 0], [3, 3], [1, 2]] as const;
     return (
         <div className="absolute inset-0 will-change-[translate]" {...depth(SKYLINE_DEPTH[row], "settle")}>
             <div
                 data-skyline
                 className="absolute inset-x-0 h-[calc(var(--u)*22)] [--u:3px] sm:[--u:4px] lg:[--u:5px]"
-                style={{ bottom: `calc(var(--sky-lift, 0px) * ${style.lift})` }}
+                style={{ bottom: `calc(var(--sky-lift, 0px) * ${ROWS[row].lift})` }}
             >
                 <svg
                     viewBox={`0 0 ${TOWN_COLS} ${TOWN_ROWS}`}
@@ -556,41 +541,44 @@ function SkylineLayer({ row }: { row: TownRow }) {
                     className="absolute top-0 left-[calc(50%_-_var(--u)*240)] w-[calc(var(--u)*480)] h-[calc(var(--u)*160)] max-w-none"
                     aria-hidden="true"
                 >
-                    <defs>
-                        <pattern id={`${id}p`} x={pad} width={cw} height={ch} patternUnits="userSpaceOnUse">
-                            <rect width={pw} height={ph} style={{ fill: glass }} />
-                        </pattern>
-                        <pattern id={`${id}l`} x={pad} width={cw * 4} height={ch * 4} patternUnits="userSpaceOnUse">
-                            {lowerLit.map(([c, r]) => (
-                                <rect key={`${c}-${r}`} x={c * cw} y={r * ch} width={pw} height={ph} fill="#FFE08A" />
-                            ))}
-                        </pattern>
-                    </defs>
-                    <path d={walls} style={{ fill: wall }} />
-                    <path d={edges} style={{ fill: edge }} />
-                    <path d={windows} fill={`url(#${id}p)`} />
-                    <path
-                        d={lower}
-                        fill={`url(#${id}l)`}
-                        className="transition-opacity duration-1000"
-                        style={{ opacity: "var(--lights-on, 0)" }}
-                    />
-                    {/* On load they also switch on in step order (town-light, globals.css) */}
-                    {steps.map((d, i) => {
-                        const on = (i + 0.5) / LIGHT_STEPS;
-                        return (
+                    <path d={walls} style={{ fill: `var(--sky-town-${row})` }} />
+                    {windows && (
+                        <>
+                            <defs>
+                                <pattern id={`${id}p`} x={PAD} width={CELL_W} height={CELL_H} patternUnits="userSpaceOnUse">
+                                    <rect width={PANE} height={PANE} style={{ fill: "var(--sky-pane)" }} />
+                                </pattern>
+                                <pattern id={`${id}l`} x={PAD} width={CELL_W * 4} height={CELL_H * 4} patternUnits="userSpaceOnUse">
+                                    {lowerLit.map(([c, r]) => (
+                                        <rect key={`${c}-${r}`} x={c * CELL_W} y={r * CELL_H} width={PANE} height={PANE} fill="#FFE08A" />
+                                    ))}
+                                </pattern>
+                            </defs>
+                            <path d={windows} fill={`url(#${id}p)`} />
                             <path
-                                key={i}
-                                d={d}
-                                fill="#FFE08A"
-                                className="town-light transition-opacity duration-1000"
-                                style={{
-                                    opacity: `clamp(0, (var(--lights-on, 0) - ${on.toFixed(3)}) * 25, 1)`,
-                                    animationDelay: `${(0.6 + on * 4).toFixed(2)}s`,
-                                }}
+                                d={lower}
+                                fill={`url(#${id}l)`}
+                                className="transition-opacity duration-1000"
+                                style={{ opacity: "var(--lights-on, 0)" }}
                             />
-                        );
-                    })}
+                            {/* On load they also switch on in step order (town-light, globals.css) */}
+                            {steps.map((d, i) => {
+                                const on = (i + 0.5) / LIGHT_STEPS;
+                                return (
+                                    <path
+                                        key={i}
+                                        d={d}
+                                        fill="#FFE08A"
+                                        className="town-light transition-opacity duration-1000"
+                                        style={{
+                                            opacity: `clamp(0, (var(--lights-on, 0) - ${on.toFixed(3)}) * 25, 1)`,
+                                            animationDelay: `${(0.6 + on * 4).toFixed(2)}s`,
+                                        }}
+                                    />
+                                );
+                            })}
+                        </>
+                    )}
                 </svg>
             </div>
         </div>
