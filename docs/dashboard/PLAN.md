@@ -174,13 +174,13 @@ Status: `[ ]` to do, `[x]` done, `[~]` in progress, `[!]` blocked.
 - [ ] 5.2 Update Privacy Policy and Terms. **Must be live no later than the tracking**
 
 ### Phase 6: test
-- [ ] 6.1 Preview deploy: events, login, phone, Safari
-- [ ] 6.2 Lint, types, build, `npm audit`, scroll timing
+- [ ] 6.1 Preview or live: events, login, phone, Safari, adding and removing a note, the sign-in attempt limit
+- [x] 6.2 Lint, types, build, `npm audit`, scroll timing (merged build: median 17 ms, p95 50 ms)
 
 ### Phase 7: launch
 - [x] 7.1 Jasmin approves the merge to `main` (PR #26)
-- [ ] 7.2 Confirm the cron ran on production
-- [ ] 7.3 Clear test data
+- [ ] 7.2 Confirm the cron ran on production (first run due 1 AM Philippine time, 2026-12-13)
+- [ ] 7.3 Clear test data before the public launch
 - [ ] 7.4 After the installers are published: confirm download counts appear
 
 ## Verification
@@ -212,3 +212,10 @@ Open (defaults apply if unchanged): retention 13 months; one shared password; se
 | 2026-12-12 | `feat/stats-collection` pushed; Vercel preview deployed. Phase 4 coded on `feat/stats-dashboard` and tested with sample data; 4.2 waits for `0002_dashboard.sql` on the real database. Added a Live/Previews/Local switch. Daily GitHub history is stored and returned but not yet charted. Share image moved into `app/(site)/`. |
 | 2026-12-12 | `0002_dashboard.sql` run. Sign-in and dashboard verified against the real database. `feat/stats-dashboard` pushed for preview testing (6.1 next). |
 | 2026-12-12 | Merged to `main` (PR #26) and live at `/stats`. **Still open:** Privacy Policy and Terms (phase 5) while tracking is live, preview/phone/Safari test (6.1), first cron run (7.2), clearing any test data (7.3). |
+| 2026-12-12 | Checked after the merge: no live visits recorded yet, installers still 404. |
+
+## Next actions
+1. Teammate: update the Privacy Policy and Terms (urgent, tracking is live).
+2. Jasmin: visit the live site before signing in, then check `/stats` under Live site (6.1).
+3. 2026-12-13: confirm the daily job ran (Vercel, Settings, Cron Jobs; or a `link_checks` row in Supabase).
+4. Later ideas: chart the daily GitHub download history, public visitor counter.
