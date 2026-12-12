@@ -120,9 +120,9 @@ const BIRD_DOWN = [".....", "BB.BB", "..B.."] as const;
  * The town: three rows of flat silhouettes, back to front, kept deliberately
  * plain. Everything is on a whole-pixel grid (one unit is --u on screen: 3, 4
  * or 5px) and runs down past the bottom of the glass, so the outlines hold
- * however tall the window is. The two back rows are plain stepped outlines;
- * only the front row is split into separate blocks, with small squares in even
- * columns. A row is only a few paths (one pattern fills every window), as a
+ * however tall the window is. Every row is one continuous stepped outline; only
+ * the nearest has windows, small squares in even columns, starting the same
+ * distance under each roof. A row is only a few paths (one pattern fills every window), as a
  * shape per window made scrolling noticeably slower.
  */
 const TOWN_COLS = 480; // wide enough for a 2400px window at 5px a unit
@@ -130,11 +130,13 @@ const TOWN_ROWS = 160; // how far down the walls go, in units
 const SKYLINE_ROWS = 22; // the band the tallest rooftops stand in
 /** Evening windows come on in this many steps. */
 const LIGHT_STEPS = 12;
-/** The front row's window grid: a square window in each cell, three units of wall either side. */
+/** The front row's window grid: a square window in each cell (one cell a floor), four units of wall either side. */
 const CELL_W = 5;
-const CELL_H = 6;
+const CELL_H = 5;
 const PANE = 2;
-const PAD = 3;
+const PAD = 4;
+/** Wall between a roof and the top floor's windows. */
+const ROOF_GAP = 3;
 
 interface RowStyle {
     seed: number;
@@ -147,7 +149,7 @@ interface RowStyle {
 const ROWS = {
     back: { seed: 23, base: 12, lift: 1 },
     mid: { seed: 61, base: 8, lift: 0.76 },
-    front: { seed: 7, base: 6, lift: 0.52 },
+    front: { seed: 7, base: 9, lift: 0.46 },
 } satisfies Record<string, RowStyle>;
 
 type TownRow = keyof typeof ROWS;
@@ -168,18 +170,19 @@ function buildRow({ seed, base }: RowStyle, windowed: boolean) {
     let level = 0;
     for (let i = 0; x < TOWN_COLS; i++) {
         const across = 2 + Math.floor(hash(seed, i, 1) * 2);
-        // Front blocks are sized to their windows, with a two-unit street between
-        // them; the back rows are one continuous outline
-        const width = windowed ? across * CELL_W + 3 : 8 + 2 * Math.floor(hash(seed, i, 1) * 4);
-        // Never the same height as the neighbour, so each block reads on its own
-        level = (level + 1 + Math.floor(hash(seed, i, 2) * 3)) % 4;
-        const top = SKYLINE_ROWS - base - level * 2;
+        // Front buildings are sized to their windows, a whole number of cells wide
+        const width = windowed ? (across + 1) * CELL_W : 8 + 2 * Math.floor(hash(seed, i, 1) * 4);
+        // Never the same height as the neighbour, so each building reads on its own.
+        // The front row steps by whole floors, so all its windows share one grid.
+        const levels = windowed ? 3 : 4;
+        level = (level + 1 + Math.floor(hash(seed, i, 2) * (levels - 1))) % levels;
+        const top = SKYLINE_ROWS - base - level * (windowed ? CELL_H : 2);
         walls += rectPath(x, top, width, TOWN_ROWS - top);
         // A few step in at the top
         if (hash(seed, i, 3) < 0.25) walls += rectPath(x + 2, top - 2, width - 4, 2);
         if (windowed) {
             const inner = across * CELL_W - (CELL_W - PANE);
-            const first = Math.ceil((top + 3) / CELL_H) * CELL_H;
+            const first = top + ROOF_GAP;
             windows += rectPath(x + PAD, first, inner, TOWN_ROWS - first);
             lower += rectPath(x + PAD, first + CELL_H * 3, inner, TOWN_ROWS - first - CELL_H * 3);
             for (let r = 0; r < 3; r++)
@@ -187,7 +190,7 @@ function buildRow({ seed, base }: RowStyle, windowed: boolean) {
                     if (hash(seed + r, i, c + 4) < 0.35)
                         steps[Math.floor(hash(seed + c, i, r + 9) * LIGHT_STEPS)] += rectPath(x + PAD + c * CELL_W, first + r * CELL_H, PANE, PANE);
         }
-        x += width + (windowed ? 2 : 0);
+        x += width;
     }
     return { walls, windows, lower, steps };
 }
@@ -523,6 +526,9 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
  */
 const SKYLINE_DEPTH: Record<TownRow, number> = { back: 7, mid: 5.5, front: 4 };
 
+/** Where the front row's window grid starts, down the drawing: every roof there is a whole floor apart. */
+const GRID_Y = (SKYLINE_ROWS - ROWS.front.base + ROOF_GAP) % CELL_H;
+
 function SkylineLayer({ row }: { row: TownRow }) {
     const { walls, windows, lower, steps } = TOWN[row];
     const id = useId();
@@ -545,10 +551,10 @@ function SkylineLayer({ row }: { row: TownRow }) {
                     {windows && (
                         <>
                             <defs>
-                                <pattern id={`${id}p`} x={PAD} width={CELL_W} height={CELL_H} patternUnits="userSpaceOnUse">
+                                <pattern id={`${id}p`} x={PAD} y={GRID_Y} width={CELL_W} height={CELL_H} patternUnits="userSpaceOnUse">
                                     <rect width={PANE} height={PANE} style={{ fill: "var(--sky-pane)" }} />
                                 </pattern>
-                                <pattern id={`${id}l`} x={PAD} width={CELL_W * 4} height={CELL_H * 4} patternUnits="userSpaceOnUse">
+                                <pattern id={`${id}l`} x={PAD} y={GRID_Y} width={CELL_W * 4} height={CELL_H * 4} patternUnits="userSpaceOnUse">
                                     {lowerLit.map(([c, r]) => (
                                         <rect key={`${c}-${r}`} x={c * CELL_W} y={r * CELL_H} width={PANE} height={PANE} fill="#FFE08A" />
                                     ))}
