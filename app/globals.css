@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Policy-page links use the title blue and ease to a darker blue on hover. */
+a.text-accent.no-underline {
+  transition: color 200ms ease-out, text-decoration-color 200ms ease-out;
+}
+
+a.text-accent.no-underline:hover {
+  color: var(--color-accent-strong-hover);
+}
+
 /* Short viewports (laptops at 768px tall and less): the hero tightens so the sill stays above the fold */
 @custom-variant short (@media (max-height: 780px));
 
@@ -226,7 +235,7 @@ body {
 
 /*
  * Hero scene (window, sill, laptop). One authored entrance: the sky settles,
- * the cats hop onto the sill, the laptop rises. Then only slow ambient drift.
+ * the laptop rises. Then only slow ambient drift.
  * All of it is transform/opacity, and every class starts with `animate-` so the
  * reduced-motion rule above freezes it in its final, visible state.
  */
@@ -243,30 +252,6 @@ body {
 
 .animate-hero-sky {
   animation: hero-sky-settle 0.9s var(--ease-emphasized) both;
-}
-
-/* A small hop: up, land with a squash, settle. Starts already near its spot. */
-@keyframes cat-hop {
-  0% {
-    opacity: 0;
-    transform: translateY(-18px) scale(0.96);
-  }
-  55% {
-    opacity: 1;
-    transform: translateY(2px) scale(1.04, 0.96);
-  }
-  80% {
-    transform: translateY(-1px) scale(0.99, 1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-cat-hop {
-  transform-origin: bottom center;
-  animation: cat-hop 0.6s var(--ease-emphasized) 0.6s both;
 }
 
 @keyframes hero-laptop-rise {
@@ -323,6 +308,28 @@ body {
  * threshold), flicking rather than fading. Not an `animate-` class: under
  * reduced motion the windows keep their own opacity (most are off by day).
  */
+/* The full scroll show (lib/motion): `animated:` styles apply only when it runs. */
+@custom-variant animated (&:is(html[data-motion="full"] *));
+
+/* A window's view holds still while it is off screen (set by useWindowLook, hero-scene). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * Lite mode (lib/motion): the window's clouds, birds, plane and stars hold still,
+ * and the window light on the desk keeps its soft glow without the blurred layers.
+ */
+html[data-lite] :is([class*="animate-cloud-drift"], .animate-bird-flight, [class*="animate-wing"], .sky-plane, .sky-shooting-star, .animate-twinkle) {
+  animation-play-state: paused !important;
+}
+
+html[data-lite] [data-light-layer] {
+  display: none;
+}
+
 @keyframes town-light-on {
   from {
     opacity: 0;
@@ -549,8 +556,27 @@ body {
   Sink: 180ms, no stagger: exits are quicker than entrances. They start low,
   at 0.7 scale and hidden (never from scale(0)).
 */
+/*
+  White pixel outline on "Done" and its underline. The CTA blue (#2394DF) is
+  only 1.4–2.9:1 against the skies, but 3.30:1 against white, so with a solid
+  white edge every letter meets the 3:1 large-text minimum in all five phases.
+  A 1px edge at 50% white, so it blends a little with the sky. Trade-off,
+  accepted for subtlety: the edge is 2.2–2.9:1 against the blue (night
+  lowest) instead of 3.30:1 with solid white. On phones "Done" sits on the
+  white wall, so the edge disappears.
+*/
 .done-lift {
+  --done-ol: 1px;
+  --done-ol-c: rgb(255 255 255 / 0.5);
+  /* A centred stroke twice as wide, painted under the fill, leaves a 1px edge
+     outside the letters. One stroke (not stacked text-shadows) keeps the
+     alpha even instead of building up where shadows overlap. */
+  -webkit-text-stroke: calc(var(--done-ol) * 2) var(--done-ol-c);
+  paint-order: stroke fill;
   transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.done-underline {
+  box-shadow: 0 0 0 var(--done-ol) var(--done-ol-c);
 }
 .done-word[data-leaping="true"] .done-lift {
   transform: translateY(-0.05em);
@@ -934,9 +960,10 @@ body {
 }
 
 /* ==================================================================
-   App Dashboard cards (components/app-ui/dashboard-cards.tsx): the three
-   analytics cards and the Weekly Flow chart, values from the app's
-   settings.css / index.css (test-branch), at the app's real size.
+   App Dashboard cards (components/app-ui/dashboard-cards.tsx, built from
+   analytics-card.tsx + weekly-flow.tsx): the three analytics cards and the
+   Weekly Flow chart, values from the app's settings.css / index.css
+   (main, Dec 2026), at the app's real size.
 
    In the app these sit in the Dashboard's 492px-wide main column (720px
    window - 180px sidebar - 2x24px padding): 86px cards 16px apart, and the
@@ -965,10 +992,6 @@ body {
   --ad-stroke: #E4E4E7;
   --ad-blue: #35A6F1;
   --ad-blue-grad: #A8DCFF;
-  --ad-teal: #10BCAC;
-  --ad-teal-sub: #0C8C80;
-  --ad-streak: #F28936;
-  --ad-streak-sub: #9E5F2E;
   --ad-inter: var(--font-inter), "Inter", sans-serif;
   --ad-pixel: var(--font-pixelify), "Pixelify Sans", sans-serif;
   --ad-num: "Pixeloid Sans", var(--font-pixelify), monospace;
@@ -995,38 +1018,46 @@ body {
   border: 1px solid var(--ad-stroke); border-radius: calc(8 * var(--u)); overflow: hidden;
   box-shadow: var(--ad-lift);
 }
-.dc-card-focus { background: linear-gradient(180deg, #FFFFFF 0%, #99F6E4 100%); }
-.dc-card-streak { background: linear-gradient(180deg, #FFF 0%, #FFBE8A 100%); }
-.dc-card-companion { background: linear-gradient(180deg, #FFF 0%, #ECFEA9 100%); }
-.dc-card-title {
-  width: calc(100% - 30 * var(--u)); font: 600 calc(11 * var(--u))/1.2 var(--ad-inter); color: var(--ad-gray-light);
+.dc-card {
+  /* Inactive look (the app's default); each .dc-tone-* below swaps these */
+  --tone-bg: hsl(0deg 0% 70%);
+  --tone-title: var(--ad-gray-light);
+  --tone-sub: var(--ad-gray-light);
+  --tone-badge: #5F5F5F 0%, #5F5F5F 10%, #D9D9D9 72%, #ECECEC 88%;
+  --tone-glow: rgb(0 0 0 / 0.15);
+  background: linear-gradient(180deg, #FFFFFF 0%, var(--tone-bg) 100%);
 }
-.dc-card-focus .dc-card-title { color: var(--ad-teal); }
-.dc-card-streak .dc-card-title { color: var(--ad-streak); }
+/* The app's card states: settings.css #today-focus-card / #streak-card /
+   #top-companion-card, with the --text-* / --subtext-* colours from index.css. */
+.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10BCAC; --tone-sub: #0C8C80; --tone-badge: #13D3C2 0%, #89E9E1 35%, #C4F4F0 60%, #E1F9F7 80%; --tone-glow: rgb(19 211 194 / 0.25); }
+.dc-tone-focus-below { --tone-bg: #A8DCFF; --tone-title: #35A6F1; --tone-sub: #3D6E8F; --tone-badge: #35A6F1 0%, #68BCF5 35%, #9AD2F8 60%, #CDE9FB 80%; --tone-glow: rgb(53 166 241 / 0.25); }
+.dc-tone-streak-active { --tone-bg: #FFBE8A; --tone-title: #F28936; --tone-sub: #9E5F2E; --tone-badge: #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%; --tone-glow: rgb(158 95 46 / 0.25); }
+.dc-tone-streak-best { --tone-bg: #FFD670; --tone-title: #E59D10; --tone-sub: #997733; --tone-badge: #F1B337 0%, #F8D99B 55%, #FBECCD 60%, #FDF5E6 80%; --tone-glow: rgb(153 119 51 / 0.25); }
+.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #9FC610; --tone-sub: #839933; --tone-badge: #B7E510 0%, #E4F89B 35%, #F2FCCD 60%, #F8FDE6 80%; --tone-glow: rgb(131 153 51 / 0.25); }
+.dc-tone-companion-ginger { --tone-bg: #FEE1A9; --tone-title: #EEA311; --tone-sub: #967940; --tone-badge: #F1B137 0%, #F8D89B 35%, #FBEBCD 60%, #FDF5E6 80%; --tone-glow: rgb(150 121 64 / 0.25); }
+.dc-tone-companion-void { --tone-bg: #E0A9FE; --tone-title: #AF37F1; --tone-sub: #8F4CB3; --tone-badge: #AF37F1 0%, #D79BF8 35%, #EBCDFC 60%, #F5E6FD 80%; --tone-glow: rgb(143 76 179 / 0.25); }
+.dc-card-title {
+  width: calc(100% - 30 * var(--u)); font: 600 calc(11 * var(--u))/1.2 var(--ad-inter); color: var(--tone-title);
+}
+/* A 24px badge with a 16px icon area: the app's 32x32 pixel-art SVGs at half size */
 .dc-icon {
   position: absolute; right: calc(12 * var(--u)); top: calc(12 * var(--u));
-  width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: calc(4 * var(--u)); border-radius: calc(6 * var(--u));
+  width: calc(24 * var(--u)); height: calc(24 * var(--u)); padding: calc(4 * var(--u)); border-radius: calc(6 * var(--u));
   display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #5F5F5F 0%, #5F5F5F 10%, #D9D9D9 72%, #ECECEC 88%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(0 0 0 / 0.15);
+  background: radial-gradient(circle calc(22 * var(--u)) at center, var(--tone-badge), #FFFFFF 100%);
+  box-shadow: 0 1px calc(4 * var(--u)) 0 var(--tone-glow);
 }
-.dc-card-companion .dc-icon { background: rgb(255 255 255 / 0.5); box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(0 0 0 / 0.1); }
-.dc-icon-focus {
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #13D3C2 0%, #89E9E1 35%, #C4F4F0 60%, #E1F9F7 80%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(19 211 194 / 0.25);
-}
-.dc-icon-streak {
-  background: radial-gradient(circle calc(20 * var(--u)) at center, #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%, #FFFFFF 100%);
-  box-shadow: 0 1px calc(4 * var(--u)) 0 rgb(158 95 46 / 0.25);
-}
-.dc-icon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.dc-icon img { width: 100%; height: 100%; object-fit: contain; }
 .dc-card-body { display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); line-height: 1; }
-.dc-value { display: flex; align-items: center; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
-.dc-value > span { display: inline-flex; align-items: center; line-height: 1; }
-.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); text-shadow: 0 0 calc(1.15 * var(--u)) currentColor; }
-.dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--ad-gray-light); white-space: nowrap; }
-.dc-card-focus .dc-sub { color: var(--ad-teal-sub); }
-.dc-card-streak .dc-sub { color: var(--ad-streak-sub); }
+/* Pixel value row. Pixeloid digits (20u) and Pixelify letters (24u) both stand
+   16u tall, but the letters' bottom pixel row sits 1u below the baseline and
+   the digits' sits on it. So everything shares one baseline and the digits drop
+   1u, putting both on the same top and bottom rows ("1h 52m", "7 days").
+   The digits keep the app's text-shadow, which makes them as heavy as there. */
+.dc-value { display: flex; align-items: baseline; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
+.dc-value > span { display: inline-flex; align-items: baseline; line-height: 1; }
+.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); translate: 0 calc(1 * var(--u)); text-shadow: 0 0 calc(1.15 * var(--u)) currentColor; }
+.dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--tone-sub); white-space: nowrap; }
 
 /* Weekly Flow */
 .dc-graph {
@@ -1187,19 +1218,21 @@ body {
 .fd-cursor-y {
   position: relative;
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
   transition: transform var(--fd-ms, 900ms) cubic-bezier(0.2, 0.4, 0.2, 1);
 }
-.fd-cursor svg { display: block; width: 22px; height: 22px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3)); transition: transform 160ms ease; transform-origin: 4px 3px; }
+/* 36px: the same arrow height as the laptop screen's pointer. The tip (the
+   hotspot) sits at (6.5, 5); the demos offset by it so the tip lands on target. */
+.fd-cursor svg { display: block; width: 36px; height: 36px; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.3)); transition: transform 160ms ease; transform-origin: 6.5px 5px; }
 .fd-cursor.is-down svg { transform: scale(0.86); }
 .fd-cursor-y::before {
   content: "";
   position: absolute;
-  left: -9px;
-  top: -10px;
-  width: 26px;
-  height: 26px;
+  left: -14.5px;
+  top: -16px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: 2px solid rgb(53 166 241 / 0.7);
   opacity: 0;
@@ -1350,6 +1383,8 @@ body {
 .at-win.is-cat.is-hover .at-time { opacity: 1; }
 .at-win.is-cat.is-hover .at-sprite { filter: blur(4px); }
 .at-win.is-timer .at-time { height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; transition: filter 250ms ease, opacity 250ms ease; }
+/* The pixel font leaves room after each glyph, so centred digits sit a little left: nudge them back. */
+.at-win.is-timer .at-digits { translate: 0.055em 0; }
 .at-win.is-timer.is-hover .at-time { filter: blur(3px); opacity: 0.45; }
 .at-win.is-cat .at-controls,
 .at-win.is-timer .at-controls {
@@ -1391,7 +1426,6 @@ body {
 .at-option.is-hot { filter: brightness(0.95); }
 .at-option.is-down, .at-btn.is-down, .at-ctl.is-down { transform: scale(0.95); }
 
-@keyframes at-idle-4 { to { background-position: -256px 0; } }
 @keyframes at-idle-5 { to { background-position: -320px 0; } }
 /* Break strips, played once (Void 7, Ginger 9, Tux 10 frames) */
 @keyframes at-strip-7 { to { background-position: -448px 0; } }
@@ -1578,7 +1612,9 @@ body {
   .cs-item:nth-child(even) { align-self: auto; translate: 0 22px; }
   .cs-tuck { left: var(--trx); top: var(--try); }
 }
-@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: 0 -6px; } }
+/* All three in a row: the third note nudged left (a share of the column gap,
+   so it never closes it) to balance its tucked note sticking out on the right */
+@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: calc(clamp(16px, 2.5vw, 32px) * -0.4) -6px; } }
 /* small tablets: the first two notes span the column, so their tucked notes would be cut off at the screen's edge */
 @media (min-width: 36rem) and (max-width: 47.99rem) { .cs-item:nth-child(-n + 2) .cs-tuck { display: none; } }
 /* two-and-one: the third note sits alone below, so its tucked note goes out to its open side */
@@ -1608,3 +1644,117 @@ body {
   clip-path: polygon(0 0, 100% 0, 97% 18%, 100% 36%, 96% 54%, 100% 72%, 97% 88%, 100% 100%, 0 100%, 3% 84%, 0 66%, 4% 48%, 0 30%, 3% 14%);
 }
 
+
+/*
+ * Desk soft landing: pixel dust puffed from under the laptop as it touches the
+ * mat (hero-section.tsx). The grains wait unseen until the hero adds
+ * .is-puffing, then each drifts out and up, shrinking, and fades. Under reduced
+ * motion the laptop never lands, so they never show.
+ */
+.desk-dust > span {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  opacity: 0;
+  translate: -50% 50%;
+}
+
+@keyframes desk-dust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk-dust.is-puffing > span {
+    animation: desk-dust 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) var(--d) both;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero laptop show (laptop-desktop, laptop-popouts, laptop-show)      */
+/* ------------------------------------------------------------------ */
+
+/* On the screen: Pawse's icon launching, the cursor, the checklist */
+
+/* The visitor paused the show: every looping animation on the screen holds still. */
+.lp-paused *, .lp-paused { animation-play-state: paused !important; }
+/* Pawse's dock icon launching (laptop-popouts): pressed, then three hops; a cat
+   is flung out at each peak (20%, 50%, 78% of 1.3s: its FLING_AT). */
+.lp-fling { animation: lp-fling 1.3s ease-out both; }
+@keyframes lp-fling {
+  0% { transform: scale(0.88); filter: brightness(0.75); animation-timing-function: ease-out; }
+  8% { transform: none; filter: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { transform: translateY(-40%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(-34%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { transform: translateY(-26%); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { transform: none; }
+}
+/* Pawse's icon catching a cat as it hops back in: a dip and a little bounce. */
+.lp-catch { animation: lp-catch 0.45s ease-out both; }
+@keyframes lp-catch {
+  0% { transform: none; }
+  30% { transform: scale(1.08, 0.82); }
+  65% { transform: translateY(-14%); }
+  100% { transform: none; }
+}
+/* Landing on its spot: a squash, then a little stretch back up. */
+.lp-land { animation: lp-land 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.2) both; }
+@keyframes lp-land {
+  0% { transform: scale(1.14, 0.8); }
+  55% { transform: scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+/* Pawse's name in the dock riding the icon's three launch hops (lp-fling: 40%,
+   34% and 26% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
+.lp-label-launch { animation: lp-label-launch 1.3s both; }
+@keyframes lp-label-launch {
+  0%, 8% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  20% { translate: -50% -2.38cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  33% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { translate: -50% -2.02cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  63% { translate: -50% 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78% { translate: -50% -1.55cqw; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  90%, 100% { translate: -50% 0; }
+}
+/* Confetti from the Submit button: bursts up and out, then tumbles down and fades. */
+.lp-confetti { opacity: 0; animation-name: lp-confetti; animation-fill-mode: both; }
+@keyframes lp-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  25% { opacity: 1; transform: translate(calc(var(--dx) * 0.7), var(--up)) rotate(calc(var(--spin) * 0.3)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) + var(--fall))) rotate(var(--spin)) rotateX(540deg); }
+}
+/* A checklist item ticking off. */
+.lp-tick { animation: lp-tick 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes lp-tick { from { transform: scale(1.6); } }
+/* The reviewer's pages scrolling by: two alike pages, so moving up by one (half
+   the stack, a % of itself, which every browser animates on the compositor)
+   loops seamlessly. Creeping while studying with the plain timer, flying in
+   the time-lapse. */
+.lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
+.lp-pages.is-fast { animation-duration: 0.3s; }
+@keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
+/* The video playing on (before Pawse, while it distracts). */
+.lp-video-progress { transform-origin: left; transform: scaleX(0.34); animation: lp-video-progress 60s linear both; }
+@keyframes lp-video-progress { from { transform: scaleX(0.34); } to { transform: scaleX(1); } }
+/* The text caret in the summary. */
+.lp-caret { animation: lp-caret 1s steps(1) infinite; }
+@keyframes lp-caret { 50% { opacity: 0; } }
+/* The next flashcard flipping in. */
+.lp-flip { animation: lp-flip 0.18s ease-out both; }
+@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+}

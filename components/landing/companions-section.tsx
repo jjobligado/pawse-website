@@ -19,8 +19,8 @@ export default function CompanionsSection() {
                     <CompanionCards />
 
                     <SectionSubtitle className="text-center text-balance">
-                        Three cats, three paces: 15, 25, or 50‑minute sessions. Pick the one
-                        that matches how you actually focus.
+                        Ginger keeps it short at 15 minutes, Tux sticks to the classic 25,
+                        and Void goes deep for 50. Pick the pace that fits how you focus.
                     </SectionSubtitle>
                 </div>
             </div>

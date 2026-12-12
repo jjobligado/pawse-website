@@ -12,6 +12,7 @@ import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 export default function Header() {
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
+    const [onFooter, setOnFooter] = useState(false);
     const [isDownloadPressed, setIsDownloadPressed] = useState(false);
     const { platform: detectedPlatform, config: platformInfo } = usePlatform();
     // The header persists across page navigations, so the scrollspy re-binds per page.
@@ -30,8 +31,8 @@ export default function Header() {
     }, []);
 
     // Scrollspy: watch EVERY homepage section (not only the linked ones) so the
-    // highlight clears while reading sections that have no nav link (Focus, Break,
-    // Progress, the hero...) instead of sticking on the last linked one.
+    // highlight clears while reading sections outside every link's range (the hero,
+    // the download banner...) instead of sticking on the last linked one.
     useEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
@@ -49,13 +50,28 @@ export default function Header() {
 
         document.querySelectorAll("main section[id]").forEach((el) => observer.observe(el));
 
-        return () => observer.disconnect();
+        // The site footer clears every highlight as soon as it fills the lower third
+        // of the screen (its top above 65% of the viewport), well before the band
+        // above would reach it, and gives it back when you scroll up past that line.
+        const footer = document.querySelector("main ~ footer");
+        const footerObserver = new IntersectionObserver(
+            ([entry]) => setOnFooter(entry.isIntersecting),
+            { rootMargin: "0px 0px -35% 0px", threshold: 0 }
+        );
+        if (footer) footerObserver.observe(footer);
+
+        return () => {
+            observer.disconnect();
+            footerObserver.disconnect();
+        };
     }, [pathname]);
 
     // "/#id" so the links also work from About / Privacy / Terms (they go back to the homepage).
-    const navLinks = [
+    // `sections`: every section the link stays highlighted for (defaults to its own id).
+    // Features is the whole tour, Meet Your Companions through the Dashboard.
+    const navLinks: { label: string; id: string; sections?: string[] }[] = [
         { label: "How It Works", id: "how-it-works" },
-        { label: "Features", id: "companions" },
+        { label: "Features", id: "companions", sections: ["companions", "focus", "break", "progress"] },
         { label: "Coming Soon", id: "coming-soon" },
         { label: "FAQ", id: "faq" },
         { label: "Contact Us", id: "contact" },
@@ -93,27 +109,28 @@ export default function Header() {
                 scrolled ? "border-stroke" : "border-transparent"
             }`}
         >
-            <div className="w-full h-full flex py-2 px-6 sm:px-12 md:px-14 lg:px-20 max-w-chrome mx-auto justify-between items-center">
+            <div className="w-full h-full flex py-2 px-4 min-[360px]:px-6 sm:px-12 md:px-14 lg:px-20 max-w-chrome mx-auto justify-between items-center">
                 {/* Brand / Logo */}
                 {/* Cat + wordmark are one unit: they lift 2px together on hover; pressing settles them and dims the pair */}
                 <HomeLink className="flex items-center gap-2 sm:gap-2.5 shrink-0 rounded transition-[translate,opacity] duration-(--duration-short) ease-out motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4">
                     <Image
                         src="/images/logo.png"
-                        alt="Pawse Logo"
+                        alt=""
                         width={216}
                         height={156}
                         className="h-[17px] sm:h-[21px] w-auto object-contain [image-rendering:pixelated]"
                         priority
                     />
-                    <span className="font-pixel text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
+                    <span className="font-pixel text-xl min-[360px]:text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
                         PAWSE
                     </span>
+                    <span className="sr-only"> home</span>
                 </HomeLink>
 
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}
                 <nav aria-label="Main" className="hidden lg:flex items-center gap-7 xl:gap-9">
                     {navLinks.map((link) => {
-                        const isActive = isHome && activeSection === link.id;
+                        const isActive = isHome && !onFooter && (link.sections ?? [link.id]).includes(activeSection);
                         return (
                             <Link
                                 key={link.id}
@@ -132,6 +149,7 @@ export default function Header() {
                     })}
                 </nav>
 
+                <div className="flex items-center gap-1 min-[360px]:gap-2">
                 {/* Charcoal Download Button: a plain <a>, not next/link (Link prefetches its href as a page; installers are files) */}
                 <a
                     suppressHydrationWarning
@@ -151,6 +169,39 @@ export default function Header() {
                         Download
                     </span>
                 </a>
+
+                {/* Phones and tablets: the section links, in a native popover (closes on outside click and Escape) */}
+                <button
+                    type="button"
+                    popoverTarget="site-menu"
+                    aria-label="Menu"
+                    className="lg:hidden flex items-center justify-center w-10 h-10 rounded-control text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                </button>
+                <nav
+                    id="site-menu"
+                    popover="auto"
+                    aria-label="Main"
+                    className="lg:hidden fixed inset-auto top-[68px] right-3 m-0 w-[min(260px,calc(100vw_-_24px))] rounded-card border-2 border-stroke bg-white p-1.5 shadow-elevated"
+                >
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.id}
+                            href={`/#${link.id}`}
+                            onClick={(e) => {
+                                e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+                                handleNavClick(e, link.id);
+                            }}
+                            className="block rounded-control px-3 py-3 text-sm font-medium text-ink hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        >
+                            {link.label}
+                        </Link>
+                    ))}
+                </nav>
+                </div>
             </div>
         </header>
     );

@@ -18,15 +18,15 @@ export type TimerMode = "default" | "cat" | "timer";
 /** Named parts the demo can point at (data-part) and highlight. */
 export type TimerPart = "resize" | "cat-only" | "timer-only" | "restore";
 
-// The idle strips (64px frames): Tux has 4 frames over 0.6s, Ginger and Void 5 over 0.75s
-const IDLE: Record<TimerCat, { frames: 4 | 5; seconds: number }> = {
-    tux: { frames: 4, seconds: 0.6 },
+// The idle strips (64px frames): Tux has 5 frames over 0.6s, Ginger and Void 5 over 0.75s (app timings)
+const IDLE: Record<TimerCat, { frames: 5; seconds: number }> = {
+    tux: { frames: 5, seconds: 0.6 },
     ginger: { frames: 5, seconds: 0.75 },
     void: { frames: 5, seconds: 0.75 },
 };
 
 // The break strips (64px frames), played once when the cat is clicked: Tux grooms,
-// Ginger does zoomies, Void does a shadow poof (docs/SPRITES.md)
+// Ginger does zoomies, Void gets petted (docs/SPRITES.md)
 const BREAK: Record<TimerCat, 7 | 9 | 10> = { tux: 10, ginger: 9, void: 7 };
 /** How long one break animation lasts. */
 export const BREAK_FRAME_MS = 130;

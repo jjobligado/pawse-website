@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { OsIcon } from "./download-options";
 
 export type FaqCategory = "basics" | "setup" | "sessions";
 
@@ -18,69 +17,59 @@ export const FAQ_GROUPS: readonly { id: FaqCategory; label: string }[] = [
     { id: "sessions", label: "Using PAWSE" },
 ];
 
+const CODE = "whitespace-nowrap rounded bg-control-track px-1.5 py-0.5 text-xs text-ink";
+
 const PLATFORM_WARNINGS = [
     {
-        os: "windows" as const,
         name: "Windows",
         steps: (
             <>
-                If you see &ldquo;Windows protected your PC,&rdquo; select{" "}
+                When you see &ldquo;Windows protected your PC,&rdquo; select{" "}
                 <em>More info</em>, then <em>Run anyway</em>.
             </>
         ),
     },
     {
-        os: "mac" as const,
         name: "macOS",
         steps: (
             <>
-                If PAWSE won&apos;t open, go to{" "}
+                Open PAWSE once. When it&apos;s blocked, go to{" "}
                 <em>System Settings → Privacy &amp; Security</em> and select{" "}
                 <em>Open Anyway</em>.
             </>
         ),
     },
     {
-        os: "linux" as const,
         name: "Linux",
         steps: (
             <>
-                For the AppImage, allow executing in <em>Properties</em> (or{" "}
-                <code className="rounded bg-control-track px-1.5 py-0.5 text-xs text-ink">
-                    chmod +x
-                </code>
-                ). On Ubuntu or Debian, install the{" "}
-                <code className="rounded bg-control-track px-1.5 py-0.5 text-xs text-ink">
-                    .deb
-                </code>{" "}
-                package directly.
+                Allow the AppImage to run as a program in <em>Properties</em> (or use{" "}
+                <code className={CODE}>chmod +x</code>). On Ubuntu or Debian, install the{" "}
+                <code className={CODE}>.deb</code> package instead.
             </>
         ),
     },
-] as const;
-
-const PLATFORM_CHIPS = [
-    { os: "windows" as const, label: "Windows 10 & 11" },
-    { os: "mac" as const, label: "macOS (Apple Silicon & Intel)" },
-    { os: "linux" as const, label: "Linux (.AppImage & .deb)" },
 ] as const;
 
 /*
  * Answers use only product facts confirmed by the team (Nov 2026). Update this
  * list when anything changes (pricing, code signing, accounts, platforms).
  * Keep "plain" aligned with "answer" for search engines.
+ *
+ * Tone: helpful and polite, but short. Lead with the answer, then the one
+ * detail the reader needs next.
  */
 export const FAQS: readonly FaqItem[] = [
     {
         id: "pomodoro",
         category: "basics",
         question: "What is the Pomodoro Technique?",
-        plain: "It's a simple way to work: focus for a set amount of time, then take a short break, and repeat. PAWSE times each round for you and gives you a companion to focus with.",
+        plain: "It's a time management method where you work in focused rounds, usually 25 minutes long, with a short break after each one. PAWSE times each round for you.",
         answer: (
             <>
-                It&apos;s a simple way to work: focus for a set amount of time, then take
-                a short break, and repeat. PAWSE times each round for you and gives you a
-                companion to focus with.
+                It&apos;s a time management method where you work in focused rounds,
+                usually 25 minutes long, with a short break after each one. PAWSE times
+                each round for you.
             </>
         ),
     },
@@ -88,63 +77,38 @@ export const FAQS: readonly FaqItem[] = [
         id: "free",
         category: "basics",
         question: "Is PAWSE free?",
-        plain: "Yes. PAWSE is free to download.",
-        answer: <>Yes. PAWSE is free to download.</>,
+        plain: "Yes, PAWSE is free to download.",
+        answer: <>Yes, PAWSE is free to download.</>,
     },
     {
         id: "platforms",
         category: "basics",
-        question: "Which platforms does PAWSE support?",
-        plain: "PAWSE is available for Windows, macOS, and Linux (.AppImage and .deb).",
+        question: "What operating systems does PAWSE support?",
+        plain: "PAWSE is available for Windows 10 and 11, macOS (Apple Silicon and Intel), and Linux (.AppImage and .deb).",
         answer: (
             <>
-                <p>PAWSE runs natively on Windows, macOS, and Linux desktops.</p>
-                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Supported operating systems">
-                    {PLATFORM_CHIPS.map((chip) => (
-                        <li
-                            key={chip.label}
-                            className="inline-flex items-center gap-1.5 rounded-chip border border-stroke bg-white px-2.5 py-1 text-xs font-medium text-ink"
-                        >
-                            <span className="text-[#1A6CA3]">
-                                <OsIcon os={chip.os} />
-                            </span>
-                            <span>{chip.label}</span>
-                        </li>
-                    ))}
-                </ul>
+                PAWSE is available for Windows 10 and 11, macOS (Apple Silicon and
+                Intel), and Linux (.AppImage and .deb).
             </>
         ),
     },
     {
         id: "install-warning",
         category: "setup",
-        question: "Why does my computer show a warning when I install PAWSE?",
-        plain: "PAWSE isn't code-signed yet, so your system may show a security warning the first time you open it. Only download PAWSE from the official website. On Windows, select More info, then Run anyway. On macOS, go to System Settings, Privacy & Security, and select Open Anyway. On Linux, make the AppImage executable before opening it, or install the .deb package on Ubuntu or Debian.",
+        question: "Why do I see a security warning?",
+        plain: "PAWSE isn't verified (code-signed) yet, so your computer may show a warning the first time you open it. For your safety, please download PAWSE only from this website. Windows: when you see \"Windows protected your PC,\" select More info, then Run anyway. macOS: open PAWSE once; when it's blocked, go to System Settings, Privacy & Security, and select Open Anyway. Linux: allow the AppImage to run as a program in Properties (or use chmod +x), or install the .deb package on Ubuntu or Debian.",
         answer: (
             <>
                 <p>
-                    PAWSE isn&apos;t code-signed yet, so your system may show a security
-                    warning the first time you open it. Only download PAWSE from this
-                    website.
+                    PAWSE isn&apos;t verified (code-signed) yet, so your computer may show a
+                    warning the first time you open it. For your safety, please download
+                    PAWSE only from this website. Here&apos;s how to continue:
                 </p>
-                <ul className="mt-3 flex flex-col gap-2">
+                <ul className="mt-3 flex flex-col gap-2 list-disc pl-5 marker:text-ink-soft">
                     {PLATFORM_WARNINGS.map((item) => (
-                        <li
-                            key={item.os}
-                            className="flex items-start gap-3 rounded-control border border-stroke bg-white px-3.5 py-2.5 text-body-sm"
-                        >
-                            <span
-                                aria-hidden="true"
-                                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-chip bg-[#EAF5FD] text-[#1A6CA3]"
-                            >
-                                <OsIcon os={item.os} />
-                            </span>
-                            <div>
-                                <strong className="font-semibold text-ink">
-                                    {item.name}:
-                                </strong>{" "}
-                                {item.steps}
-                            </div>
+                        <li key={item.name}>
+                            <strong className="font-semibold text-ink">{item.name}:</strong>{" "}
+                            {item.steps}
                         </li>
                     ))}
                 </ul>
@@ -155,23 +119,23 @@ export const FAQS: readonly FaqItem[] = [
         id: "account",
         category: "setup",
         question: "Do I need an account?",
-        plain: "No. Download it, open it, and start a session. Optional profiles for backing up your progress are coming soon.",
+        plain: "No, PAWSE does not require an account. However, an option to create one is coming soon.",
         answer: (
             <>
-                No. Download it, open it, and start a session. Optional profiles for
-                backing up your progress are coming soon.
+                No, PAWSE does not require an account. However, an option to create one
+                is coming soon.
             </>
         ),
     },
     {
         id: "offline",
         category: "setup",
-        question: "Does PAWSE work offline? Where is my data stored?",
-        plain: "Yes, PAWSE works offline. Your sessions and stats are stored locally on your device.",
+        question: "Does PAWSE work offline?",
+        plain: "Yes, PAWSE works offline. Your sessions and stats are saved on your computer, not online.",
         answer: (
             <>
-                Yes, PAWSE works offline. Your sessions and stats are stored locally on
-                your device.
+                Yes, PAWSE works offline. Your sessions and stats are saved on your
+                computer, not online.
             </>
         ),
     },
@@ -179,36 +143,38 @@ export const FAQS: readonly FaqItem[] = [
         id: "session-length",
         category: "sessions",
         question: "Can I change the session length?",
-        plain: "Each companion has its own pace: Ginger runs 15-minute sessions, Tux 25, and Void 50. Custom focus and break durations are coming soon.",
+        plain: "Not yet. For now, each companion has its own session length: Ginger is 15 minutes, Tux is 25, and Void is 50. Custom session lengths are coming soon.",
         answer: (
             <>
-                Each companion has its own pace: Ginger runs 15-minute sessions, Tux 25,
-                and Void 50. Custom focus and break durations are coming soon.
+                Not yet. For now, each companion has its own session length: Ginger is 15
+                minutes, Tux is 25, and Void is 50. Custom session lengths are coming
+                soon.
             </>
         ),
     },
     {
         id: "notifications",
         category: "sessions",
-        question: "Will PAWSE let me know when a session ends?",
-        plain: "Yes. PAWSE plays a sound and shows a notification when a session ends.",
-        answer: <>Yes. PAWSE plays a sound and shows a notification when a session ends.</>,
+        question: "Will PAWSE tell me when a session ends?",
+        plain: "Yes, PAWSE plays a sound and shows a notification when each session ends.",
+        answer: <>Yes, PAWSE plays a sound and shows a notification when each session ends.</>,
     },
     {
         id: "feedback",
         category: "sessions",
         question: "How do I report a bug or suggest a feature?",
-        plain: "Send us a message through the contact form below and mention Bug or Feature in the subject line.",
+        plain: "We'd love to hear from you. Please use the contact form below and include \"Bug\" or \"Feature\" in the subject so we can find it quickly.",
         answer: (
             <>
-                Send us a message through the{" "}
+                We&apos;d love to hear from you. Please use the{" "}
                 <a
                     href="#contact"
                     className="font-medium text-ink link-underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
                 >
                     contact form below
                 </a>{" "}
-                and mention <em>Bug</em> or <em>Feature</em> in the subject line.
+                and include &ldquo;Bug&rdquo; or &ldquo;Feature&rdquo; in the subject so we
+                can find it quickly.
             </>
         ),
     },

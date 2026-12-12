@@ -2,6 +2,7 @@ import PawTrail from "@/components/landing/paw-trail";
 import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site-config";
 import HeroSection from "@/components/landing/hero-section";
+import SkipIntro from "@/components/landing/skip-intro";
 import HowItWorksSection from "@/components/landing/how-it-works-section";
 import CompanionsSection from "@/components/landing/companions-section";
 import FocusSection from "@/components/landing/focus-section";
@@ -32,6 +33,7 @@ export default function HomePage() {
         <div className="w-full flex flex-col bg-white overflow-x-clip">
             <StructuredData />
             <HeroSection />
+            <SkipIntro />
             <HowItWorksSection />
             {/* The feature tour: two cats walk in from the screen's edges, down the sides, and off again at the end of Progress */}
             <div className="relative">
