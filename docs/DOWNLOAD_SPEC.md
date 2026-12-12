@@ -34,7 +34,7 @@ Beneath the primary pill CTA button, the secondary meta-row provides cross-platf
   - Supports click-outside dismissal (`mousedown`), `Escape` key dismissal (`keydown`), and `WCAG 2.1 SC 2.4.3` keyboard focus compliance (`visible` / `invisible` visibility toggling so closed menu links are excluded from the `Tab` order).
   - The Hero Copy container uses `relative z-30` so the open popover cleanly floats above the App Visuals Showcase (`z-10`) below it.
 - **Mobile Behavior (`mobile`)**:
-  - Replaces the dropdown trigger with plain non-interactive text (`"PAWSE is built for Windows, Mac & Linux"`) so mobile visitors are not prompted to download desktop binaries onto a phone or tablet.
+- Replaces the dropdown trigger with plain non-interactive text (`"PAWSE is built for Windows, Mac & Linux"`) so mobile visitors are not prompted to download desktop binaries onto a phone or tablet.
 - **UI/UX & Optical Symmetry Standards**:
   - `Other platforms ▾` uses no text underline; its trailing chevron (`▾`) is the non-color signifier (`WCAG 1.4.1`). The earlier `View on GitHub →` link was removed (PAWSE is not open source); "Free to download" now lives in the hero subtitle.
   - The chevron is a `16×16` (`viewBox="0 0 24 24"`) icon (`points="6 9 12 15 18 9"`) with `gap-1` (`4px`) spacing to its label.
