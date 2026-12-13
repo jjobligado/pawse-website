@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeLink from "@/components/home-link";
+import MotionSwitch from "@/components/motion-switch";
 import { usePathname, useRouter } from "next/navigation";
 import { usePlatform } from "@/hooks/use-platform";
 import { smoothScrollTo } from "@/lib/smooth-scroll";
@@ -128,7 +129,7 @@ export default function Header() {
                 </HomeLink>
 
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}
-                <nav aria-label="Main" className="hidden lg:flex items-center gap-7 xl:gap-9">
+                <nav aria-label="Main" className="hidden lg:flex items-center gap-5 xl:gap-9">
                     {navLinks.map((link) => {
                         const isActive = isHome && !onFooter && (link.sections ?? [link.id]).includes(activeSection);
                         return (
@@ -149,7 +150,10 @@ export default function Header() {
                     })}
                 </nav>
 
-                <div className="flex items-center gap-1 min-[360px]:gap-2">
+                <div className="flex items-center gap-1 min-[360px]:gap-2 lg:gap-4">
+                {/* Quiet on purpose, so Download stays the one button. Phones and tablets have it in the menu. */}
+                <MotionSwitch className="max-lg:hidden rounded-sm text-[13px] text-muted hover:text-black focus-visible:ring-offset-4 max-xl:text-[11px] max-xl:leading-[1.15] max-xl:text-right" labelClassName="max-xl:w-11 max-xl:whitespace-normal" />
+
                 {/* Charcoal Download Button: a plain <a>, not next/link (Link prefetches its href as a page; installers are files) */}
                 <a
                     suppressHydrationWarning
@@ -200,6 +204,7 @@ export default function Header() {
                             {link.label}
                         </Link>
                     ))}
+                    <MotionSwitch className="w-full justify-between mt-1.5 border-t-2 border-stroke px-3 pt-4 pb-3 text-sm font-medium text-ink" />
                 </nav>
                 </div>
             </div>

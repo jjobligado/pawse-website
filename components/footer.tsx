@@ -1,7 +1,6 @@
 "use client";
 
 import { FooterLink } from "@/components/footer-controls";
-import FooterMotionToggle from "@/components/footer-motion-toggle";
 import { WindowSky, useSkyPhase } from "@/components/landing/hero-scene";
 import PixelWordmark from "@/components/pixel-wordmark";
 import { rectPath } from "@/lib/pixel-path";
@@ -208,7 +207,6 @@ export default function Footer() {
                     <p className="text-caption text-ink-soft">
                         © 2026 PAWSE · Built by meowskrrt. All rights reserved.
                     </p>
-                    <FooterMotionToggle />
                 </div>
             </div>
         </footer>
