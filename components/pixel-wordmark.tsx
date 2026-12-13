@@ -353,7 +353,8 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
             const cols = sampled.reduce((sum, g) => sum + g.gCols, 0) + gapCols * (sampled.length - 1);
             // Leave 0.25 col on the left for the outer contour and 1 col/row on the right/bottom for the drop shadow
             step = width / (cols + 1.25);
-            yOffset = Math.max(0, height - (rows + 1) * step);
+            // Raised by the outline's width, so the line under the letters stays on the plank.
+            yOffset = Math.max(0, height - (rows + 1) * step) - Math.max(1, Math.round(step * 0.14));
             bleedTop = Math.round(height * BLEED_TOP);
             bleedBottom = Math.round(height * BLEED_BOTTOM);
 
@@ -442,7 +443,7 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
             // still jump up from behind the wood they stand on.
             ctx.save();
             ctx.beginPath();
-            ctx.rect(0, 0, width, bleedTop + height + Math.max(1, Math.round(step * 0.14)));
+            ctx.rect(0, 0, width, bleedTop + height);
             ctx.clip();
 
             // 1. Letters: 1-cell drop shadow, outer pixel contour, bright face, and top highlight
