@@ -438,6 +438,12 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
             ctx.clearRect(0, 0, width, height + bleedTop + bleedBottom);
             ctx.globalAlpha = 1;
             const palette = paletteRef.current;
+            // Nothing shows below the ground (and its outline), so the letters
+            // still jump up from behind the wood they stand on.
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, width, bleedTop + height + Math.max(1, Math.round(step * 0.14)));
+            ctx.clip();
 
             // 1. Letters: 1-cell drop shadow, outer pixel contour, bright face, and top highlight
             const drops = letters.map((_, i) => entranceOffset(i, now, reduced));
@@ -465,7 +471,9 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
                     shade.rect(Math.round(x0 + step), sy0, Math.round(x1 + step) - Math.round(x0 + step), sy1 - sy0);
 
                     const y0 = Math.round(rowY(cell.row) + letterY);
-                    const y1 = Math.round(rowY(cell.row + 1) + letterY);
+                    // The foot row is one pixel taller, so the colour reaches the
+                    // ground where the shadow ends.
+                    const y1 = Math.round(rowY(cell.row + (cell.row === rows - 1 ? 2 : 1)) + letterY);
                     const h = y1 - y0;
                     face.rect(x0, y0, w, h);
                     if (cell.top) {
@@ -511,6 +519,7 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
                 ctx.fillStyle = p.color;
                 ctx.fillRect(Math.round(x - p.size / 2), Math.round(y - p.size / 2), Math.round(p.size), Math.round(p.size));
             }
+            ctx.restore();
             ctx.globalAlpha = 1;
         };
 
