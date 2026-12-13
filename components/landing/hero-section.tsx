@@ -85,8 +85,6 @@ const DESK_PITCH_FROM = 76;
 const DESK_PITCH_TO = 68;
 const WINDOW_LAG = 0.3;
 
-/** How much of the skyline's height stands above the laptop's lid at rest. */
-const TOWN_PEEK = 0.6;
 /** --cam as a multiple of the laptop's width (keep in step with the section's --cam). */
 const CAM_PER_WIDTH = 2.4;
 /**
@@ -512,14 +510,6 @@ export default function HeroSection() {
                 setPitch(`${pitchTo}deg`);
                 const rect = laptop.getBoundingClientRect();
 
-                // Raise the town until the top of the skyline (TOWN_PEEK of its height)
-                // stands above the laptop's lid instead of behind it.
-                const glass = glassRef.current?.getBoundingClientRect();
-                const skyline = glassRef.current?.querySelector("[data-skyline]")?.getBoundingClientRect();
-                if (section && glass && skyline) {
-                    const lift = Math.max(glass.bottom - rect.top - skyline.height * (1 - TOWN_PEEK), 0);
-                    section.style.setProperty("--town-lift", `${lift.toFixed(1)}px`);
-                }
                 const edgeBottom = edge ? edge.getBoundingClientRect().bottom + window.scrollY : 0;
                 const deskRect = desk?.getBoundingClientRect();
                 const footprint = laptopShadowRef.current?.getBoundingClientRect();
@@ -875,10 +865,11 @@ export default function HeroSection() {
                           shadow, a mid one, and a long soft one falling down the wall), so
                           it sits on the wall instead of looking pasted on.
                         */}
-                        <div ref={glassRef} className="relative col-start-1 row-start-2 sm:row-start-1 overflow-hidden rounded-[6px] sm:rounded-[9px] lg:rounded-[12px] shadow-[0_1px_2px_rgb(40_20_10/0.14),0_6px_12px_-6px_rgb(40_20_10/0.22),0_28px_48px_-24px_rgb(40_20_10/0.42)]">
-                            {/* The town is raised so its rooftops show above the laptop's lid (--town-lift is
-                                measured; the fallback is a close guess for the first paint) */}
-                            <WindowSky lift="var(--town-lift, max(0px, calc(var(--lw) * var(--ov) * 0.68 - 40px)))" />
+                        <div ref={glassRef} className="[--town-cut:26.4px] sm:[--town-cut:35.2px] lg:[--town-cut:44px] [--town-lift:max(0px,calc(var(--lw)*var(--ov)_-_var(--sill)_-_var(--town-cut)))] relative col-start-1 row-start-2 sm:row-start-1 overflow-hidden rounded-[6px] sm:rounded-[9px] lg:rounded-[12px] shadow-[0_1px_2px_rgb(40_20_10/0.14),0_6px_12px_-6px_rgb(40_20_10/0.22),0_28px_48px_-24px_rgb(40_20_10/0.42)]">
+                            {/* The town is raised so its rooftops show above the laptop's lid: the lid's
+                                overlap of the glass, less 40% of the skyline (--town-cut, 22 units).
+                                All CSS, so it is right from the first frame and never jumps. */}
+                            <WindowSky lift="var(--town-lift)" />
                             <WindowFrame />
                         </div>
 

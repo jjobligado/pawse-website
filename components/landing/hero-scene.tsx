@@ -428,7 +428,7 @@ const sink = (x: number) => (x <= 0 ? 0 : x < SINK_EASE ? (x * x) / (2 * SINK_EA
  * faster or slower than the scroll (early: 1.5x at the middle, 0.5x at the
  * edges; late: 0.7x to 1.6x). Steeper curves made the sky skid on fast scrolls.
  */
-function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
+function useWindowLook(ref: React.RefObject<HTMLDivElement | null>, fromRest: boolean) {
     useEffect(() => {
         const el = ref.current;
         if (!el || isLite() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -439,6 +439,9 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         let visible = false;
         let look = 0;
         let lag = 0;
+        // The look the page loaded with, counted as zero (the hero's window only):
+        // the view would otherwise jump by it as soon as the scroll script starts.
+        let rest: number | null = null;
         const layers = Array.from(el.querySelectorAll<HTMLElement>("[data-depth]"), (node) => ({
             node,
             d: Number(node.dataset.depth),
@@ -474,7 +477,9 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
             const rect = el.getBoundingClientRect();
             const half = window.innerHeight / 2;
             // -1 just below the screen, 0 centred, 1 just above it
-            look = Math.min(1, Math.max(-1, (half - (rect.top + rect.height / 2)) / (half + rect.height / 2)));
+            const raw = (half - (rect.top + rect.height / 2)) / (half + rect.height / 2);
+            rest ??= fromRest && window.scrollY < 8 ? raw : 0;
+            look = Math.min(1, Math.max(-1, raw - rest));
             const out = 1 - (1 - Math.abs(look)) ** 2;
             shiftLayers("even", look);
             shiftLayers("early", 0.5 * look + 0.5 * Math.sign(look) * out);
@@ -511,16 +516,21 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
         // jittered against the window, most near the edges, where the window moves fastest).
         const unsubscribe = onSmoothScroll(() => queueMicrotask(apply));
         window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule);
+        // A resize moves the window's resting place: take it again
+        const resize = () => {
+            rest = null;
+            schedule();
+        };
+        window.addEventListener("resize", resize);
         return () => {
             unsubscribe();
             observer.disconnect();
             window.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
+            window.removeEventListener("resize", resize);
             if (frame) cancelAnimationFrame(frame);
             if (lagFrame) cancelAnimationFrame(lagFrame);
         };
-    }, [ref]);
+    }, [ref, fromRest]);
 }
 
 /*
@@ -529,6 +539,8 @@ function useWindowLook(ref: React.RefObject<HTMLDivElement | null>) {
  * of the glass (the hero raises the town clear of the laptop).
  */
 const SKYLINE_DEPTH: Record<TownRow, number> = { back: 7, mid: 5.5, front: 4 };
+/** How far each row rises as the page loads (hero-town-rise, globals.css). */
+const SKYLINE_RISE: Record<TownRow, string> = { back: "10px", mid: "16px", front: "22px" };
 
 /** Where the front row's window grid starts, down the drawing: every roof there is a whole floor apart. */
 const GRID_Y = (SKYLINE_ROWS - ROWS.front.base + ROOF_GAP) % CELL_H;
@@ -543,7 +555,7 @@ function SkylineLayer({ row }: { row: TownRow }) {
             <div
                 data-skyline
                 className="absolute inset-x-0 h-[calc(var(--u)*22)] [--u:3px] sm:[--u:4px] lg:[--u:5px]"
-                style={{ bottom: `calc(var(--sky-lift, 0px) * ${ROWS[row].lift})` }}
+                style={{ bottom: `calc(var(--sky-lift, 0px) * ${ROWS[row].lift})`, "--rise": SKYLINE_RISE[row] } as React.CSSProperties}
             >
                 <svg
                     viewBox={`0 0 ${TOWN_COLS} ${TOWN_ROWS}`}
@@ -604,13 +616,13 @@ export function WindowSky({
     entrance = true,
     lift,
 }: {
-    /** Play the load-in settle (hero only; scenes further down skip it). */
+    /** Play the load-in entrance and hold still until the page scrolls (hero only). */
     entrance?: boolean;
     /** How far to raise the skyline off the bottom of the glass (a CSS length), e.g. clear of the laptop. */
     lift?: string;
 }) {
     const ref = useRef<HTMLDivElement>(null);
-    useWindowLook(ref);
+    useWindowLook(ref, entrance);
     return (
         <div
             ref={ref}
