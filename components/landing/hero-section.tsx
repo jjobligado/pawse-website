@@ -97,6 +97,14 @@ const DECK_FACE_PER_WIDTH = 8 / 720;
 const SHADOW_LIP_PER_WIDTH = 10 / 720;
 /** How far (px) below the first screen the desk starts, so none of it shows before scrolling. */
 const DESK_HIDDEN_MARGIN = 8;
+/**
+ * How far back from the desk's front the mat lies (× the laptop's width, along the
+ * desk top), leaving bare wood in front of it. The laptop lands on the mat, so the
+ * desk starts lower by what that depth covers on screen at the landed angle
+ * (MAT_BACK_SEEN), and the laptop sits further back with it.
+ */
+const MAT_BACK = 0.16;
+const MAT_BACK_SEEN = 0.056;
 /** How far toward the viewer (× the laptop's width, on the mat) the shadow falls when the laptop is highest. */
 const SHADOW_THROW = 0.12;
 /** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width). */
@@ -596,7 +604,7 @@ export default function HeroSection() {
                 // laptop's footprint, measured before the tilt) and in the desk's box.
                 const cast = castShadowRef.current;
                 const mat = cast?.parentElement;
-                hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop : 0;
+                hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop + rect.width * MAT_BACK : 0;
                 deskHalf = deskRect ? deskRect.height / 2 : 0;
                 deskAnchor = deskRect ? rect.bottom + land - deskRect.top : 0;
 
@@ -1211,7 +1219,13 @@ export default function HeroSection() {
             <div
                 ref={deskRef}
                 aria-hidden="true"
-                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
+                style={
+                    {
+                        "--mat-back": `calc(var(--lw) * ${MAT_BACK})`,
+                        "--mat-back-seen": `calc(var(--lw) * ${MAT_BACK_SEEN})`,
+                    } as React.CSSProperties
+                }
+                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02_+_var(--mat-back-seen))] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
             >
                 <DeskLightFilters />
                 {/* Desk top */}
@@ -1236,11 +1250,11 @@ export default function HeroSection() {
                   lighter at the top and darker toward the desk, under a lit rim.
                   One element, so the sides and rounded corners always join.
                 */}
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
-                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
+                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw, less --mat-back, in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525)" surface="felt" />
+                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525 + var(--mat-back))" surface="felt" />
                     </div>
                     <div className="absolute inset-[clamp(6px,1.2cqw,16px)] rounded-[clamp(10px,2.2cqw,22px)] border-2 border-dashed border-[rgb(70_105_140/0.28)]" />
                     {/*
