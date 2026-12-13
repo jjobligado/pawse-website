@@ -6,6 +6,7 @@ import Header from "@/components/header";
 import ScrollToTop from "@/components/scroll-to-top";
 import SkyPhaseSync from "@/components/sky-phase-sync";
 import SmoothScrollProvider from "@/components/smooth-scroll-provider";
+import { KEEP_PLACE_SCRIPT } from "@/lib/keep-place";
 
 /** Everything around a public page: header, footer, scrolling and visit counting. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -26,6 +27,8 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
                 {children}
             </main>
             <Footer />
+            {/* A refresh stays in place; after the content, so the sections it looks for exist */}
+            <script dangerouslySetInnerHTML={{ __html: KEEP_PLACE_SCRIPT }} />
             <BackToTop />
             {/* Vercel Web Analytics: page views, no cookies */}
             <Analytics />
