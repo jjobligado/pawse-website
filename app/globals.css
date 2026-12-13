@@ -283,19 +283,33 @@ body {
   initial-value: 0px;
 }
 
+/*
+ * The laptop slides up from below the screen, as in the launch video. It waits
+ * until the hero has measured it (data-ready, hero-section.tsx): rising before
+ * that, the measured landing pose snapped in over it. With reduced motion none
+ * of this applies; if the script never runs, it simply fades in.
+ */
 @keyframes hero-laptop-rise {
   from {
-    opacity: 0;
-    transform: translateY(56px);
+    transform: translateY(60svh);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
-.animate-hero-laptop {
-  animation: hero-laptop-rise 0.9s var(--ease-emphasized) 0.3s both;
+@keyframes hero-laptop-fallback {
+  from {
+    opacity: 0;
+  }
+}
+
+html:is([data-motion="full"], [data-lite]) .animate-hero-laptop {
+  animation: hero-laptop-fallback 0.6s ease-out 5s both;
+}
+
+html:is([data-motion="full"], [data-lite]) #hero[data-ready] .animate-hero-laptop {
+  animation: hero-laptop-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Looping sprite strip (laptop screen): the strip slides one frame per step. */

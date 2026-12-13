@@ -810,6 +810,12 @@ export default function HeroSection() {
 
         readLand();
         apply();
+        // The laptop's entrance waits for this (globals.css): everything that
+        // shapes it has been measured once the fonts are in.
+        let ready = 0;
+        void document.fonts.ready.then(() => {
+            ready = window.requestAnimationFrame(() => sectionRef.current?.setAttribute("data-ready", ""));
+        });
         // A link to a section below ("/#faq") was aimed before the hero took its
         // final height: aim again, unless the visitor has already moved.
         const anchor = document.getElementById(window.location.hash.slice(1));
@@ -828,6 +834,7 @@ export default function HeroSection() {
             observer.disconnect();
             showObserver.disconnect();
             cancelShow();
+            window.cancelAnimationFrame(ready);
             if (reaim) window.cancelAnimationFrame(reaim);
             window.removeEventListener("scroll", handleScroll);
             window.removeEventListener("resize", handleWindowResize);
