@@ -291,6 +291,44 @@ function WindowLight({ top, surface }: { top: string; surface: "wood" | "felt" }
 const CAST_SHADOW =
     "absolute inset-0 bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] will-change-[opacity]";
 
+/**
+ * The table under the desk top, as in the launch video: a two-drawer apron on
+ * tapered legs that run down and fade into the page (there is no floor). Sizes
+ * are shares of the desk's width (cqw of this box), so it keeps its shape.
+ */
+function TableBase() {
+    return (
+        <div className="absolute inset-x-0 top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-0 [container-type:inline-size]">
+            <div className="absolute inset-x-0 top-0 h-[26cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
+                {/* Back legs first, a little darker, then the front pair */}
+                {([["back", "left", "15.8cqw"], ["back", "right", "15.8cqw"], ["front", "left", "3.1cqw"], ["front", "right", "3.1cqw"]] as const).map(([row, side, inset]) => (
+                    <div
+                        key={row + side}
+                        className={`wood-v [--wood:#7C5434] absolute top-[calc(8cqw_-_6px)] bottom-0 ${row === "back" ? "w-[7.5cqw] brightness-[0.8]" : "w-[9.2cqw]"} ${
+                            // Inside taper: the outer edge stays plumb, the inner face narrows toward the floor
+                            side === "left" ? "[clip-path:polygon(0_0,100%_0,70%_100%,0_100%)]" : "[clip-path:polygon(0_0,100%_0,100%_100%,30%_100%)]"
+                        }`}
+                        style={{ [side]: inset }}
+                    >
+                        {/* A lit bevel on the outer edge, the inner side face in shade */}
+                        <div className={`absolute inset-0 bg-[linear-gradient(90deg,rgb(255_226_196/0.3)_0_2px,rgb(30_14_4/0.42)_2px_3px,transparent_3px_74%,rgb(30_14_4/0.55)_74%_calc(74%_+_2px),rgb(30_14_4/0.3)_calc(74%_+_2px)_calc(100%_-_2px),rgb(30_14_4/0.5)_calc(100%_-_2px))] ${side === "right" ? "-scale-x-100" : ""}`} />
+                        {/* The apron's shadow */}
+                        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(30_14_4/0.6)_0,rgb(30_14_4/0.22)_34px,transparent_80px)]" />
+                    </div>
+                ))}
+                {/* Apron, with its two drawers */}
+                <div className="wood-h [--wood:#7C5434] absolute inset-x-[1.4%] top-0 h-[8cqw] shadow-[inset_0_10px_12px_-6px_rgb(30_14_4/0.55),0_6px_8px_-4px_rgb(30_14_4/0.35)]">
+                    {["left-[6.8%]", "left-[50.6%]"].map((x) => (
+                        <div key={x} className={`absolute ${x} w-[42.6%] inset-y-[15%] rounded-[4px] shadow-[inset_0_0_0_1px_rgb(30_14_4/0.42),inset_0_1px_0_rgb(255_226_196/0.18),inset_0_-3px_4px_rgb(30_14_4/0.16)]`}>
+                            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[8.5cqw] h-[max(3px,0.7cqw)] rounded-full bg-[#4E3121] shadow-[0_1px_0_rgb(255_226_196/0.3),inset_0_1px_1px_rgb(0_0_0/0.35)]" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function HeroSection() {
     const sectionRef = useRef<HTMLElement>(null);
     const laptopParallaxRef = useRef<HTMLDivElement>(null);
@@ -1188,12 +1226,7 @@ export default function HeroSection() {
                 </div>
                 {/* Front edge: highlight on top, dark underside, like the sill */}
                 <div ref={deskEdgeRef} className="wood-h [--wood:#9A6B45] absolute inset-x-0 top-full h-[clamp(10px,1.7cqw,24px)] rounded-b-[6px] shadow-[inset_0_1px_0_rgb(255_226_196/0.45),inset_0_-1px_0_rgb(30_14_4/0.5),0_2px_3px_rgb(40_20_10/0.25)]" />
-                {/* Apron with a drawer, in the desk top's shadow, fading into the page */}
-                <div className="wood-h [--wood:#7C5434] absolute inset-x-[4%] top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-[calc(var(--lw)*0.1)] shadow-[inset_0_8px_10px_-6px_rgb(30_14_4/0.55)] [mask-image:linear-gradient(180deg,#000_30%,transparent)]">
-                    <div className="absolute left-1/2 -translate-x-1/2 top-[16%] w-[32%] h-[74%] rounded-[3px] shadow-[inset_0_0_0_1px_rgb(30_14_4/0.4),inset_0_1px_0_rgb(255_226_196/0.14)]">
-                        <div className="absolute left-1/2 -translate-x-1/2 top-[20%] w-[18%] h-[clamp(3px,0.45cqw,6px)] rounded-full bg-[#4E3121] shadow-[0_1px_0_rgb(255_226_196/0.3)]" />
-                    </div>
-                </div>
+                <TableBase />
 
                 {/* The felt mat and what sits on it, centred on the desk */}
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
