@@ -1231,11 +1231,12 @@ export default function HeroSection() {
                 {/* The felt mat and what sits on it, centred on the desk */}
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
                 {/*
-                  One thick mat: its edge is its own outline dropped by --thick (in the
-                  mat's plane, so about a quarter of that on screen), then its shadow on
-                  the desk. One element, so the sides and corners always join.
+                  One thick mat: its side wall is its own outline stepped down to
+                  --thick (in the mat's plane, about a third of that on screen),
+                  lighter at the top and darker toward the desk, under a lit rim.
+                  One element, so the sides and rounded corners always join.
                 */}
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(12px,2.2cqw,28px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),0_var(--thick)_0_#C6D5E2,0_calc(var(--thick)_+_8px)_18px_-2px_rgb(40_20_10/0.3)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
