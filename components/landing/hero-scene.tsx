@@ -13,6 +13,7 @@ import { DEFAULT_SKY_PHASE, SKY_PHASES, THEMES, isSkyPhase, type SkyPhase } from
 import { onSmoothScroll } from "@/lib/smooth-scroll";
 import { rectPath } from "@/lib/pixel-path";
 import { isLite } from "@/lib/motion";
+import { PAW } from "./paw-art";
 
 type Palette = Record<string, string>;
 
@@ -22,11 +23,14 @@ export function PixelArt({
     palette,
     className,
     title,
+    smooth,
 }: {
     rows: readonly string[];
     palette: Palette;
     className?: string;
     title?: string;
+    /** Anti-alias the edges: for art drawn so small that snapping to whole pixels would drop cells. */
+    smooth?: boolean;
 }) {
     const width = rows[0].length;
     const height = rows.length;
@@ -50,7 +54,7 @@ export function PixelArt({
     return (
         <svg
             viewBox={`0 0 ${width} ${height}`}
-            shapeRendering="crispEdges"
+            shapeRendering={smooth ? "geometricPrecision" : "crispEdges"}
             className={className}
             aria-hidden={title ? undefined : true}
             role={title ? "img" : undefined}
@@ -679,21 +683,6 @@ export function WindowSky({
 }
 
 /* ------------------------------------------------------------------ */
-/* Paw prints on the glass                                             */
-/* ------------------------------------------------------------------ */
-
-export const PAW = [
-    "..T..T..",
-    ".TT..TT.",
-    "T......T",
-    "TT.PP.TT",
-    "..PPPP..",
-    ".PPPPPP.",
-    ".PPPPPP.",
-    "..PP.PP.",
-] as const;
-
-/* ------------------------------------------------------------------ */
 /* The window: a walnut French casement, opened out                    */
 /* ------------------------------------------------------------------ */
 
@@ -760,7 +749,8 @@ function CasementPanel({ side, alwaysOpen }: { side: "left" | "right"; alwaysOpe
                     >
                         <PixelArt
                             rows={PAW}
-                            palette={{ T: "rgb(255 255 255 / 0.6)", P: "rgb(255 255 255 / 0.55)" }}
+                            palette={{ p: "rgb(255 255 255 / 0.6)" }}
+                            smooth
                             className={`${p.big ? "w-[24px] xl:w-[28px]" : "w-[18px] xl:w-[22px]"} h-auto`}
                         />
                     </span>

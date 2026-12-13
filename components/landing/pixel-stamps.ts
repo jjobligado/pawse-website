@@ -7,6 +7,8 @@
  * row (centre column included) and mirrors it.
  */
 
+import { PAW } from "./paw-art";
+
 export type StampName =
     | "cat"
     | "tux"
@@ -99,10 +101,7 @@ const SPRITES: Record<StampName, Sprite> = {
             "..kkkkkkk.....",
         ],
     },
-    paw: {
-        solid: "p",
-        rows: sym([".....kk.", "....kppk", ".kk.kppk", "kppk.kk.", "kppk....", ".kk...kk", "....kkpp", "...kpppp", "..kppppp", "..kppppp", "..kppppp", "...kppkk", "....kk.."]),
-    },
+    paw: { solid: "p", rows: [...PAW] },
     yarn: {
         rows: [
             "....kkkkk.....",

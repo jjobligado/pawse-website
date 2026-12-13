@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PAW, PixelArt } from "./hero-scene";
+import { PixelArt } from "./hero-scene";
+import { PAW } from "./paw-art";
 
 /**
  * A cat's paw prints walking down both sides of the feature tour (Companions →
@@ -285,7 +286,7 @@ export default function PawTrail({
                         } as React.CSSProperties
                     }
                 >
-                    <PixelArt rows={PAW} palette={{ T: "currentColor", P: "currentColor" }} className="w-full h-auto" />
+                    <PixelArt rows={PAW} palette={{ p: "currentColor" }} smooth className="w-full h-auto" />
                 </span>
             ))}
         </div>

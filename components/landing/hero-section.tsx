@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { otherDownloads, usePlatform } from "@/hooks/use-platform";
 import { useSendToDesktop } from "@/hooks/use-send-to-desktop";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
-import { Laptop, SillPlant, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { Laptop, PixelArt, SillPlant, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { PAW } from "./paw-art";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
 import { laptopShow } from "./laptop-show";
@@ -975,7 +976,14 @@ export default function HeroSection() {
                                     </svg>
                                 )}
                                 <span className={buttonLabelClasses("lg")}>
-                                    {copied ? "Link Copied! 🐾" : platformInfo.label}
+                                    {copied ? (
+                                        <>
+                                            Link Copied!
+                                            <PixelArt rows={PAW} palette={{ p: "currentColor" }} className="inline-block ml-1.5 w-[1.1em] h-auto align-[-0.15em]" smooth />
+                                        </>
+                                    ) : (
+                                        platformInfo.label
+                                    )}
                                 </span>
                             </a>
                         </div>
