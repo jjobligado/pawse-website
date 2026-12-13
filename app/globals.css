@@ -964,8 +964,6 @@ html[data-lite] [data-light-layer] {
   --paw-grey: rgb(140 148 160 / 0.38);
   --paw-blue: rgb(35 148 223 / 0.78);
   /* Inside Progress' blue: tints of that blue, so the prints sink into it */
-  --paw-in-blue: rgb(96 170 226 / 0.34);
-  --paw-in-blue-fresh: rgb(53 150 222 / 0.55);
   z-index: 20;
 }
 /* Only where the side margins have room (lg+); on narrower screens it would crowd the content */
@@ -991,12 +989,6 @@ html[data-lite] [data-light-layer] {
 }
 .paw-print[data-fresh] {
   color: var(--paw-blue);
-}
-.paw-print[data-blue] {
-  color: var(--paw-in-blue);
-}
-.paw-print[data-blue][data-fresh] {
-  color: var(--paw-in-blue-fresh);
 }
 @media (prefers-reduced-motion: reduce) {
   .paw-print { transition: none; }

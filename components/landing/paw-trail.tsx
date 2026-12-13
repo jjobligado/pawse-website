@@ -23,8 +23,8 @@ import { PAW } from "./paw-art";
  * layout), so they turn into the curve at every width.
  *
  * Tracks stay: each print appears once, the first time it comes into view, and
- * is never hidden again. The newest print on each side is blue (where the cat
- * is now); when the next one lands, it cools to grey. If several come into view
+ * is never hidden again. The last two prints on each side are blue (four in all:
+ * the latest footsteps); as the next one lands, the older one cools to grey. If several come into view
  * at once (fast scrolling) they land one after another, ~70ms apart, so it
  * still reads as walking. Prints already above the screen on load appear at
  * once (grey); with reduced motion the whole trail is simply there.
@@ -32,8 +32,7 @@ import { PAW } from "./paw-art";
  * Margins only, pointer-events none, aria-hidden. The layer is absolutely
  * positioned at the top of its parent; the cats walk off `endFraction` of the way into
  * the `endSelector` element (see app/page.tsx). Prints land as they reach the
- * middle of the screen, so the newest one is always around the centre. Prints
- * inside the end element (Progress) take a light blue tint.
+ * middle of the screen, so the newest one is always around the centre.
  * Shown from lg only: below that the side margins are too narrow.
  */
 
@@ -155,9 +154,6 @@ export default function PawTrail({
 }) {
     const rootRef = useRef<HTMLDivElement>(null);
     const [height, setHeight] = useState(0);
-    // Where the end element starts (the blue): prints from here on take the blue tint
-    const [blueFrom, setBlueFrom] = useState(Infinity);
-
     // The trail runs from the top of its parent to partway into the end element;
     // re-measured whenever either changes size.
     useEffect(() => {
@@ -169,7 +165,6 @@ export default function PawTrail({
             const p = parent.getBoundingClientRect();
             const e = end.getBoundingClientRect();
             setHeight(Math.max(0, Math.round(e.top - p.top + e.height * endFraction + EXIT_ROOM)));
-            setBlueFrom(Math.round(e.top - p.top + e.height * 0.12));
         };
         measure();
         const ro = new ResizeObserver(measure);
@@ -182,17 +177,18 @@ export default function PawTrail({
         const el = rootRef.current;
         if (!el || height === 0) return;
         const prints = Array.from(el.querySelectorAll<HTMLElement>("[data-paw]"));
-        const fresh: Record<Side, HTMLElement | null> = { left: null, right: null };
+        // (a re-measure starts the count again)
+        prints.forEach((p) => delete p.dataset.fresh);
+        const fresh: Record<Side, HTMLElement[]> = { left: [], right: [] };
         const topOf = (p: HTMLElement) => Number(p.dataset.top);
 
-        // The lowest print shown on a side is the "active" one (blue); the one before cools to grey
+        // The lowest two prints shown on a side are blue; older ones cool to grey
         const markFresh = (p: HTMLElement) => {
             const side = p.dataset.side as Side;
-            const current = fresh[side];
-            if (current && topOf(current) > topOf(p)) return;
-            if (current) delete current.dataset.fresh;
-            p.dataset.fresh = "";
-            fresh[side] = p;
+            const latest = [...fresh[side], p].sort((a, b) => topOf(b) - topOf(a));
+            latest.slice(0, 2).forEach((q) => (q.dataset.fresh = ""));
+            latest.slice(2).forEach((q) => delete q.dataset.fresh);
+            fresh[side] = latest.slice(0, 2);
         };
         const show = (p: HTMLElement, delayMs = 0) => {
             p.style.setProperty("--paw-delay", `${delayMs}ms`);
@@ -274,7 +270,6 @@ export default function PawTrail({
                     data-top={p.top}
                     data-lane={p.lane}
                     data-ramp={p.off ? "" : undefined}
-                    data-blue={p.top >= blueFrom ? "" : undefined}
                     className="paw-print"
                     style={
                         {
