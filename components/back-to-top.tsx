@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { jumpToTop } from "@/lib/smooth-scroll";
+import { glideToTop } from "@/lib/smooth-scroll";
 
 /** A way back up, once well down a long page. */
 export default function BackToTop() {
@@ -29,7 +29,7 @@ export default function BackToTop() {
         <button
             type="button"
             onClick={() => {
-                jumpToTop();
+                glideToTop();
                 document.getElementById("main-content")?.focus({ preventScroll: true });
             }}
             aria-label="Back to Top"
