@@ -1751,13 +1751,38 @@ html[data-lite] [data-light-layer] {
   65% { transform: translateY(-14%); }
   100% { transform: none; }
 }
-/* Landing on its spot: a squash, then a little stretch back up. */
-.lp-land { animation: lp-land 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.2) both; }
+/* Landing on its spot: a squash. */
+.lp-land { animation: lp-land 0.25s ease-out both; }
 @keyframes lp-land {
-  0% { transform: scale(1.14, 0.8); }
-  55% { transform: scale(0.96, 1.05); }
-  100% { transform: none; }
+  28% { transform: scale(1.1, 0.86); }
 }
+/* Break time: a squash, a hop, a squash. */
+.lp-hop { animation: lp-hop 0.58s linear both; }
+@keyframes lp-hop {
+  14% { transform: scale(1.1, 0.86); }
+  41% { transform: translateY(-28%); }
+  69% { transform: translateY(0) scale(0.94, 1.1); }
+  80% { transform: scale(1.1, 0.86); }
+}
+/* The heart over a hopping cat: pops in, rides the hop, drifts up and fades. */
+.lp-heart { opacity: 0; transform-origin: 50% 100%; animation: lp-heart 0.95s linear both; }
+@keyframes lp-heart {
+  0% { opacity: 0; transform: translateY(-30%) scale(0); }
+  11% { opacity: 1; transform: translateY(-105%) scale(1.1); }
+  22% { transform: translateY(-70%) scale(1); }
+  30% { transform: translateY(-20%); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40%); }
+}
+/* Pawse's small timer flying out of its dock icon into place (box centre 81.5, 42.9 cqw; icon 66.2, 58.5). */
+.lp-timer-out { animation: lp-timer-out 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+@keyframes lp-timer-out {
+  from { transform: translate(-15.3cqw, 15.6cqw) scale(0.21); opacity: 0; }
+  27% { opacity: 1; }
+}
+/* A page softening in as its tab becomes the one showing. */
+.lp-page-in { animation: lp-page-in 0.15s ease-out both; }
+@keyframes lp-page-in { from { opacity: 0; filter: blur(6px); } }
 /* Pawse's name in the dock riding the icon's three launch hops (lp-fling: 40%,
    34% and 26% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
 .lp-label-launch { animation: lp-label-launch 1.3s both; }
@@ -1788,16 +1813,13 @@ html[data-lite] [data-light-layer] {
 .lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
 .lp-pages.is-fast { animation-duration: 0.3s; }
 @keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
-/* The video playing on (before Pawse, while it distracts). */
-.lp-video-progress { transform-origin: left; transform: scaleX(0.34); animation: lp-video-progress 60s linear both; }
-@keyframes lp-video-progress { from { transform: scaleX(0.34); } to { transform: scaleX(1); } }
 /* The text caret in the summary. */
 .lp-caret { animation: lp-caret 1s steps(1) infinite; }
 @keyframes lp-caret { 50% { opacity: 0; } }
 /* The next flashcard flipping in. */
-.lp-flip { animation: lp-flip 0.18s ease-out both; }
-@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
+.lp-flip { animation: lp-flip 0.11s ease-out both; }
+@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(-90deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
 }
