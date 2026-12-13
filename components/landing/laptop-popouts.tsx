@@ -39,9 +39,9 @@ import { reached, useShowTime } from "./laptop-show";
  *
  * With reduced motion they simply sit on their spots. Void and Tux do their focus
  * loop through the session, then idle once it's done; Ginger only ever idles
- * (sitting up, never napping). No one-off break animations: they're always in
- * view, never vanishing or flickering. Both strips are kept mounted and only
- * shown or hidden, so the switch at the session's end never reloads an image.
+ * (sitting up, never napping). As the break starts each hops once, a heart over
+ * its head. Both strips are kept mounted and only shown or hidden, so the switch
+ * at the session's end never reloads an image.
  *
  * Decorative: the laptop screen's label describes the scene.
  */
@@ -64,6 +64,20 @@ function Strip({ src, frames, ms, play = true }: { src: string; frames: number; 
     );
 }
 
+/** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
+const HEART = ["..KK.KK..", ".KHHKHHK.", "KHHHHHHHK", "KHHHHHHHK", ".KHHHHHK.", "..KHHHK..", "...KHK...", "....K...."];
+
+/** Break time: a heart pops over a cat's head as it hops. */
+function Heart({ delay }: { delay: number }) {
+    return (
+        <span className="lp-heart absolute left-[34.5%] bottom-[99%] w-[31%]" style={{ animationDelay: `${delay}ms` }}>
+            <svg viewBox="0 0 9 8" shapeRendering="crispEdges" className="block w-full h-auto">
+                {HEART.flatMap((row, y) => [...row].map((c, x) => (c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "K" ? "#1A1A1A" : "#E5283F"} />)))}
+            </svg>
+        </span>
+    );
+}
+
 type Spot = {
     /** Which surface: the keyboard deck (tilted by --deck-pitch) or the felt mat (--pitch). */
     on: "deck" | "mat";
@@ -81,6 +95,8 @@ type Cat = {
     /** Strips: [frames, ms] for focus (null: idles through the session too) and idle. */
     focus: [number, number] | null;
     idle: [number, number];
+    /** When it hops for the break, ms after the done beat. */
+    hop: number;
     spots: Spot[];
 };
 
@@ -91,21 +107,24 @@ const CAT_W = 0.15;
 const CATS: Cat[] = [
     {
         cat: "void",
+        hop: 460,
         focus: [5, 1500],
         idle: [5, 750],
         spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
+        hop: 220,
         focus: null,
         idle: [5, 750],
         spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
+        hop: 340,
         focus: [6, 1500],
         idle: [5, 600],
-        spots: [{ on: "deck", x: 52, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 50, y: 80, w: CAT_W, show: "block" }],
     },
 ];
 
@@ -138,17 +157,20 @@ const iconBox = (el: Element | null | undefined): Box | null => {
 };
 
 /**
- * Places the flying copy between two boxes, `u` of the way, on an arc `lift` × the larger width high, sized `size` of the way.
+ * Places the flying copy between two boxes, `u` of the way, arcing `arc` px up, sized `size` of the way.
  * The boxes are on-screen; the copy is positioned inside `stage`, so they are taken relative to it.
  */
-function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, size: number, lift: number, tilt: number) {
+function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, size: number, arc: number) {
     const w = from.w + (to.w - from.w) * size;
     const x = from.x + (to.x - from.x) * easeInOut(u);
-    const y = from.y + (to.y - from.y) * u - lift * Math.max(from.w, to.w) * 4 * u * (1 - u);
+    const y = from.y + (to.y - from.y) * u - arc;
     const o = stage.getBoundingClientRect();
     el.style.width = `${w.toFixed(1)}px`;
-    el.style.transform = `translate3d(${(x - o.left - w / 2).toFixed(1)}px, ${(y - o.top - w).toFixed(1)}px, 0) rotate(${(tilt * Math.sin(Math.PI * u)).toFixed(2)}deg)`;
+    el.style.transform = `translate3d(${(x - o.left - w / 2).toFixed(1)}px, ${(y - o.top - w).toFixed(1)}px, 0)`;
 }
+
+/** The launch fling's arc: its height in laptop widths, a little lower on the way down. */
+const FLING_ARC = 300 / 760;
 
 /** Restarts a one-off CSS animation on an element. */
 function replay(el: HTMLElement | null | undefined, cls: string) {
@@ -235,8 +257,9 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
-                    // Toward you: it grows fast as it leaves the glass, overshoots a touch, then settles onto its spot.
-                    place(f, stage, from, to, u, easeOut(u) * (1 + 0.12 * Math.sin(Math.PI * u)), 0.6, to.x < from.x ? -12 : 12);
+                    // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
+                    // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
+                    place(f, stage, from, to, u, easeOut(u), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
                 });
                 if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
             };
@@ -265,7 +288,7 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
-                    place(f, stage, from, to, u, easeIn(u), 0.5, from.x < to.x ? 12 : -12);
+                    place(f, stage, from, to, u, easeIn(u), 0.5 * Math.max(from.w, to.w) * 4 * u * (1 - u));
                 });
                 if (home.size < order.length) raf = requestAnimationFrame(frame);
             };
@@ -339,8 +362,11 @@ export default function LaptopPopouts() {
                                                 }}
                                             >
                                                 <span data-squash className="absolute inset-0 origin-bottom">
-                                                    {strip(c)}
+                                                    <span className={`absolute inset-0 origin-bottom ${done && !settled ? "lp-hop" : ""}`} style={{ animationDelay: `${c.hop}ms` }}>
+                                                        {strip(c)}
+                                                    </span>
                                                 </span>
+                                                {done && !settled && <Heart delay={c.hop + 140} />}
                                             </div>
                                         </div>
                                     ),

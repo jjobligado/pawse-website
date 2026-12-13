@@ -7,7 +7,8 @@ import { SectionTitle } from "./section-heading";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 import SpriteCat from "./sprite-cat";
 import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
-import { SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { PixelArt, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { PAW } from "./paw-art";
 
 /** Where each cat sits on the sill (from the bottom of the window). */
 const ON_SILL = "absolute bottom-[calc(100%-12px)] sm:bottom-[calc(100%-16px)] lg:bottom-[calc(100%-20px)] xl:bottom-[calc(100%-22px)]";
@@ -63,7 +64,14 @@ export default function DownloadBanner() {
                                     className={buttonClasses({ success: copied })}
                                 >
                                     <span className={buttonLabelClasses("lg")}>
-                                        {copied ? "Link Copied! 🐾" : platformInfo.label}
+                                        {copied ? (
+                                            <>
+                                                Link Copied!
+                                                <PixelArt rows={PAW} palette={{ p: "currentColor" }} className="inline-block ml-1.5 w-[1.1em] h-auto align-[-0.15em]" smooth />
+                                            </>
+                                        ) : (
+                                            platformInfo.label
+                                        )}
                                     </span>
                                 </button>
                             ) : (
@@ -145,8 +153,8 @@ export default function DownloadBanner() {
                         <SillShadow />
                         <SpriteCat {...CATS.void} interactive={false} className={CAT_SIZE} />
                     </div>
-                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[64px] h-auto" />
-                    <div className={`${ON_SILL} right-[3%] xl:right-[6.5%]`}>
+                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[4%] w-[88px] h-auto" />
+                    <div className={`${ON_SILL} right-[3%] xl:right-[11.5%]`}>
                         <SillShadow />
                         <SpriteCat {...CATS.tux} interactive={false} className={CAT_SIZE} />
                     </div>

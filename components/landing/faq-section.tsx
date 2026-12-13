@@ -54,9 +54,8 @@ export default function FaqSection() {
                                       - rest:          white card, grey border, grey badge
                                       - hover, closed: same white card, darker grey border, darker grey badge
                                       - pressed:       light grey fill while the mouse is down
-                                      - open:          white card, darker grey border, soft shadow, solid blue badge with white minus
-                                      - hover, open:   stays open-styled; only the badge deepens one step
-                                      Blue is kept to the open badge only, so it marks "this one is open" and nothing else.
+                                      - open:          white card, darker grey border, soft shadow, the plus turned into an x
+                                      The badge stays grey either way: the icon alone says which one is open.
                                       Hover rules are scoped to :not([open]) so they can never override the open look.
                                     */}
                                     {items.map((faq) => (
@@ -68,13 +67,13 @@ export default function FaqSection() {
                                                 <span className="text-base md:text-label font-medium text-ink-strong leading-snug text-left">
                                                     {faq.question}
                                                 </span>
-                                                {/* Plus that turns into a minus when open */}
+                                                {/* A plus that spins into an x when open */}
                                                 <span
                                                     aria-hidden="true"
-                                                    className="relative w-7 h-7 shrink-0 rounded-full bg-control-track transition-colors duration-150 [.group:not([open]):hover_&]:bg-stroke group-open:bg-accent-strong [.group[open]:hover_&]:bg-accent-strong-hover"
+                                                    className="relative w-7 h-7 shrink-0 rounded-full bg-control-track transition-[background-color,rotate] duration-300 ease-standard [.group:not([open]):hover_&]:bg-stroke group-open:rotate-[135deg]"
                                                 >
-                                                    <span className="absolute left-1/2 top-1/2 w-3 h-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink transition-colors duration-150 group-open:bg-white" />
-                                                    <span className="absolute left-1/2 top-1/2 w-0.5 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink transition-[transform,background-color] duration-200 group-open:scale-y-0 group-open:bg-white" />
+                                                    <span className="absolute left-1/2 top-1/2 w-3 h-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
+                                                    <span className="absolute left-1/2 top-1/2 w-0.5 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
                                                 </span>
                                             </summary>
                                             <div className="px-5 sm:px-6 pb-5 pt-0.5 text-body-sm md:text-base text-muted leading-relaxed">

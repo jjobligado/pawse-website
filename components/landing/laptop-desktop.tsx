@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- a pixel sprite frame, scaled with sharp pixels */
-
 import { memo, useEffect, useRef, useState } from "react";
 import { BEATS, between, clock, reached, useShowTime, vnow, type Beat } from "./laptop-show";
 import {
@@ -14,9 +12,7 @@ import {
     cardClicks,
     closedAt,
     frozenIdle,
-    idleScene,
     pointerAt,
-    preLapseShow,
     tabWidth,
     type Kind,
     type Look,
@@ -29,12 +25,12 @@ import ScaledTimer from "./scaled-timer";
  *
  * Before (the plain Clock timer): a Safari-style browser so crowded with tabs that
  * their names don't fit, a reviewer PDF creeping by, the pointer wandering off to
- * a video and its "Up next" list, a Notes checklist with only two items done.
+ * the dock, a Notes checklist with only two items done.
  *
- * Then the pointer opens Pawse from the dock (laptop-show): the screen pushes in
- * on the dock, the icon grows, presses and hops, flinging out Void, Ginger and Tux
- * (laptop-popouts), Pawse's small timer takes the Clock timer's place and the menu
- * bar names Pawse.
+ * Then the pointer opens Pawse from the dock (laptop-show): the icon grows,
+ * presses and hops, flinging out Void, Ginger and Tux (laptop-popouts), Pawse's
+ * small timer flies out of it to take the Clock timer's place and the menu bar
+ * names Pawse.
  *
  * After (Pawse): the session plays as a time-lapse. The pointer races through the
  * tabs one task at a time (the reviewer's pages fly by, a summary types itself,
@@ -67,13 +63,13 @@ const CHECKLIST: { item: string; at: number }[] = [
 const PLAIN_FROM = 24 * 60 + 38;
 const PLAIN_LENGTH = 25 * 60;
 
-const SESSION = 50 * 60;
-const BREAK = 10 * 60;
+const SESSION = 25 * 60;
+const BREAK = 5 * 60;
 
 /** The last seconds Pawse's timer counts down (readably) once the work is done. */
 const FINAL_SECONDS = 10;
 /** How long it holds at 00:00 (its notification sliding in) before the break starts. */
-const ZERO_HOLD = 1800;
+const ZERO_HOLD = 800;
 
 /**
  * Seconds left on Pawse's clock, `e` ms into the show: real time until the
@@ -203,8 +199,8 @@ function DockIcon({ app }: { app: "files" | "browser" | "notes" | "calendar" | "
         case "calendar":
             return (
                 <span className={`${box} bg-white flex flex-col items-center`}>
-                    <span className="mt-[7%] text-[0.85cqw] font-semibold leading-none text-[#FF3B30]">NOV</span>
-                    <span className="text-[2.3cqw] font-light leading-[1.05] text-ink-strong">29</span>
+                    <span className="mt-[7%] text-[0.85cqw] font-semibold leading-none text-[#FF3B30]">JAN</span>
+                    <span className="text-[2.3cqw] font-light leading-[1.05] text-ink-strong">4</span>
                 </span>
             );
         case "music":
@@ -329,228 +325,97 @@ const ReviewerPage = memo(function ReviewerPage({ page, speed }: { page: number;
 });
 
 const PAST_EXAM = (
-    <PdfFrame page={1} pages={4}>
-        <div className="absolute left-1/2 -translate-x-1/2 top-[1.6cqw] w-[40cqw] h-[51.8cqw] bg-white px-[3.6cqw] pt-[3cqw] text-[1.15cqw] leading-[1.5] text-[#2A2A2A] shadow-[0_0.3cqw_1cqw_rgb(0_0_0/0.35)]">
-            <p className="text-[0.8cqw] font-semibold tracking-[0.14em] text-[#8A8F98]">PSYC 101 · MIDTERM 2025</p>
-            <p className="mt-[0.3cqw] text-[1.8cqw] font-bold text-[#1D2433]">Part I: Memory</p>
-            {["Name the three stages of memory.", "About how many items can short-term memory hold?", "What is the spacing effect? Give one example."].map((q, i) => (
-                <div key={q} className="mt-[1.4cqw]">
-                    <p>
+    <div className="absolute inset-0 overflow-hidden bg-[#8C8C8C]">
+        <div className="absolute left-1/2 -ml-[20cqw] top-[1.6cqw] w-[40cqw] h-[52cqw] bg-white px-[3.6cqw] py-[3cqw] text-[#1D2433]">
+            <p className="text-[2.2cqw] font-bold">PSYC 101 · Past Exam 2025</p>
+            {["Name the three stages of memory.", "What is the spacing effect?", "How long does short-term memory last?"].map((q, i) => (
+                <div key={q}>
+                    <p className="mt-[1.8cqw] text-[1.25cqw] font-semibold">
                         {i + 1}. {q}
                     </p>
-                    <span className="mt-[1.6cqw] block h-[0.08cqw] bg-[#C9CDD2]" />
-                    <span className="mt-[1.6cqw] block h-[0.08cqw] bg-[#C9CDD2]" />
+                    <span className="block w-[28cqw] h-[0.7cqw] mt-[0.9cqw] rounded-[0.35cqw] bg-[#E3E6EA]" />
+                    <span className="block w-[24cqw] h-[0.7cqw] mt-[0.6cqw] rounded-[0.35cqw] bg-[#E3E6EA]" />
                 </div>
             ))}
         </div>
-    </PdfFrame>
+    </div>
 );
 
-/** A video thumbnail's art: a flat colour scene with a big word, or a pixel cat. */
-function Thumb({ tone, word, cat = false, length, className = "" }: { tone: string; word?: string; cat?: boolean; length: string; className?: string }) {
-    return (
-        <span className={`relative block overflow-hidden rounded-[0.6cqw] ${className}`} style={{ background: tone }}>
-            {word && <span className="absolute left-[8%] top-[14%] w-[70%] text-[0.95cqw] font-black uppercase leading-[1.05] text-white [text-shadow:0_0.1cqw_0.3cqw_rgb(0_0_0/0.35)]">{word}</span>}
-            {cat && (
-                <span className="absolute right-[6%] bottom-0 h-[92%] aspect-square overflow-hidden">
-                    <img src="/sprites/void-body-idle-sheet.png" alt="" draggable={false} className="absolute left-0 top-0 h-full max-w-none w-[500%] [image-rendering:pixelated]" />
-                </span>
-            )}
-            <span className="absolute right-[4%] bottom-[6%] rounded-[0.25cqw] bg-black/75 px-[0.3cqw] py-[0.1cqw] text-[0.7cqw] font-semibold leading-none text-white">{length}</span>
-        </span>
-    );
-}
+/** The bars standing in for lines of text on the pages that only pass by. */
+const bar = (w: string, mt: string) => <span className="block h-[0.7cqw] rounded-[0.35cqw] bg-[#E3E6EA]" style={{ width: w, marginTop: mt }} />;
 
-const UP_NEXT = [
-    { title: "10 Study Habits That Actually Work", by: "StudyWell", views: "2.1M views", tone: "linear-gradient(135deg,#0F9D8A,#2BC4A8)", word: "Study habits", length: "12:08" },
-    { title: "Why You Forget Everything You Read", by: "Mind Basics", views: "940K views", tone: "linear-gradient(135deg,#F2994A,#F2C94C)", word: "Why you forget", length: "8:41" },
-    { title: "Cats Being Dramatic for 10 Minutes", by: "PetClips", views: "18M views", tone: "linear-gradient(135deg,#FFB4C6,#FFD8A8)", cat: true, length: "10:02" },
-    { title: "A Day in My Life as a Student", by: "Jae Studies", views: "310K views", tone: "linear-gradient(135deg,#5B6CFF,#9B8CFF)", word: "Day in my life", length: "15:30" },
-    { title: "How to Take Notes Fast", by: "StudyWell", views: "1.4M views", tone: "linear-gradient(135deg,#2D9CDB,#56CCF2)", word: "Notes fast", length: "9:12" },
-];
-
-/** A video site: the player, the title and channel, and the "Up next" column (the real distraction). */
+/*
+ * The tabs that only pass by as they close, each with its own page so the page
+ * always matches its tab (as drawn in the launch video).
+ */
 const VIDEO_PAGE = (
-    <div className="absolute inset-0 bg-white text-[#0F0F0F]">
-        {/* Top bar */}
-        <div className="absolute inset-x-0 top-0 h-[3.6cqw] flex items-center gap-[1.2cqw] px-[2cqw] text-[#0F0F0F]">
-            <Icon d={ICON.menu} size={1.4} />
-            <Favicon kind="video" size={1.7} />
-            <span className="ml-[8cqw] flex items-center w-[22cqw] h-[2.2cqw] rounded-full border-[0.08cqw] border-[#D0D0D0] pl-[1.2cqw] text-[1cqw] text-[#555]">how memory works</span>
-            <span className="-ml-[1.2cqw] flex items-center justify-center w-[3.2cqw] h-[2.2cqw] rounded-r-full bg-[#F2F2F2] border-[0.08cqw] border-[#D0D0D0] text-[#555]">
-                <Icon d={ICON.search} size={1.1} />
-            </span>
-            <span className="ml-auto flex items-center gap-[1.2cqw] text-[#555]">
-                <Icon d={ICON.bell} size={1.3} />
-                <span className="w-[1.9cqw] h-[1.9cqw] rounded-full bg-[#C9D6E3]" />
-            </span>
+    <div className="absolute inset-0 bg-white text-[#141414]">
+        <div className="absolute left-[2cqw] top-[1.6cqw] w-[42cqw] h-[23.6cqw] rounded-[0.8cqw] bg-[#2A2150] text-white">
+            <p className="pt-[8.4cqw] text-center text-[2.8cqw] font-bold">How Memory Works</p>
+            <span className="absolute left-[1.4cqw] right-[1.4cqw] bottom-[1.4cqw] h-[0.4cqw] rounded-full bg-[#6D4AFF]" />
         </div>
-        {/* Player */}
-        <div className="absolute left-[2.5cqw] top-[5.2cqw] w-[35cqw] h-[19.7cqw] rounded-[0.8cqw] overflow-hidden bg-[linear-gradient(135deg,#1E2A4A,#4B3A7A)]">
-            <span className="absolute left-[2.4cqw] top-[2.6cqw] text-[2.8cqw] font-black uppercase leading-[1.02] text-white">
-                How
-                <br />
-                memory
-                <br />
-                works
-            </span>
-            {/* A brain, drawn */}
-            <svg viewBox="0 0 40 32" aria-hidden="true" className="absolute right-[2.4cqw] top-[3cqw] w-[15cqw] h-auto">
-                <path d="M20 4c-3-3-9-2-10 2-5 0-8 5-6 9-3 3-2 9 3 10 1 4 7 5 10 2 1 2 2 2 3 2s2 0 3-2c3 3 9 2 10-2 5-1 6-7 3-10 2-4-1-9-6-9-1-4-7-5-10-2z" fill="#FF8FB1" stroke="#fff" strokeWidth="1.2" />
-                <path d="M20 5v22M12 11c2 1 3 3 2 5M28 11c-2 1-3 3-2 5M9 19c2 0 4 1 4 3M31 19c-2 0-4 1-4 3" fill="none" stroke="#C2457A" strokeWidth="1.1" strokeLinecap="round" />
-            </svg>
-            {/* Controls */}
-            <span className="absolute inset-x-0 bottom-0 h-[4.6cqw] bg-[linear-gradient(transparent,rgb(0_0_0/0.6))]" />
-            <span className="absolute left-[1.2cqw] right-[1.2cqw] bottom-[3cqw] h-[0.3cqw] rounded-full bg-white/30">
-                <span className="lp-video-progress block h-full rounded-full bg-[#8C6CFF]" />
-            </span>
-            <span className="absolute left-[1.2cqw] bottom-[0.9cqw] flex items-center gap-[1.2cqw] text-[0.95cqw] text-white">
-                <span className="flex gap-[0.3cqw]">
-                    <span className="w-[0.35cqw] h-[1.2cqw] bg-white" />
-                    <span className="w-[0.35cqw] h-[1.2cqw] bg-white" />
-                </span>
-                <span className="tabular-nums">1:42 / 5:03</span>
-            </span>
-        </div>
-        {/* Title and channel */}
-        <p className="absolute left-[2.5cqw] top-[26.2cqw] w-[35cqw] text-[1.5cqw] font-bold leading-tight">How Memory Works (in 5 Minutes)</p>
-        <div className="absolute left-[2.5cqw] top-[29.2cqw] w-[35cqw] flex items-center gap-[0.9cqw]">
-            <span className="w-[2.4cqw] h-[2.4cqw] rounded-full bg-[linear-gradient(135deg,#FF8FB1,#8C6CFF)]" />
-            <span className="leading-tight">
-                <span className="block text-[1.05cqw] font-semibold">Mind Basics</span>
-                <span className="block text-[0.85cqw] text-[#606060]">482K subscribers</span>
-            </span>
-            <span className="ml-[0.6cqw] rounded-full bg-[#0F0F0F] px-[1.2cqw] py-[0.55cqw] text-[0.95cqw] font-semibold leading-none text-white">Subscribe</span>
-            <span className="ml-auto flex items-center gap-[0.5cqw] rounded-full bg-[#F2F2F2] px-[1.1cqw] py-[0.45cqw] text-[0.95cqw] leading-none">
-                <Icon d={ICON.thumbsUp} size={1.1} /> 12K
-            </span>
-            <span className="rounded-full bg-[#F2F2F2] px-[1.1cqw] py-[0.55cqw] text-[0.95cqw] leading-none">Share</span>
-        </div>
-        <p className="absolute left-[2.5cqw] top-[33cqw] w-[35cqw] rounded-[0.6cqw] bg-[#F2F2F2] px-[1cqw] py-[0.6cqw] text-[0.9cqw] leading-snug text-[#333]">
-            <span className="font-semibold">1.2M views · 2 years ago</span> &nbsp;Sensory, short-term and long-term memory, explained with…
-        </p>
-        {/* Up next */}
-        <div className="absolute left-[39.5cqw] w-[19cqw] top-[5.2cqw]">
-            {UP_NEXT.map((v) => (
-                <div key={v.title} className="flex gap-[0.7cqw] h-[5.2cqw] mb-[0.8cqw]">
-                    <Thumb tone={v.tone} word={v.word} cat={v.cat} length={v.length} className="w-[8.4cqw] h-[4.7cqw] shrink-0" />
-                    <span className="min-w-0 leading-tight">
-                        <span className="block text-[0.9cqw] font-semibold line-clamp-2">{v.title}</span>
-                        <span className="mt-[0.2cqw] block text-[0.75cqw] text-[#606060] truncate">{v.by}</span>
-                        <span className="block text-[0.75cqw] text-[#606060] truncate">{v.views}</span>
-                    </span>
-                </div>
+        <p className="absolute left-[2cqw] top-[26.4cqw] text-[1.7cqw] font-bold">How Memory Works (in 5 Minutes)</p>
+        <div className="absolute right-[2cqw] top-[1.6cqw] w-[15cqw]">
+            {["#D9D2F7", "#FCE3B8", "#CDE7D8", "#F6D0CC"].map((c) => (
+                <span key={c} className="block h-[6.4cqw] mb-[1.2cqw] rounded-[0.6cqw]" style={{ background: c }} />
             ))}
         </div>
     </div>
 );
 
 const LECTURE_PAGE = (
-    <div className="absolute inset-0 bg-[#F1F3F4]">
-        <div className="absolute inset-x-0 top-0 h-[3.2cqw] flex items-center gap-[1cqw] px-[1.6cqw] bg-white border-b-[0.08cqw] border-[#DADCE0]">
-            <Favicon kind="slides" size={1.6} />
-            <span className="text-[1.1cqw] font-medium">Lecture 6: Memory &amp; Learning</span>
-            <span className="ml-auto rounded-full bg-[#F4B400] px-[1.2cqw] py-[0.45cqw] text-[0.95cqw] font-semibold leading-none text-[#3B2A00]">Present</span>
-        </div>
-        {/* The slide list */}
-        <div className="absolute left-[1.4cqw] top-[4.6cqw] w-[9cqw] flex flex-col gap-[1cqw]">
+    <div className="absolute inset-0 bg-[#E9ECF1]">
+        <div className="absolute left-[1.6cqw] top-[1.6cqw] w-[8cqw]">
             {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className={`flex gap-[0.5cqw] text-[0.75cqw] text-[#5F6368]`}>
-                    {i + 1}
-                    <span className={`block w-[7.6cqw] h-[4.3cqw] rounded-[0.3cqw] bg-white ${i === 1 ? "ring-[0.2cqw] ring-[#F4B400]" : "ring-[0.08cqw] ring-[#DADCE0]"}`}>
-                        <span className="block mx-[0.8cqw] mt-[0.9cqw] h-[0.5cqw] w-[60%] rounded-full bg-[#BDC1C6]" />
-                        <span className="block mx-[0.8cqw] mt-[0.5cqw] h-[0.35cqw] w-[80%] rounded-full bg-[#E0E3E7]" />
-                        <span className="block mx-[0.8cqw] mt-[0.35cqw] h-[0.35cqw] w-[70%] rounded-full bg-[#E0E3E7]" />
-                    </span>
-                </span>
+                <span key={i} className={`block h-[4.6cqw] mb-[1cqw] rounded-[0.3cqw] bg-white ${i === 0 ? "shadow-[0_0_0_0.2cqw_#F4B400]" : ""}`} />
             ))}
         </div>
-        {/* The slide */}
-        <div className="absolute left-[13cqw] top-[4.6cqw] w-[47cqw] h-[26.4cqw] bg-white shadow-[0_0.2cqw_0.8cqw_rgb(0_0_0/0.15)] px-[3.5cqw] pt-[3.4cqw]">
-            <p className="text-[2.2cqw] font-bold text-[#1D2433]">Why do we forget?</p>
-            <span className="block mt-[0.6cqw] w-[6cqw] h-[0.4cqw] bg-[#F4B400]" />
-            <p className="mt-[1.6cqw] text-[1.25cqw] leading-[1.7] text-[#3C4043]">
-                • We don&apos;t pay attention in the first place
-                <br />• We never review it
-                <br />• We cram it all at once
-            </p>
+        <div className="absolute left-[12cqw] top-[3cqw] w-[48cqw] h-[27cqw] bg-white px-[5cqw] py-[7cqw] shadow-[0_0.3cqw_1cqw_rgb(0_0_0/0.15)]">
+            <span className="block w-[6cqw] h-[0.6cqw] bg-[#F4B400]" />
+            <p className="mt-[1.4cqw] text-[3.4cqw] font-bold leading-[1.15] text-[#1D2433]">Memory &amp; Learning</p>
+            <p className="mt-[1cqw] text-[1.5cqw] text-[#586380]">PSYC 101 · Lecture 6</p>
         </div>
     </div>
 );
 
 const SEARCH_PAGE = (
-    <div className="absolute inset-0 bg-white px-[4cqw] pt-[2cqw] text-[#202124]">
-        <div className="flex items-center gap-[1.4cqw]">
-            <Favicon kind="search" size={2} />
-            <span className="flex items-center justify-between w-[34cqw] h-[3cqw] rounded-full px-[1.4cqw] shadow-[0_0.1cqw_0.5cqw_rgb(0_0_0/0.2)] text-[1.15cqw]">
-                spacing effect
-                <Icon d={ICON.search} size={1.2} color="#3B82F6" />
-            </span>
+    <div className="absolute inset-0 bg-white text-[#202124]">
+        <span className="absolute left-[4cqw] top-[2cqw] w-[34cqw] h-[3.4cqw] rounded-full px-[1.6cqw] text-[1.3cqw] leading-[3.4cqw] shadow-[0_0.1cqw_0.6cqw_rgb(0_0_0/0.2)]">spacing effect</span>
+        <div className="absolute left-[4cqw] top-[7.4cqw] w-[40cqw]">
+            {["Spacing effect: what it is and why it works", "Spaced practice: a guide for students", "How to plan your study breaks"].map((title) => (
+                <div key={title} className="mb-[2.2cqw]">
+                    <p className="text-[1.6cqw] text-[#1A4FB4]">{title}</p>
+                    {bar("38cqw", "0.9cqw")}
+                    {bar("30cqw", "0.6cqw")}
+                </div>
+            ))}
         </div>
-        <div className="mt-[1.2cqw] ml-[3.4cqw] flex gap-[2cqw] text-[0.95cqw] text-[#5F6368]">
-            <span className="text-[#1A73E8] font-semibold border-b-[0.2cqw] border-[#1A73E8] pb-[0.4cqw]">All</span>
-            <span>Images</span>
-            <span>Videos</span>
-            <span>News</span>
-        </div>
-        <div className="ml-[3.4cqw] mt-[1.4cqw] w-[44cqw] flex gap-[1.6cqw] rounded-[0.8cqw] border-[0.08cqw] border-[#DADCE0] p-[1.4cqw]">
-            <p className="flex-1 text-[1.05cqw] leading-snug">
-                <span className="font-bold">The spacing effect:</span> we remember more when study is spread out over time, with breaks, than when it&apos;s crammed into one session.
-            </p>
-            {/* The forgetting curve, with reviews */}
-            <svg viewBox="0 0 40 24" aria-hidden="true" className="w-[11cqw] h-auto shrink-0">
-                <path d="M2 22h36M2 2v20" stroke="#BDC1C6" strokeWidth="0.8" fill="none" />
-                <path d="M3 3c3 9 5 12 9 13M12 5c3 6 6 8 11 9M23 6c4 4 8 5 14 5" stroke="#1A73E8" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-                <path d="M12 16V5M23 14V6" stroke="#1A73E8" strokeWidth="0.8" strokeDasharray="1.5 1.5" />
-            </svg>
-        </div>
-        {[
-            { site: "psychology.example › memory", title: "Spacing Effect: Why Breaks Help You Remember" },
-            { site: "learning.example › study-tips", title: "How to Use Spaced Study Sessions" },
-        ].map((r) => (
-            <div key={r.title} className="ml-[3.4cqw] mt-[1.8cqw] w-[44cqw]">
-                <p className="text-[0.85cqw] text-[#4D5156]">{r.site}</p>
-                <p className="text-[1.3cqw] text-[#1A0DAB]">{r.title}</p>
-                <span className="mt-[0.5cqw] block h-[0.6cqw] w-[95%] rounded-full bg-[#E3E5E8]" />
-                <span className="mt-[0.4cqw] block h-[0.6cqw] w-[70%] rounded-full bg-[#E3E5E8]" />
-            </div>
-        ))}
     </div>
 );
 
 const MAIL = [
-    { from: "Group 4", subject: "Who's doing the slides for Friday?", time: "8:41 PM", unread: true },
-    { from: "Campus Store", subject: "Last day: 20% off hoodies", time: "7:58 PM", unread: true },
-    { from: "Prof. Reyes", subject: "Reminder: quiz on Thursday", time: "6:15 PM", unread: true },
-    { from: "Org Chair", subject: "Meeting moved to 5 PM", time: "4:02 PM", unread: false },
-    { from: "Study Group", subject: "Library, tomorrow at 3?", time: "1:20 PM", unread: false },
-    { from: "Registrar", subject: "Enrollment for next term opens", time: "Nov 28", unread: false },
+    { from: "Prof. Reyes", subject: "Unit 3 quiz this Thursday", unread: true },
+    { from: "Registrar", subject: "Enrollment reminder", unread: true },
+    { from: "PSYC 101", subject: "Assignment 3 is due today", unread: true },
+    { from: "Library", subject: "Your hold is ready", unread: false },
+    { from: "Study group", subject: "Notes from Saturday", unread: true },
+    { from: "Student Center", subject: "This week on campus", unread: false },
+    { from: "Prof. Reyes", subject: "Lecture 6 slides", unread: false },
 ];
 
 const MAIL_PAGE = (
-    <div className="absolute inset-0 bg-[#F6F8FC] text-[#202124]">
-        <div className="absolute left-[1.4cqw] top-[1.4cqw] w-[11cqw]">
-            <span className="flex items-center gap-[0.6cqw] w-fit rounded-[1cqw] bg-[#C2E7FF] px-[1.2cqw] py-[0.9cqw] text-[1cqw] font-semibold leading-none">
-                <Icon d={ICON.pen} size={1.1} /> Compose
-            </span>
-            {[
-                ["Inbox", "12"],
-                ["Starred", ""],
-                ["Sent", ""],
-                ["Drafts", "2"],
-            ].map(([name, n], i) => (
-                <span key={name} className={`mt-[0.5cqw] flex justify-between rounded-r-full px-[1cqw] py-[0.45cqw] text-[0.95cqw] ${i === 0 ? "bg-[#D3E3FD] font-bold" : ""}`}>
-                    {name}
-                    <span>{n}</span>
-                </span>
+    <div className="absolute inset-0 bg-white text-[#202124]">
+        <div className="absolute left-0 top-0 bottom-0 w-[13cqw] bg-[#F2F6FC] px-[1.6cqw] py-[2cqw] text-[1.2cqw]">
+            <b className="block rounded-full bg-[#D3E3FD] px-[1.2cqw] py-[0.7cqw]">Inbox (12)</b>
+            {["8cqw", "7cqw", "8.6cqw"].map((w) => (
+                <span key={w} className="block h-[0.7cqw] mt-[1.6cqw] rounded-[0.35cqw] bg-[#D5DEEA]" style={{ width: w }} />
             ))}
         </div>
-        <div className="absolute left-[13.5cqw] right-[1.4cqw] top-[1.4cqw] bottom-[1.4cqw] rounded-[1cqw] bg-white overflow-hidden">
+        <div className="absolute left-[13cqw] right-0 top-[1cqw]">
             {MAIL.map((m) => (
-                <div key={m.subject} className={`flex items-center gap-[1cqw] h-[3.4cqw] px-[1.4cqw] border-b-[0.08cqw] border-[#EEF0F2] text-[1cqw] ${m.unread ? "font-bold" : "bg-[#F8FAFD] text-[#5F6368]"}`}>
-                    <span className="w-[10cqw] truncate">{m.from}</span>
-                    <span className="flex-1 min-w-0 truncate">{m.subject}</span>
-                    <span className="text-[0.85cqw]">{m.time}</span>
+                <div key={m.subject} className={`flex gap-[2cqw] px-[2cqw] py-[1.15cqw] border-b-[0.08cqw] border-[#E8EBEF] text-[1.15cqw] ${m.unread ? "font-bold" : ""}`}>
+                    <span className="w-[10cqw]">{m.from}</span>
+                    <span>{m.subject}</span>
                 </div>
             ))}
         </div>
@@ -737,12 +602,12 @@ const AssignmentPage = memo(function AssignmentPage({ sent, still = false }: { s
             <div className="absolute left-[14cqw] right-[2.5cqw] top-[1.6cqw]">
                 <p className="text-[0.95cqw] text-[#0770A3]">PSYC 101 › Assignments › Assignment 3</p>
                 <div className={`mt-[0.8cqw] flex items-center gap-[0.8cqw] rounded-[0.5cqw] bg-[#E6F4EA] border-[0.1cqw] border-[#34A853] px-[1.2cqw] text-[1.05cqw] font-semibold text-[#1E6B41] overflow-hidden transition-[max-height,opacity,padding] duration-300 ${sent ? "max-h-[4cqw] py-[0.8cqw] opacity-100" : "max-h-0 py-0 opacity-0 border-transparent"}`}>
-                    ✓ Submitted on Nov 29 at 8:31 PM. Nice work!
+                    ✓ Submitted on Jan 4 at 10:04 AM. Nice work!
                 </div>
                 <p className="mt-[0.8cqw] text-[2cqw] font-bold leading-tight">Assignment 3: Memory in Everyday Life</p>
                 <p className="mt-[0.6cqw] flex gap-[2cqw] text-[0.95cqw] text-[#6B7780]">
                     <span>
-                        <b className="text-[#2D3B45]">Due</b> Nov 29, 11:59 PM
+                        <b className="text-[#2D3B45]">Due</b> Jan 4, 11:59 PM
                     </span>
                     <span>
                         <b className="text-[#2D3B45]">Points</b> 20
@@ -847,55 +712,45 @@ function ScreenPointer({ playAt, running, off }: { playAt: number | null; runnin
     );
 }
 
-/** Before Pawse, the idle scene (tab showing, tab hovered, whole seconds) on the show's clock; held at `frozen` once set. */
-function useIdleScene(frozen: number | null, running: boolean) {
-    const [scene, setScene] = useState<{ show: number; hover?: number; sec: number }>({ show: 0, sec: 0 });
+/** Before Pawse, whole seconds on the show's clock (for the Clock timer); held at `frozen` once set. */
+function useIdleSeconds(frozen: number | null, running: boolean) {
+    const [sec, setSec] = useState(0);
     useEffect(() => {
-        const tick = () => {
-            const t = frozen ?? vnow();
-            const s = idleScene(t);
-            const sec = Math.max(0, Math.floor(t / 1000));
-            // Re-render only when something visible changes.
-            setScene((p) => (p.show === s.show && p.hover === s.hover && p.sec === sec ? p : { ...s, sec }));
-        };
+        const tick = () => setSec(Math.max(0, Math.floor((frozen ?? vnow()) / 1000)));
         tick();
         if (frozen !== null || !running) return;
-        const id = window.setInterval(tick, 40);
+        const id = window.setInterval(tick, 200);
         return () => window.clearInterval(id);
     }, [frozen, running]);
-    return scene;
+    return sec;
 }
 
-/** The Clock app's timer: an orange ring running down around the time, the end time, Cancel and Pause. */
+/** The Clock app's running timer, as on a Mac: the ring in the middle, Cancel and Pause in the bottom corners. */
 const ClockTimer = memo(function ClockTimer({ left, gone }: { left: number; gone: boolean }) {
     const r = 15.5;
     const C = 2 * Math.PI * r;
-    const minutes = 42 + Math.ceil(left / 60);
+    const button = "absolute bottom-[1cqw] w-[3.8cqw] h-[3.8cqw] rounded-full flex items-center justify-center text-[0.95cqw] font-medium leading-none";
     return (
-        <div className={`absolute left-[71cqw] top-[41.5cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden bg-[#1C1C1E]/60 backdrop-blur-[2cqw] backdrop-saturate-[1.8] text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(255_255_255/0.1)] transition-[opacity,transform] duration-500 ${gone ? "opacity-0 scale-90" : ""}`}>
-            <div className="relative h-[2.4cqw] flex items-center px-[1cqw]">
+        <div className={`absolute left-[72.5cqw] top-[38cqw] z-[1] w-[18cqw] h-[16.6cqw] rounded-[1.1cqw] overflow-hidden bg-[#1E1E20]/[0.94] text-white shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.5),0_0_0_0.08cqw_rgb(0_0_0/0.5),inset_0_0_0_0.08cqw_rgb(255_255_255/0.14)] transition-[opacity,scale] duration-200 ease-in ${gone ? "opacity-0 scale-[0.85]" : ""}`}>
+            <div className="absolute inset-x-0 top-0 h-[2.8cqw] flex items-center px-[1.1cqw]">
                 <Lights size={0.85} />
-                <span className="absolute inset-x-0 text-center text-[1cqw] font-semibold text-[#AEAEB2]">Timers</span>
+                <span className="absolute inset-x-0 text-center text-[1.05cqw] font-semibold leading-none text-[#DEDEE0]">Timers</span>
             </div>
-            <div className="flex items-center gap-[1.2cqw] px-[1.4cqw] pb-[1.3cqw]">
-                <span className="relative w-[9.4cqw] h-[9.4cqw] shrink-0">
-                    <svg viewBox="0 0 34 34" aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90">
-                        <circle cx="17" cy="17" r={r} fill="none" stroke="#3A3A3C" strokeWidth="1.4" />
-                        <circle cx="17" cy="17" r={r} fill="none" stroke="#FF9F0A" strokeWidth="1.4" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - left / PLAIN_LENGTH)} />
+            <span className="absolute left-1/2 top-[3.1cqw] -ml-[5.5cqw] w-[11cqw] h-[11cqw]">
+                <svg viewBox="0 0 34 34" aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90">
+                    <circle cx="17" cy="17" r={r} fill="none" stroke="#3A3A3C" strokeWidth="1.1" />
+                    <circle cx="17" cy="17" r={r} fill="none" stroke="#FF9F0A" strokeWidth="1.1" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - left / PLAIN_LENGTH)} />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-[2.9cqw] font-light leading-none tracking-[-0.01em] tabular-nums">{clock(left)}</span>
+                <span className="absolute inset-x-0 top-[7.35cqw] flex items-center justify-center gap-[0.3cqw] text-[1cqw] leading-none text-[#98989D]">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="w-[1cqw] h-[1cqw] shrink-0 fill-current">
+                        <path d="M8 1.2a1 1 0 0 0-1 1v.4A4.2 4.2 0 0 0 3.8 6.7v3L2.4 11.6a.6.6 0 0 0 .5 1h10.2a.6.6 0 0 0 .5-1L12.2 9.7v-3A4.2 4.2 0 0 0 9 2.6v-.4a1 1 0 0 0-1-1zM6.3 13.4a1.7 1.7 0 0 0 3.4 0z" />
                     </svg>
-                    <span className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-[2.3cqw] font-light tabular-nums leading-none">{clock(left)}</span>
-                        <span className="mt-[0.5cqw] flex items-center gap-[0.25cqw] text-[0.8cqw] text-[#AEAEB2] leading-none">
-                            <Icon d={ICON.bell} size={0.8} />
-                            {7 + Math.floor(minutes / 60)}:{String(minutes % 60).padStart(2, "0")}
-                        </span>
-                    </span>
+                    10:07
                 </span>
-                <span className="flex gap-[0.7cqw]">
-                    <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-white/15 flex items-center justify-center text-[0.75cqw]">Cancel</span>
-                    <span className="w-[3.3cqw] h-[3.3cqw] rounded-full bg-[#4A3712] text-[#FF9F0A] flex items-center justify-center text-[0.75cqw]">Pause</span>
-                </span>
-            </div>
+            </span>
+            <span className={`${button} left-[1cqw] bg-[#48484A]`}>Cancel</span>
+            <span className={`${button} right-[1cqw] bg-[#5A3C0C] text-[#FF9F0A]`}>Pause</span>
         </div>
     );
 });
@@ -933,7 +788,7 @@ const SessionNotice = memo(function SessionNotice({ on }: { on: boolean }) {
                     <span>now</span>
                 </span>
                 <span className="block text-[1.15cqw] font-semibold text-[#1D1D1F]">Focus session complete</span>
-                <span className="block text-[1.05cqw] text-[#3C3C43]">50 minutes with Void. Time for a 10-minute break!</span>
+                <span className="block text-[1.05cqw] text-[#3C3C43]">25 minutes with Void. Time for a 5-minute break!</span>
             </span>
         </div>
     );
@@ -960,7 +815,7 @@ function NotesWindow({ ticked, settled }: { ticked: (t: number) => boolean; sett
                 </span>
             </div>
             <div className="px-[2.4cqw] pt-[1.1cqw] pb-[1.8cqw] text-[1.2cqw] leading-[1.7] text-[#1D1D1F]">
-                <p className="text-center text-[0.9cqw] text-[#8E8E93]">November 29, 2026 at 7:30 PM</p>
+                <p className="text-center text-[0.9cqw] text-[#8E8E93]">January 4, 2027 at 9:30 AM</p>
                 <p className="mt-[0.6cqw] text-[1.8cqw] font-bold leading-tight">PSYC 101 – Unit 3</p>
                 {CHECKLIST.map(({ item, at: t }) => {
                     const done = ticked(t);
@@ -988,26 +843,24 @@ export default function LaptopDesktop() {
     const lt = e < 0 ? -1 : e - BEATS.lapse;
     const lapsing = at("lapse");
 
-    // Before Pawse: the idle scene, frozen where it was once the pointer heads for the dock.
-    const idle = useIdleScene(at("toDock") ? frozenIdle(show.playAt) : null, show.running);
+    // Frozen once the pointer heads for the dock.
+    const idleSec = useIdleSeconds(at("toDock") ? frozenIdle(show.playAt) : null, show.running);
     // The Clock timer counts down from when the show was armed (wrapping, never stuck at 0:00), and stops when Pawse opens.
-    const plainLeft = PLAIN_FROM - (idle.sec % (PLAIN_FROM - 60));
+    const plainLeft = PLAIN_FROM - (idleSec % (PLAIN_FROM - 60));
 
     // The tabs still open; the leftmost is the one showing.
     const open = TABS.filter((_, i) => !(lt >= closedAt(i)));
     const w = tabWidth(open.length);
-    const showing = lapsing || settled ? TABS.indexOf(open[0]) : at("leap") ? preLapseShow(e, show.playAt) : idle.show;
+    const showing = lapsing || settled ? TABS.indexOf(open[0]) : 0;
     const tab = TABS[showing];
-    const hovered = !at("toDock") ? idle.hover : undefined;
 
-    // The screen pushes in on the dock while the pointer goes for Pawse, and eases back out as it opens.
-    const pushed = at("toDock") && !at("leap") && !settled;
-    const hovering = at("hover") && !at("leap");
+    // Pawse's icon stays grown under the pointer until a little after the click.
+    const hovering = at("hover") && e < BEATS.open + 1300 && !settled;
     // Pawse is the front app once it opens.
-    const pawseFront = at("leap");
+    const pawseFront = at("open");
     const lapse = between(e, "lapse", "done");
-    const minutes = 42 + Math.round(50 * lapse);
-    const time = `${7 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")} PM`;
+    const minutes = 42 + Math.round(25 * lapse);
+    const time = `${9 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")} AM`;
     const page = 3 + Math.round(9 * span(lt, LAPSE.reviewer));
     const ticked = (t: number) => t < 0 || lt >= t;
 
@@ -1039,11 +892,7 @@ export default function LaptopDesktop() {
             aria-label="A laptop desktop mid-study: a browser crowded with tabs, a notes checklist with two items done and a plain timer. The pointer opens PAWSE from the dock; then the session time-lapses as each task is finished and its tab closed, until every item is ticked and the assignment is submitted."
             className={`@container absolute inset-0 isolate overflow-hidden select-none font-sans text-[#1D1D1F] ${show.userPaused ? "lp-paused" : ""}`}
         >
-            {/* Everything on screen, so it can push in on the dock (origin: Pawse's icon, AT_PAWSE) */}
-            <div
-                className="absolute inset-0 origin-[66.2%_93.6%] transition-transform duration-[900ms] ease-[cubic-bezier(.45,0,.25,1)] bg-cover bg-center"
-                style={{ transform: pushed ? "scale(1.45)" : "none", backgroundImage: WALLPAPER_BG }}
-            >
+            <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: WALLPAPER_BG }}>
                 {/* Menu bar: the front app's name and menus */}
                 <div className="absolute inset-x-0 top-0 z-[3] h-[2.8cqw] flex items-center justify-between px-[1.6cqw] bg-white/40 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] text-[1.2cqw] leading-none">
                     <span className="flex items-center gap-[1.7cqw]">
@@ -1055,7 +904,7 @@ export default function LaptopDesktop() {
                     </span>
                     <span className="flex items-center gap-[1.5cqw]">
                         {MENU_ICONS}
-                        <span className="font-medium tabular-nums">Fri Nov 29&nbsp;&nbsp;{time}</span>
+                        <span className="font-medium tabular-nums">Mon Jan 4&nbsp;&nbsp;{time}</span>
                     </span>
                 </div>
 
@@ -1088,7 +937,7 @@ export default function LaptopDesktop() {
                                 return (
                                     <span
                                         key={t.title}
-                                        className={`absolute top-[0.25cqw] bottom-[0.25cqw] flex items-center justify-center gap-[0.5cqw] overflow-hidden rounded-[0.5cqw] px-[0.7cqw] text-[1cqw] leading-none transition-[left,width,opacity] duration-200 ease-out ${active ? "pl-[2cqw] bg-white/70 shadow-[0_0.05cqw_0.2cqw_rgb(0_0_0/0.15)] text-[#1D1D1F]" : hovered === i ? "bg-black/[0.08] text-[#3C3C43]" : "text-[#3C3C43]"} ${isOpen ? "" : "opacity-0"}`}
+                                        className={`absolute top-[0.25cqw] bottom-[0.25cqw] flex items-center justify-center gap-[0.5cqw] overflow-hidden rounded-[0.5cqw] px-[0.7cqw] text-[1cqw] leading-none transition-[left,width,opacity] duration-200 ease-out ${active ? "pl-[2cqw] bg-white/70 shadow-[0_0.05cqw_0.2cqw_rgb(0_0_0/0.15)] text-[#1D1D1F]" : "text-[#3C3C43]"} ${isOpen ? "" : "opacity-0"}`}
                                         style={{ left: `${Math.max(slot, 0) * w}cqw`, width: isOpen ? `${w - 0.2}cqw` : 0 }}
                                     >
                                         {active && <span className="absolute left-[0.6cqw] text-[1.1cqw] text-[#6E6E73]">×</span>}
@@ -1100,7 +949,11 @@ export default function LaptopDesktop() {
                         </div>
                     </div>
                     {/* The page */}
-                    <div className="relative flex-1 min-h-0 overflow-hidden bg-white">{content}</div>
+                    <div className="relative flex-1 min-h-0 overflow-hidden bg-white">
+                        <div key={tab.title} className={`absolute inset-0 ${lapsing && !settled && SWAPS.includes(tab.icon) ? "lp-page-in" : ""}`}>
+                            {content}
+                        </div>
+                    </div>
                 </div>
 
                 <NotesWindow ticked={ticked} settled={settled} />
@@ -1111,13 +964,13 @@ export default function LaptopDesktop() {
                     seconds={settled ? 0 : Math.ceil(pawseLeft(e))}
                     fish={at("done") ? 1 : 0}
                     animate={!settled}
-                    className={`absolute left-[71cqw] top-[43cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45)] transition-[opacity,transform] duration-500 ${at("leap") ? "" : "opacity-0 scale-90"}`}
+                    className={`absolute left-[71cqw] top-[38.6cqw] z-[1] w-[21cqw] rounded-[1.1cqw] overflow-hidden shadow-[0_1.4cqw_3.6cqw_-0.6cqw_rgb(15_30_60/0.45)] ${!at("open") ? "opacity-0" : settled ? "" : "lp-timer-out"}`}
                 />
-                <ClockTimer left={plainLeft} gone={at("leap")} />
+                <ClockTimer left={plainLeft} gone={at("open")} />
 
                 {/* Dock, centred (AT_PAWSE is measured from these sizes) */}
                 <div className="absolute left-[24.25cqw] bottom-[1cqw] z-[4] h-[6cqw] flex items-center gap-[1cqw] px-[0.8cqw] rounded-[1.6cqw] bg-white/35 backdrop-blur-[1.6cqw] backdrop-saturate-[1.8] shadow-[0_0.5cqw_2cqw_rgb(15_30_60/0.25),inset_0_0_0_0.08cqw_rgb(255_255_255/0.55),inset_0_0.08cqw_0_rgb(255_255_255/0.7)]">
-                    {dockApps(!at("leap"))}
+                    {dockApps(!at("open"))}
                     <span className="w-[0.15cqw] h-[4cqw] shrink-0 bg-black/15" />
                     {/* Pawse: grows under the pointer (like a dock magnifying) with its name above,
                         presses on the click and hops three times as it launches. The name rides
@@ -1158,6 +1011,9 @@ export default function LaptopDesktop() {
         </div>
     );
 }
+
+/** The pages that soften in (the others just cut in, like their tabs). */
+const SWAPS: Kind[] = ["doc", "cards", "lms"];
 
 /* The parts that never change, made once (the screen re-renders often during the time-lapse). */
 const BROWSER_MENUS = ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"];

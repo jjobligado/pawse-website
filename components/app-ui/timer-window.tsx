@@ -84,7 +84,7 @@ export default function TimerWindow({
             {/* Keyed by mode: they remount on a mode change and fade in (.at-settle) */}
             <div key={`bar-${mode}`} className="at-titlebar">
                 <div className="at-title">
-                    <img src="/images/logo.png" alt="" className="at-logo" />
+                    <img src="/images/logo-mark.png" alt="" className="at-logo" />
                     <span className="at-name">PAWSE</span>
                 </div>
                 <div className="at-ctls">

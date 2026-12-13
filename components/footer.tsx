@@ -1,7 +1,6 @@
 "use client";
 
 import { FooterLink } from "@/components/footer-controls";
-import FooterMotionToggle from "@/components/footer-motion-toggle";
 import { WindowSky, useSkyPhase } from "@/components/landing/hero-scene";
 import PixelWordmark from "@/components/pixel-wordmark";
 import { rectPath } from "@/lib/pixel-path";
@@ -125,7 +124,7 @@ export default function Footer() {
                     }}
                 />
 
-                <div className="relative z-10 w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-16 md:pt-20 pb-0">
+                <div className="relative z-30 w-full max-w-chrome mx-auto px-6 sm:px-12 md:px-14 lg:px-20 pt-16 md:pt-20 pb-0">
                     <div className="flex flex-col lg:flex-row justify-between items-start gap-12 lg:gap-20">
                         {/* Left: Editorial closing + direct team email */}
                         <div className="relative w-full max-w-[360px] flex flex-col items-start">
@@ -196,8 +195,9 @@ export default function Footer() {
                 </div>
             </div>
 
-            {/* Walnut window sill directly under the sky & PAWSE letters */}
-            <div className="relative z-20">
+            {/* Walnut window sill, pulled up behind the PAWSE letters by half of its top face,
+                so they stand in the middle of the plank */}
+            <div className="relative z-20 -mt-[7px] sm:-mt-[9px] lg:-mt-3">
                 <WalnutSillBand />
             </div>
 
@@ -207,7 +207,6 @@ export default function Footer() {
                     <p className="text-caption text-ink-soft">
                         © 2026 PAWSE · Built by meowskrrt. All rights reserved.
                     </p>
-                    <FooterMotionToggle />
                 </div>
             </div>
         </footer>

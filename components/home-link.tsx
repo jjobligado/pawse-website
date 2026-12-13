@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { smoothScrollTo } from "@/lib/smooth-scroll";
+import { glideToTop } from "@/lib/smooth-scroll";
 
 /**
  * The PAWSE logo link. From another page it navigates home (ScrollToTop puts
@@ -21,7 +21,7 @@ export default function HomeLink({
     const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
         if (pathname !== "/") return;
         e.preventDefault();
-        smoothScrollTo(document.body, { offset: 0 });
+        glideToTop();
         if (window.location.hash) window.history.pushState(null, "", "/");
     };
 

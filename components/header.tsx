@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeLink from "@/components/home-link";
+import MotionSwitch from "@/components/motion-switch";
 import { usePathname, useRouter } from "next/navigation";
 import { usePlatform } from "@/hooks/use-platform";
 import { smoothScrollTo } from "@/lib/smooth-scroll";
@@ -109,16 +110,16 @@ export default function Header() {
                 scrolled ? "border-stroke" : "border-transparent"
             }`}
         >
-            <div className="w-full h-full flex py-2 px-4 min-[360px]:px-6 sm:px-12 md:px-14 lg:px-20 max-w-chrome mx-auto justify-between items-center">
+            <div className="w-full h-full flex py-2 relative px-4 min-[360px]:px-6 sm:px-12 md:px-14 lg:px-20 max-w-chrome mx-auto justify-between items-center">
                 {/* Brand / Logo */}
                 {/* Cat + wordmark are one unit: they lift 2px together on hover; pressing settles them and dims the pair */}
                 <HomeLink className="flex items-center gap-2 sm:gap-2.5 shrink-0 rounded transition-[translate,opacity] duration-(--duration-short) ease-out motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4">
                     <Image
-                        src="/images/logo.png"
+                        src="/images/logo-mark.png"
                         alt=""
                         width={216}
-                        height={156}
-                        className="h-[17px] sm:h-[21px] w-auto object-contain [image-rendering:pixelated]"
+                        height={184}
+                        className="h-[20px] sm:h-[25px] w-auto object-contain [image-rendering:pixelated]"
                         priority
                     />
                     <span className="font-pixel text-xl min-[360px]:text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
@@ -128,7 +129,7 @@ export default function Header() {
                 </HomeLink>
 
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}
-                <nav aria-label="Main" className="hidden lg:flex items-center gap-7 xl:gap-9">
+                <nav aria-label="Main" className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-4 xl:gap-9">
                     {navLinks.map((link) => {
                         const isActive = isHome && !onFooter && (link.sections ?? [link.id]).includes(activeSection);
                         return (
@@ -137,7 +138,7 @@ export default function Header() {
                                 href={`/#${link.id}`}
                                 onClick={(e) => handleNavClick(e, link.id)}
                                 aria-current={isActive ? "location" : undefined}
-                                className={`relative whitespace-nowrap text-sm tracking-[0.02em] rounded-sm transition-[color,opacity] duration-(--duration-micro) active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4 ${
+                                className={`relative whitespace-nowrap text-[13px] xl:text-sm tracking-[0.02em] rounded-sm transition-[color,opacity] duration-(--duration-micro) active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4 ${
                                     isActive
                                         ? "text-black [-webkit-text-stroke:0.35px_currentColor]"
                                         : "text-muted hover:text-black hover:[-webkit-text-stroke:0.35px_currentColor]"
@@ -149,7 +150,10 @@ export default function Header() {
                     })}
                 </nav>
 
-                <div className="flex items-center gap-1 min-[360px]:gap-2">
+                <div className="flex items-center gap-1 min-[360px]:gap-2 lg:gap-3 xl:gap-4">
+                {/* Quiet on purpose, so Download stays the one button. Phones and tablets have it in the menu. */}
+                <MotionSwitch className="max-lg:hidden rounded-sm text-[13px] text-muted hover:text-black focus-visible:ring-offset-4 max-xl:text-[11px] max-xl:leading-[1.15] max-xl:text-right" labelClassName="max-xl:w-11 max-xl:whitespace-normal" />
+
                 {/* Charcoal Download Button: a plain <a>, not next/link (Link prefetches its href as a page; installers are files) */}
                 <a
                     suppressHydrationWarning
@@ -200,6 +204,7 @@ export default function Header() {
                             {link.label}
                         </Link>
                     ))}
+                    <MotionSwitch className="w-full justify-between mt-1.5 border-t-2 border-stroke px-3 pt-4 pb-3 text-sm font-medium text-ink" />
                 </nav>
                 </div>
             </div>
