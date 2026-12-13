@@ -1198,14 +1198,11 @@ export default function HeroSection() {
                 {/* The felt mat and what sits on it, centred on the desk */}
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
                 {/*
-                  Thickness. The mat's warm shadow on the desk, then its front lip: a copy
-                  of the mat (same size, tilt and corners) dropped by the mat's thickness,
-                  so the lip's outline follows the mat's rounded front corners exactly.
-                  Clipped to the front band, so the copy never peeks out along the sides.
+                  One thick mat: its edge is its own outline dropped by --thick (in the
+                  mat's plane, so about a quarter of that on screen), then its shadow on
+                  the desk. One element, so the sides and corners always join.
                 */}
-                <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
-                <div data-pitch className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(12px,2.2cqw,28px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),0_var(--thick)_0_#C6D5E2,0_calc(var(--thick)_+_8px)_18px_-2px_rgb(40_20_10/0.3)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
                     {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
