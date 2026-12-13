@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { otherDownloads, usePlatform } from "@/hooks/use-platform";
 import { useSendToDesktop } from "@/hooks/use-send-to-desktop";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
-import { Laptop, SillPlant, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { Laptop, PixelArt, SillPlant, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
+import { PAW } from "./paw-art";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
 import { laptopShow } from "./laptop-show";
@@ -84,8 +85,6 @@ const DESK_PITCH_FROM = 76;
 const DESK_PITCH_TO = 68;
 const WINDOW_LAG = 0.3;
 
-/** How much of the skyline's height stands above the laptop's lid at rest. */
-const TOWN_PEEK = 0.6;
 /** --cam as a multiple of the laptop's width (keep in step with the section's --cam). */
 const CAM_PER_WIDTH = 2.4;
 /**
@@ -98,6 +97,14 @@ const DECK_FACE_PER_WIDTH = 8 / 720;
 const SHADOW_LIP_PER_WIDTH = 10 / 720;
 /** How far (px) below the first screen the desk starts, so none of it shows before scrolling. */
 const DESK_HIDDEN_MARGIN = 8;
+/**
+ * How far back from the desk's front the mat lies (× the laptop's width, along the
+ * desk top), leaving bare wood in front of it. The laptop lands on the mat, so the
+ * desk starts lower by what that depth covers on screen at the landed angle
+ * (MAT_BACK_SEEN), and the laptop sits further back with it.
+ */
+const MAT_BACK = 0.16;
+const MAT_BACK_SEEN = 0.056;
 /** How far toward the viewer (× the laptop's width, on the mat) the shadow falls when the laptop is highest. */
 const SHADOW_THROW = 0.12;
 /** At rest: how far toward the viewer the soft shadow reaches (× the laptop's width). */
@@ -291,6 +298,44 @@ function WindowLight({ top, surface }: { top: string; surface: "wood" | "felt" }
 
 const CAST_SHADOW =
     "absolute inset-0 bg-[radial-gradient(closest-side,rgb(40_20_10/0.34),rgb(40_20_10/0.18)_55%,transparent)] will-change-[opacity]";
+
+/**
+ * The table under the desk top, as in the launch video: a two-drawer apron on
+ * the tops of its tapered legs, fading into the page (there is no floor). Sizes
+ * are shares of the desk's width (cqw of this box), so it keeps its shape.
+ */
+function TableBase() {
+    return (
+        <div className="absolute inset-x-0 top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-0 [container-type:inline-size]">
+            <div className="absolute inset-x-0 top-0 h-[15cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
+                {/* Back legs first, a little darker, then the front pair */}
+                {([["back", "left", "15.8cqw"], ["back", "right", "15.8cqw"], ["front", "left", "3.1cqw"], ["front", "right", "3.1cqw"]] as const).map(([row, side, inset]) => (
+                    <div
+                        key={row + side}
+                        className={`wood-v [--wood:#7C5434] absolute top-[calc(8cqw_-_6px)] bottom-0 ${row === "back" ? "w-[7.5cqw] brightness-[0.8]" : "w-[9.2cqw]"} ${
+                            // Inside taper: the outer edge stays plumb, the inner face narrows toward the floor
+                            side === "left" ? "[clip-path:polygon(0_0,100%_0,86%_100%,0_100%)]" : "[clip-path:polygon(0_0,100%_0,100%_100%,14%_100%)]"
+                        }`}
+                        style={{ [side]: inset }}
+                    >
+                        {/* A lit bevel on the outer edge, the inner side face in shade */}
+                        <div className={`absolute inset-0 bg-[linear-gradient(90deg,rgb(255_226_196/0.3)_0_2px,rgb(30_14_4/0.42)_2px_3px,transparent_3px_74%,rgb(30_14_4/0.55)_74%_calc(74%_+_2px),rgb(30_14_4/0.3)_calc(74%_+_2px)_calc(100%_-_2px),rgb(30_14_4/0.5)_calc(100%_-_2px))] ${side === "right" ? "-scale-x-100" : ""}`} />
+                        {/* The apron's shadow */}
+                        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(30_14_4/0.6)_0,rgb(30_14_4/0.22)_34px,transparent_80px)]" />
+                    </div>
+                ))}
+                {/* Apron, with its two drawers */}
+                <div className="wood-h [--wood:#7C5434] absolute inset-x-[1.4%] top-0 h-[8cqw] shadow-[inset_0_10px_12px_-6px_rgb(30_14_4/0.55),0_6px_8px_-4px_rgb(30_14_4/0.35)]">
+                    {["left-[6.8%]", "left-[50.6%]"].map((x) => (
+                        <div key={x} className={`absolute ${x} w-[42.6%] inset-y-[15%] rounded-[4px] shadow-[inset_0_0_0_1px_rgb(30_14_4/0.42),inset_0_1px_0_rgb(255_226_196/0.18),inset_0_-3px_4px_rgb(30_14_4/0.16)]`}>
+                            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[8.5cqw] h-[max(3px,0.7cqw)] rounded-full bg-[#4E3121] shadow-[0_1px_0_rgb(255_226_196/0.3),inset_0_1px_1px_rgb(0_0_0/0.35)]" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function HeroSection() {
     const sectionRef = useRef<HTMLElement>(null);
@@ -511,14 +556,6 @@ export default function HeroSection() {
                 setPitch(`${pitchTo}deg`);
                 const rect = laptop.getBoundingClientRect();
 
-                // Raise the town until the top of the skyline (TOWN_PEEK of its height)
-                // stands above the laptop's lid instead of behind it.
-                const glass = glassRef.current?.getBoundingClientRect();
-                const skyline = glassRef.current?.querySelector("svg[viewBox='0 0 240 22']")?.getBoundingClientRect();
-                if (section && glass && skyline) {
-                    const lift = Math.max(glass.bottom - rect.top - skyline.height * (1 - TOWN_PEEK), 0);
-                    section.style.setProperty("--town-lift", `${lift.toFixed(1)}px`);
-                }
                 const edgeBottom = edge ? edge.getBoundingClientRect().bottom + window.scrollY : 0;
                 const deskRect = desk?.getBoundingClientRect();
                 const footprint = laptopShadowRef.current?.getBoundingClientRect();
@@ -567,7 +604,7 @@ export default function HeroSection() {
                 // laptop's footprint, measured before the tilt) and in the desk's box.
                 const cast = castShadowRef.current;
                 const mat = cast?.parentElement;
-                hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop : 0;
+                hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop + rect.width * MAT_BACK : 0;
                 deskHalf = deskRect ? deskRect.height / 2 : 0;
                 deskAnchor = deskRect ? rect.bottom + land - deskRect.top : 0;
 
@@ -819,6 +856,12 @@ export default function HeroSection() {
 
         readLand();
         apply();
+        // The laptop's entrance waits for this (globals.css): everything that
+        // shapes it has been measured once the fonts are in.
+        let ready = 0;
+        void document.fonts.ready.then(() => {
+            ready = window.requestAnimationFrame(() => sectionRef.current?.setAttribute("data-ready", ""));
+        });
         // A link to a section below ("/#faq") was aimed before the hero took its
         // final height: aim again, unless the visitor has already moved.
         const anchor = document.getElementById(window.location.hash.slice(1));
@@ -837,6 +880,7 @@ export default function HeroSection() {
             observer.disconnect();
             showObserver.disconnect();
             cancelShow();
+            window.cancelAnimationFrame(ready);
             if (reaim) window.cancelAnimationFrame(reaim);
             window.removeEventListener("scroll", handleScroll);
             window.removeEventListener("resize", handleWindowResize);
@@ -853,7 +897,7 @@ export default function HeroSection() {
     };
 
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-20 sm:pb-4 md:pb-28 lg:pb-34 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-40 sm:pb-24 md:pb-48 lg:pb-56 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
@@ -874,10 +918,11 @@ export default function HeroSection() {
                           shadow, a mid one, and a long soft one falling down the wall), so
                           it sits on the wall instead of looking pasted on.
                         */}
-                        <div ref={glassRef} className="relative col-start-1 row-start-2 sm:row-start-1 overflow-hidden rounded-[6px] sm:rounded-[9px] lg:rounded-[12px] shadow-[0_1px_2px_rgb(40_20_10/0.14),0_6px_12px_-6px_rgb(40_20_10/0.22),0_28px_48px_-24px_rgb(40_20_10/0.42)]">
-                            {/* The town is raised so its rooftops show above the laptop's lid (--town-lift is
-                                measured; the fallback is a close guess for the first paint) */}
-                            <WindowSky lift="var(--town-lift, max(0px, calc(var(--lw) * var(--ov) * 0.68 - 40px)))" />
+                        <div ref={glassRef} className="[--town-cut:26.4px] sm:[--town-cut:35.2px] lg:[--town-cut:44px] [--town-lift:max(0px,calc(var(--lw)*var(--ov)_-_var(--sill)_-_var(--town-cut)))] relative col-start-1 row-start-2 sm:row-start-1 overflow-hidden rounded-[6px] sm:rounded-[9px] lg:rounded-[12px] shadow-[0_1px_2px_rgb(40_20_10/0.14),0_6px_12px_-6px_rgb(40_20_10/0.22),0_28px_48px_-24px_rgb(40_20_10/0.42)]">
+                            {/* The town is raised so its rooftops show above the laptop's lid: the lid's
+                                overlap of the glass, less 40% of the skyline (--town-cut, 22 units).
+                                All CSS, so it is right from the first frame and never jumps. */}
+                            <WindowSky lift="var(--town-lift)" />
                             <WindowFrame />
                         </div>
 
@@ -975,7 +1020,14 @@ export default function HeroSection() {
                                     </svg>
                                 )}
                                 <span className={buttonLabelClasses("lg")}>
-                                    {copied ? "Link Copied! 🐾" : platformInfo.label}
+                                    {copied ? (
+                                        <>
+                                            Link Copied!
+                                            <PixelArt rows={PAW} palette={{ p: "currentColor" }} className="inline-block ml-1.5 w-[1.1em] h-auto align-[-0.15em]" smooth />
+                                        </>
+                                    ) : (
+                                        platformInfo.label
+                                    )}
                                 </span>
                             </a>
                         </div>
@@ -1105,7 +1157,7 @@ export default function HeroSection() {
                   download banner's sill keeps its cats.
                 */}
                 <WindowSill className="z-30">
-                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[64px] h-auto" />
+                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[4%] w-[88px] h-auto" />
                 </WindowSill>
                 {/*
                   Light from the window spilling onto the wall below the sill, tinted by
@@ -1167,7 +1219,13 @@ export default function HeroSection() {
             <div
                 ref={deskRef}
                 aria-hidden="true"
-                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02)] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
+                style={
+                    {
+                        "--mat-back": `calc(var(--lw) * ${MAT_BACK})`,
+                        "--mat-back-seen": `calc(var(--lw) * ${MAT_BACK_SEEN})`,
+                    } as React.CSSProperties
+                }
+                className="relative z-0 shrink-0 w-[calc(var(--lw)*1.72)] lg:w-[min(calc(var(--ww)*1.1),calc(100%_-_8px))] h-[calc(var(--lw)*0.2)] mt-[calc(var(--land)_+_var(--lw)*0.02_+_var(--mat-back-seen))] mb-[calc(var(--lw)*0.1_-_var(--land))] pointer-events-none select-none [perspective:var(--cam)] [--lp-w:calc(var(--lw)*1.55)] [--lp-h:calc(var(--lw)*1.2)] [--lp-top:calc(var(--lw)*0.1)] [--lp-x:calc((var(--body-t,0.5)_-_0.5)_*_var(--lw)_*_0.5)] [--lp-skew:calc((var(--body-t,0.5)_-_0.5)_*_40deg)]"
             >
                 <DeskLightFilters />
                 {/* Desk top */}
@@ -1182,28 +1240,21 @@ export default function HeroSection() {
                 </div>
                 {/* Front edge: highlight on top, dark underside, like the sill */}
                 <div ref={deskEdgeRef} className="wood-h [--wood:#9A6B45] absolute inset-x-0 top-full h-[clamp(10px,1.7cqw,24px)] rounded-b-[6px] shadow-[inset_0_1px_0_rgb(255_226_196/0.45),inset_0_-1px_0_rgb(30_14_4/0.5),0_2px_3px_rgb(40_20_10/0.25)]" />
-                {/* Apron with a drawer, in the desk top's shadow, fading into the page */}
-                <div className="wood-h [--wood:#7C5434] absolute inset-x-[4%] top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-[calc(var(--lw)*0.1)] shadow-[inset_0_8px_10px_-6px_rgb(30_14_4/0.55)] [mask-image:linear-gradient(180deg,#000_30%,transparent)]">
-                    <div className="absolute left-1/2 -translate-x-1/2 top-[16%] w-[32%] h-[74%] rounded-[3px] shadow-[inset_0_0_0_1px_rgb(30_14_4/0.4),inset_0_1px_0_rgb(255_226_196/0.14)]">
-                        <div className="absolute left-1/2 -translate-x-1/2 top-[20%] w-[18%] h-[clamp(3px,0.45cqw,6px)] rounded-full bg-[#4E3121] shadow-[0_1px_0_rgb(255_226_196/0.3)]" />
-                    </div>
-                </div>
+                <TableBase />
 
                 {/* The felt mat and what sits on it, centred on the desk */}
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
                 {/*
-                  Thickness. The mat's warm shadow on the desk, then its front lip: a copy
-                  of the mat (same size, tilt and corners) dropped by the mat's thickness,
-                  so the lip's outline follows the mat's rounded front corners exactly.
-                  Clipped to the front band, so the copy never peeks out along the sides.
+                  One thick mat: its side wall is its own outline stepped down to
+                  --thick (in the mat's plane, about a third of that on screen),
+                  lighter at the top and darker toward the desk, under a lit rim.
+                  One element, so the sides and rounded corners always join.
                 */}
-                <div className="absolute inset-x-[1.5%] -bottom-[clamp(3px,0.5cqw,7px)] h-[clamp(8px,1.4cqw,18px)] rounded-b-[clamp(14px,3cqw,32px)] shadow-[0_6px_12px_-4px_rgb(40_20_10/0.3)]" />
-                <div data-pitch className="absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] origin-bottom [transform:translateY(calc(clamp(3px,0.5cqw,7px)_+_var(--mat-sink,0px)))_rotateX(var(--pitch))] rounded-[clamp(14px,3cqw,32px)] [clip-path:inset(calc(100%_-_clamp(14px,3cqw,32px))_0_0_0)] bg-[#B9CAD8] shadow-[inset_0_-1px_0_rgb(40_60_80/0.12)]" />
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-2px_0_rgb(40_60_80/0.08)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
-                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw in front of the desk top's) */}
+                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw, less --mat-back, in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525)" surface="felt" />
+                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525 + var(--mat-back))" surface="felt" />
                     </div>
                     <div className="absolute inset-[clamp(6px,1.2cqw,16px)] rounded-[clamp(10px,2.2cqw,22px)] border-2 border-dashed border-[rgb(70_105_140/0.28)]" />
                     {/*

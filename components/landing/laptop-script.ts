@@ -11,9 +11,8 @@
  *
  * Two timelines:
  * - idle: before Pawse, looping every IDLE_CYCLE ms of the show's clock (laptop-show's
- *   vnow). Studying slowly: reading, wandering up to tabs, clicking off to the
- *   video, eyeing what's up next, clicking back. It carries on into the show's
- *   first beat, until the pointer heads for the dock.
+ *   vnow). Studying slowly: drifting over the page. It carries on until the
+ *   pointer heads for the dock.
  * - the show: ms since it started playing (laptop-show's BEATS). The pointer goes
  *   for Pawse in the dock, then (back on the reviewer) races through the time-lapse.
  *
@@ -28,7 +27,7 @@ export type Look = "arrow" | "hand" | "text";
 /** A click's effect lands this long after the press. */
 export const CLICK_TO_EFFECT = 70;
 /** How long a press lasts (the pointer dips). */
-const PRESS_MS = 160;
+const PRESS_MS = 120;
 
 /* ------------------------------------------------------------------ */
 /* Layout (cqw), for the pointer to aim at                             */
@@ -52,13 +51,12 @@ const onPage = (x: number, y: number) => ({ x: BROWSER_X + x, y: PAGE_Y + y });
 /*
  * The dock, centred: 7 apps, a divider, Pawse, a divider, the Trash (icons 4.4
  * wide, 1 apart, 0.8 padding; 51.5 in all). Pawse's centre is where the pointer
- * clicks, the push-in's origin and where Void leaps from (laptop-popouts --ox).
+ * clicks and where the cats leap from.
  */
 const AT_PAWSE = { x: 66.2, y: 58.5 };
 const READING = { x: 33, y: 33 };
 
 // Hit targets on the pages (keep in step with each page's layout in laptop-desktop).
-const AT_UP_NEXT = onPage(45, 19.6);
 const AT_TYPING = onPage(31, 21);
 const AT_CARD = onPage(31.5, 21.5);
 const AT_KNOW = onPage(41, 31.2);
@@ -68,23 +66,23 @@ const AT_SUBMIT = onPage(21, 31.3);
 /* The tabs and the time-lapse                                         */
 /* ------------------------------------------------------------------ */
 
-/** The time-lapse's moments (ms into it). */
+/** The time-lapse's moments (ms into it), as paced in the launch video. */
 export const LAPSE = {
     /** The reviewer's pages race by. */
-    reviewer: [0, 1150] as const,
+    reviewer: [0, 900] as const,
     /** The summary types itself (the pointer hides, as on a Mac while typing). */
-    typing: [2150, 3200] as const,
+    typing: [1450, 2400] as const,
     /**
      * The flashcards: click the card (it flips), click Know (the next card), three
      * times. Each click gets its press and its effect before the pointer moves on.
      */
-    cards: [4150, 4490, 4830, 5170, 5510, 5850],
+    cards: [3100, 3280, 3480, 3680, 3880, 4080],
     /** Submit is pressed. */
-    submit: 6850,
-    /** After Submit, Pawse's timer stops racing and counts its last seconds down to 00:00 (the done beat). */
-    countdown: 7150,
+    submit: 4850,
+    /** Pawse's timer stops racing and counts its last seconds down to 00:00 (the done beat). */
+    countdown: 4700,
     /** The whole time-lapse; the show's done beat follows it (BEATS.done = BEATS.lapse + length). */
-    length: 8600,
+    length: 5500,
 };
 
 /**
@@ -94,17 +92,16 @@ export const LAPSE = {
  * neighbour, as a browser does, and the next close button slides under the pointer.
  */
 export const TABS: { title: string; host: string; icon: Kind; close: number }[] = [
-    { title: "PSYC 101 Reviewer – Unit 3.pdf", host: "lms.university.edu", icon: "pdf", close: 1330 },
-    { title: "Lecture 6: Memory & Learning", host: "slides.example.com", icon: "slides", close: 1530 },
-    { title: "How Memory Works (in 5 Minutes)", host: "video.example.com", icon: "video", close: 1730 },
-    { title: "Summary: Why Breaks Help Memory", host: "docs.example.com", icon: "doc", close: 3450 },
-    { title: "spacing effect – Search", host: "search.example.com", icon: "search", close: 3650 },
-    { title: "Inbox (12)", host: "mail.university.edu", icon: "mail", close: 3850 },
-    { title: "Flashcards · PSYC 101", host: "cards.example.com", icon: "cards", close: 6300 },
-    { title: "Past Exam 2025.pdf", host: "lms.university.edu", icon: "pdf", close: 6500 },
+    { title: "PSYC 101 Reviewer – Unit 3.pdf", host: "lms.university.edu", icon: "pdf", close: 930 },
+    { title: "Lecture 6: Memory & Learning", host: "slides.example.com", icon: "slides", close: 1110 },
+    { title: "How Memory Works (in 5 Minutes)", host: "video.example.com", icon: "video", close: 1290 },
+    { title: "Summary: Why Breaks Help Memory", host: "docs.example.com", icon: "doc", close: 2530 },
+    { title: "spacing effect – Search", host: "search.example.com", icon: "search", close: 2710 },
+    { title: "Inbox (12)", host: "mail.university.edu", icon: "mail", close: 2890 },
+    { title: "Flashcards · PSYC 101", host: "cards.example.com", icon: "cards", close: 4280 },
+    { title: "Past Exam 2025.pdf", host: "lms.university.edu", icon: "pdf", close: 4460 },
     { title: "Assignment 3 – Submit", host: "lms.university.edu", icon: "lms", close: Infinity },
 ];
-const VIDEO_TAB = 2;
 /** When a tab is gone (ms into the time-lapse). */
 export const closedAt = (i: number) => TABS[i].close + CLICK_TO_EFFECT;
 export const SENT_AT = LAPSE.submit + CLICK_TO_EFFECT;
@@ -116,8 +113,6 @@ laptopShow.setLapseChapters([closedAt(2), closedAt(5), closedAt(7)]);
 /** The flashcards after `lt` ms of the time-lapse: how many clicks have landed (0–6). */
 export const cardClicks = (lt: number) => LAPSE.cards.filter((t) => lt >= t + CLICK_TO_EFFECT).length;
 
-/** The tab's centre in the full tab bar (all tabs open). */
-const tabCentre = (i: number) => ({ x: TAB_X + (i + 0.5) * tabWidth(TABS.length), y: TAB_Y });
 /** The leftmost tab's close button. */
 const CLOSE = { x: TAB_X + 1.05, y: TAB_Y };
 
@@ -138,10 +133,6 @@ type Stop = {
     press?: boolean;
     /** Hidden from arrival (typing). */
     hide?: boolean;
-    /** Hovers this tab while here (idle). */
-    hover?: number;
-    /** Opens this tab, CLICK_TO_EFFECT after the press (idle). */
-    open?: number;
 };
 
 export type PointerState = { x: number; y: number; look: Look; press: number; hidden: boolean };
@@ -173,37 +164,15 @@ function walk(path: Stop[], t: number, from?: PointerState): PointerState {
 /* Idle: before Pawse                                                  */
 /* ------------------------------------------------------------------ */
 
-export const IDLE_CYCLE = 12000;
+export const IDLE_CYCLE = 6000;
 
+/** Studying slowly: the pointer drifting over the page. */
 const IDLE: Stop[] = [
-    { at: 0, move: 0, x: 33, y: 31 },
-    { at: 1000, move: 900, x: 34.5, y: 32.5 },
-    { at: 2000, move: 900, x: 35.5, y: 33.5 },
-    { at: 3000, move: 800, ...tabCentre(4), hover: 4 },
-    { at: 4000, move: 600, ...tabCentre(6), hover: 6 },
-    { at: 5000, move: 600, ...tabCentre(VIDEO_TAB), hover: VIDEO_TAB, press: true, open: VIDEO_TAB },
-    { at: 6200, move: 700, x: 30, y: 26 },
-    { at: 7400, move: 800, ...AT_UP_NEXT, look: "hand" },
-    { at: 8800, move: 800, ...tabCentre(0), hover: 0, press: true, open: 0 },
-    { at: 9900, move: 800, x: 32, y: 30 },
-    { at: 11000, move: 900, x: 34, y: 31 },
-    { at: IDLE_CYCLE, move: 900, x: 33, y: 31 },
+    { at: 0, move: 0, x: 33, y: 33 },
+    { at: 1500, move: 1500, x: 36, y: 30 },
+    { at: 3500, move: 2000, x: 31, y: 34.5 },
+    { at: IDLE_CYCLE, move: 2500, x: 33, y: 33 },
 ];
-
-/** Before Pawse, `t` ms after arming: the tab showing, the tab hovered (only while the pointer rests on it). */
-export function idleScene(t: number): { show: number; hover?: number } {
-    const c = ((t % IDLE_CYCLE) + IDLE_CYCLE) % IDLE_CYCLE;
-    let show = 0;
-    let hover: number | undefined;
-    for (let i = 0; i < IDLE.length; i++) {
-        const s = IDLE[i];
-        if (c < s.at) break;
-        if (s.open !== undefined && c >= s.at + CLICK_TO_EFFECT) show = s.open;
-        const next = IDLE[i + 1];
-        hover = s.hover !== undefined && (!next || c < next.at - next.move) ? s.hover : undefined;
-    }
-    return { show, hover };
-}
 
 const idlePointer = (t: number) => walk(IDLE, ((t % IDLE_CYCLE) + IDLE_CYCLE) % IDLE_CYCLE);
 
@@ -211,52 +180,39 @@ const idlePointer = (t: number) => walk(IDLE, ((t % IDLE_CYCLE) + IDLE_CYCLE) % 
 /* The show                                                            */
 /* ------------------------------------------------------------------ */
 
-/** After Pawse opens, if the video was showing, the pointer clicks back to the reviewer at this time (show ms). */
-const BACK_TO_REVIEWER = BEATS.leap + 500;
-
 /** The lapse's stops, in show ms. */
 const LAPSE_STOPS: Stop[] = (() => {
     const L = BEATS.lapse;
-    const s: Stop[] = [{ at: L + 500, move: 400, x: READING.x + 1.5, y: READING.y + 1.5 }];
+    const s: Stop[] = [{ at: L + 450, move: 450, x: 30, y: 30 }];
     const close = (i: number, move: number) => s.push({ at: L + TABS[i].close, move, ...CLOSE, press: true });
     // The reviewer, then the lecture and the video it needed.
-    close(0, 250);
+    close(0, 400);
     close(1, 0);
     close(2, 0);
     // The summary: an I-beam in the page, hidden while it types, then back to close it.
-    s.push({ at: L + LAPSE.typing[0] - 100, move: 220, ...AT_TYPING, look: "text" });
-    s.push({ at: L + LAPSE.typing[0], move: 0, ...AT_TYPING, look: "text", hide: true });
-    close(3, 250);
+    s.push({ at: L + 1620, move: 210, ...AT_TYPING, look: "text", hide: true });
+    close(3, 130);
     close(4, 0);
     close(5, 0);
-    // The flashcards: the card (flip), then Know (next), four times.
-    LAPSE.cards.forEach((t, k) => s.push({ at: L + t, move: k === 0 ? 230 : 160, ...(k % 2 ? AT_KNOW : AT_CARD), look: "hand", press: true }));
-    close(6, 250);
+    // The flashcards: the card (flip), then Know (next), three times.
+    LAPSE.cards.forEach((t, k) => s.push({ at: L + t, move: k === 0 ? 90 : 60, ...(k % 2 ? AT_KNOW : AT_CARD), look: "hand", press: true }));
+    close(6, 80);
     close(7, 0);
     // The assignment: Submit.
     s.push({ at: L + LAPSE.submit, move: 250, ...AT_SUBMIT, look: "hand", press: true });
     return s;
 })();
 
-/** The show's path from the moment the pointer heads for the dock, given where the idle wander left off. */
-function showPath(fromVideo: boolean): Stop[] {
-    const path: Stop[] = [
-        { at: BEATS.hover, move: BEATS.hover - BEATS.toDock, ...AT_PAWSE },
-        { at: BEATS.open, move: 0, ...AT_PAWSE, press: true },
-    ];
-    if (fromVideo) path.push({ at: BACK_TO_REVIEWER, move: 500, ...tabCentre(0), press: true }, { at: BEATS.lapse, move: 600, ...READING });
-    else path.push({ at: BEATS.lapse, move: 900, ...READING });
-    return [...path, ...LAPSE_STOPS];
-}
+/** The show's path from the moment the pointer heads for the dock. */
+const SHOW_PATH: Stop[] = [
+    { at: BEATS.hover, move: BEATS.hover - BEATS.toDock, ...AT_PAWSE },
+    { at: BEATS.open, move: 0, ...AT_PAWSE, press: true },
+    { at: BEATS.lapse, move: 450, ...READING },
+    ...LAPSE_STOPS,
+];
 
 /** The idle clock's reading when the pointer heads for the dock (the show started playing at `playAt`). */
 export const frozenIdle = (playAt: number) => playAt + BEATS.toDock;
-
-/** The tab showing between the dock click and the time-lapse (show ms `e`). */
-export function preLapseShow(e: number, playAt: number): number {
-    const was = idleScene(frozenIdle(playAt)).show;
-    return was !== 0 && e < BACK_TO_REVIEWER + CLICK_TO_EFFECT ? was : 0;
-}
 
 /**
  * The pointer at clock reading `v` (laptop-show's vnow), given when the show
@@ -267,7 +223,7 @@ export function pointerAt(v: number, playAt: number | null): PointerState {
     if (playAt === null || v - playAt < BEATS.toDock) return idlePointer(v);
     const t0 = frozenIdle(playAt);
     const from = idlePointer(t0);
-    return walk(showPath(idleScene(t0).show !== 0), v - playAt, { ...from, press: 0, hidden: false });
+    return walk(SHOW_PATH, v - playAt, { ...from, press: 0, hidden: false });
 }
 
 /** In development: the done beat must follow the time-lapse. */
@@ -277,7 +233,7 @@ if (process.env.NODE_ENV !== "production" && BEATS.done !== BEATS.lapse + LAPSE.
 if (process.env.NODE_ENV !== "production") {
     for (const [name, path] of [
         ["idle", IDLE],
-        ["show", showPath(true)],
+        ["show", SHOW_PATH],
     ] as const) {
         path.forEach((s, i) => {
             const next = path[i + 1];

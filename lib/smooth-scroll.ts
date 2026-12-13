@@ -64,6 +64,17 @@ export function jumpToTop() {
     jumpToY(0);
 }
 
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/** Back to Top: one glide all the way up, the hero included. */
+export function glideToTop() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return jumpToY(0);
+    if (!lenis) return window.scrollTo({ top: 0, behavior: "smooth" });
+    // Longer trips take longer, up to under two seconds.
+    const duration = Math.min(1.8, Math.max(0.7, Math.sqrt(window.scrollY) * 0.016));
+    lenis.scrollTo(0, { duration, easing: easeInOut });
+}
+
 export interface SmoothScrollOptions {
     duration?: number;
     offset?: number;

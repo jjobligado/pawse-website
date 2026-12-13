@@ -234,19 +234,22 @@ body {
 }
 
 /*
- * Hero scene (window, sill, laptop). One authored entrance: the sky settles,
- * the laptop rises. Then only slow ambient drift.
+ * Hero scene (window, sill, laptop). One authored entrance: the sky fades in,
+ * the town and the laptop rise. Then only slow ambient drift.
  * All of it is transform/opacity, and every class starts with `animate-` so the
  * reduced-motion rule above freezes it in its final, visible state.
+ */
+/*
+ * No scaling here: a scaled view is redrawn sharp when the animation ends, and
+ * the pixel buildings visibly snap. The sky only fades; the town rises by
+ * transform alone, each nearer row a little farther.
  */
 @keyframes hero-sky-settle {
   from {
     opacity: 0.45;
-    transform: scale(1.02);
   }
   to {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -254,19 +257,96 @@ body {
   animation: hero-sky-settle 0.9s var(--ease-emphasized) both;
 }
 
-@keyframes hero-laptop-rise {
+@keyframes hero-town-rise {
   from {
-    opacity: 0;
-    transform: translateY(56px);
+    transform: translateY(var(--rise));
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
-.animate-hero-laptop {
-  animation: hero-laptop-rise 0.9s var(--ease-emphasized) 0.3s both;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-hero-sky [data-skyline] {
+    animation: hero-town-rise 1.1s var(--ease-emphasized) both;
+  }
+}
+
+/*
+ * How far the hero raises its town so the rooftops show above the laptop's lid.
+ * Registered, so it is worked out once on the element that sets it (the window's
+ * box in hero-section.tsx), where cqw still means the hero.
+ */
+@property --town-lift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/*
+ * The laptop slides up from below the screen, as in the launch video. It waits
+ * until the hero has measured it (data-ready, hero-section.tsx): rising before
+ * that, the measured landing pose snapped in over it. With reduced motion none
+ * of this applies; if the script never runs, it simply fades in.
+ */
+@keyframes hero-laptop-rise {
+  from {
+    transform: translateY(60svh);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-laptop-fallback {
+  from {
+    opacity: 0;
+  }
+}
+
+html:is([data-motion="full"], [data-lite]) .animate-hero-laptop {
+  animation: hero-laptop-fallback 0.6s ease-out 5s both;
+}
+
+html:is([data-motion="full"], [data-lite]) #hero[data-ready] .animate-hero-laptop {
+  animation: hero-laptop-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A refresh, or flipping Reduce Motion (lib/keep-place): the page under the
+   header fades out, is put back where it was unseen, and fades in. */
+@keyframes place-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes place-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-place="hold"] :is(main, main ~ footer) {
+  opacity: 0;
+  /* A different name from the fade below, so that one starts from the beginning. */
+  animation: place-fallback 1ms 4s forwards;
+}
+
+html[data-place="leave"] :is(main, main ~ footer) {
+  opacity: 0;
+  transition: opacity 220ms ease-in;
+}
+
+html[data-place="show"] :is(main, main ~ footer) {
+  animation: place-in 320ms ease-out both;
+}
+
+/* The hero's entrance has already been seen: go straight to its end. */
+html[data-restored] :is([class*="animate-hero-"], .animate-hero-sky [data-skyline]) {
+  animation-delay: -10s !important;
 }
 
 /* Looping sprite strip (laptop screen): the strip slides one frame per step. */
@@ -921,8 +1001,6 @@ html[data-lite] [data-light-layer] {
   --paw-grey: rgb(140 148 160 / 0.38);
   --paw-blue: rgb(35 148 223 / 0.78);
   /* Inside Progress' blue: tints of that blue, so the prints sink into it */
-  --paw-in-blue: rgb(96 170 226 / 0.34);
-  --paw-in-blue-fresh: rgb(53 150 222 / 0.55);
   z-index: 20;
 }
 /* Only where the side margins have room (lg+); on narrower screens it would crowd the content */
@@ -948,12 +1026,6 @@ html[data-lite] [data-light-layer] {
 }
 .paw-print[data-fresh] {
   color: var(--paw-blue);
-}
-.paw-print[data-blue] {
-  color: var(--paw-in-blue);
-}
-.paw-print[data-blue][data-fresh] {
-  color: var(--paw-in-blue-fresh);
 }
 @media (prefers-reduced-motion: reduce) {
   .paw-print { transition: none; }
@@ -1028,12 +1100,15 @@ html[data-lite] [data-light-layer] {
   background: linear-gradient(180deg, #FFFFFF 0%, var(--tone-bg) 100%);
 }
 /* The app's card states: settings.css #today-focus-card / #streak-card /
-   #top-companion-card, with the --text-* / --subtext-* colours from index.css. */
-.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10BCAC; --tone-sub: #0C8C80; --tone-badge: #13D3C2 0%, #89E9E1 35%, #C4F4F0 60%, #E1F9F7 80%; --tone-glow: rgb(19 211 194 / 0.25); }
+   #top-companion-card, with the --text-* / --subtext-* colours from index.css.
+   Deliberately NOT the app's, so don't "sync" them back (user, Dec 2026):
+   the focus-above and companion-tux icon badges have the streak card's
+   contrast, and the pixel digits have no text-shadow (it blurs them). */
+.dc-tone-focus-above { --tone-bg: #99F6E4; --tone-title: #10BCAC; --tone-sub: #0C8C80; --tone-badge: #11B8A9 0%, #24C2B4 35%, #26CEC0 60%, #6CE2D8 80%; --tone-glow: rgb(11 124 113 / 0.25); }
 .dc-tone-focus-below { --tone-bg: #A8DCFF; --tone-title: #35A6F1; --tone-sub: #3D6E8F; --tone-badge: #35A6F1 0%, #68BCF5 35%, #9AD2F8 60%, #CDE9FB 80%; --tone-glow: rgb(53 166 241 / 0.25); }
 .dc-tone-streak-active { --tone-bg: #FFBE8A; --tone-title: #F28936; --tone-sub: #9E5F2E; --tone-badge: #F28936 0%, #F4984F 35%, #F5A768 60%, #F9C49A 80%; --tone-glow: rgb(158 95 46 / 0.25); }
 .dc-tone-streak-best { --tone-bg: #FFD670; --tone-title: #E59D10; --tone-sub: #997733; --tone-badge: #F1B337 0%, #F8D99B 55%, #FBECCD 60%, #FDF5E6 80%; --tone-glow: rgb(153 119 51 / 0.25); }
-.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #9FC610; --tone-sub: #839933; --tone-badge: #B7E510 0%, #E4F89B 35%, #F2FCCD 60%, #F8FDE6 80%; --tone-glow: rgb(131 153 51 / 0.25); }
+.dc-tone-companion-tux { --tone-bg: #ECFEA9; --tone-title: #9FC610; --tone-sub: #839933; --tone-badge: #8DB10C 0%, #96BB0D 35%, #9FC60C 60%, #B2DF12 80%; --tone-glow: rgb(101 117 39 / 0.25); }
 .dc-tone-companion-ginger { --tone-bg: #FEE1A9; --tone-title: #EEA311; --tone-sub: #967940; --tone-badge: #F1B137 0%, #F8D89B 35%, #FBEBCD 60%, #FDF5E6 80%; --tone-glow: rgb(150 121 64 / 0.25); }
 .dc-tone-companion-void { --tone-bg: #E0A9FE; --tone-title: #AF37F1; --tone-sub: #8F4CB3; --tone-badge: #AF37F1 0%, #D79BF8 35%, #EBCDFC 60%, #F5E6FD 80%; --tone-glow: rgb(143 76 179 / 0.25); }
 .dc-card-title {
@@ -1053,10 +1128,10 @@ html[data-lite] [data-light-layer] {
    16u tall, but the letters' bottom pixel row sits 1u below the baseline and
    the digits' sits on it. So everything shares one baseline and the digits drop
    1u, putting both on the same top and bottom rows ("1h 52m", "7 days").
-   The digits keep the app's text-shadow, which makes them as heavy as there. */
+   No glow: the app's text-shadow faux-bold only blurs the pixels. */
 .dc-value { display: flex; align-items: baseline; gap: calc(8 * var(--u)); font: 700 calc(24 * var(--u))/1 var(--ad-pixel); }
 .dc-value > span { display: inline-flex; align-items: baseline; line-height: 1; }
-.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); translate: 0 calc(1 * var(--u)); text-shadow: 0 0 calc(1.15 * var(--u)) currentColor; }
+.dc-num { font: 500 calc(20 * var(--u))/1 var(--ad-num); translate: 0 calc(1 * var(--u)); }
 .dc-sub { font: 400 calc(10 * var(--u))/1.2 var(--ad-inter); color: var(--tone-sub); white-space: nowrap; }
 
 /* Weekly Flow */
@@ -1614,7 +1689,7 @@ html[data-lite] [data-light-layer] {
 }
 /* All three in a row: the third note nudged left (a share of the column gap,
    so it never closes it) to balance its tucked note sticking out on the right */
-@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: calc(clamp(16px, 2.5vw, 32px) * -0.4) -6px; } }
+@media (min-width: 64rem) { .cs-item:nth-child(3) { translate: calc(clamp(16px, 2.5vw, 32px) * -0.65) -6px; } }
 /* small tablets: the first two notes span the column, so their tucked notes would be cut off at the screen's edge */
 @media (min-width: 36rem) and (max-width: 47.99rem) { .cs-item:nth-child(-n + 2) .cs-tuck { display: none; } }
 /* two-and-one: the third note sits alone below, so its tucked note goes out to its open side */
@@ -1708,13 +1783,38 @@ html[data-lite] [data-light-layer] {
   65% { transform: translateY(-14%); }
   100% { transform: none; }
 }
-/* Landing on its spot: a squash, then a little stretch back up. */
-.lp-land { animation: lp-land 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.2) both; }
+/* Landing on its spot: a squash. */
+.lp-land { animation: lp-land 0.25s ease-out both; }
 @keyframes lp-land {
-  0% { transform: scale(1.14, 0.8); }
-  55% { transform: scale(0.96, 1.05); }
-  100% { transform: none; }
+  28% { transform: scale(1.1, 0.86); }
 }
+/* Break time: a squash, a hop, a squash. */
+.lp-hop { animation: lp-hop 0.58s linear both; }
+@keyframes lp-hop {
+  14% { transform: scale(1.1, 0.86); }
+  41% { transform: translateY(-28%); }
+  69% { transform: translateY(0) scale(0.94, 1.1); }
+  80% { transform: scale(1.1, 0.86); }
+}
+/* The heart over a hopping cat: pops in, rides the hop, drifts up and fades. */
+.lp-heart { opacity: 0; transform-origin: 50% 100%; animation: lp-heart 0.95s linear both; }
+@keyframes lp-heart {
+  0% { opacity: 0; transform: translateY(-30%) scale(0); }
+  11% { opacity: 1; transform: translateY(-105%) scale(1.1); }
+  22% { transform: translateY(-70%) scale(1); }
+  30% { transform: translateY(-20%); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40%); }
+}
+/* Pawse's small timer flying out of its dock icon into place (box centre 81.5, 42.9 cqw; icon 66.2, 58.5). */
+.lp-timer-out { animation: lp-timer-out 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+@keyframes lp-timer-out {
+  from { transform: translate(-15.3cqw, 15.6cqw) scale(0.21); opacity: 0; }
+  27% { opacity: 1; }
+}
+/* A page softening in as its tab becomes the one showing. */
+.lp-page-in { animation: lp-page-in 0.15s ease-out both; }
+@keyframes lp-page-in { from { opacity: 0; filter: blur(6px); } }
 /* Pawse's name in the dock riding the icon's three launch hops (lp-fling: 40%,
    34% and 26% of the grown icon, 4.4cqw x 1.35), keeping its -50% centring. */
 .lp-label-launch { animation: lp-label-launch 1.3s both; }
@@ -1745,16 +1845,13 @@ html[data-lite] [data-light-layer] {
 .lp-pages { animation: lp-pages 48s linear infinite; will-change: transform; }
 .lp-pages.is-fast { animation-duration: 0.3s; }
 @keyframes lp-pages { to { transform: translate3d(0, -50%, 0); } }
-/* The video playing on (before Pawse, while it distracts). */
-.lp-video-progress { transform-origin: left; transform: scaleX(0.34); animation: lp-video-progress 60s linear both; }
-@keyframes lp-video-progress { from { transform: scaleX(0.34); } to { transform: scaleX(1); } }
 /* The text caret in the summary. */
 .lp-caret { animation: lp-caret 1s steps(1) infinite; }
 @keyframes lp-caret { 50% { opacity: 0; } }
 /* The next flashcard flipping in. */
-.lp-flip { animation: lp-flip 0.18s ease-out both; }
-@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(80deg); opacity: 0.4; } }
+.lp-flip { animation: lp-flip 0.11s ease-out both; }
+@keyframes lp-flip { from { transform: perspective(60cqw) rotateY(-90deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-tick, .lp-pages, .lp-flip, .lp-video-progress, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
 }
