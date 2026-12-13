@@ -153,7 +153,7 @@ export default function DownloadBanner() {
                         <SillShadow />
                         <SpriteCat {...CATS.void} interactive={false} className={CAT_SIZE} />
                     </div>
-                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[88px] h-auto" />
+                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[2.25%] w-[88px] h-auto" />
                     <div className={`${ON_SILL} right-[3%] xl:right-[6.5%]`}>
                         <SillShadow />
                         <SpriteCat {...CATS.tux} interactive={false} className={CAT_SIZE} />
