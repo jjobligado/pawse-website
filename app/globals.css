@@ -312,6 +312,43 @@ html:is([data-motion="full"], [data-lite]) #hero[data-ready] .animate-hero-lapto
   animation: hero-laptop-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* A refresh, or flipping Reduce Motion (lib/keep-place): the page under the
+   header fades out, is put back where it was unseen, and fades in. */
+@keyframes place-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes place-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-place="hold"] :is(main, main ~ footer) {
+  opacity: 0;
+  /* A different name from the fade below, so that one starts from the beginning. */
+  animation: place-fallback 1ms 4s forwards;
+}
+
+html[data-place="leave"] :is(main, main ~ footer) {
+  opacity: 0;
+  transition: opacity 220ms ease-in;
+}
+
+html[data-place="show"] :is(main, main ~ footer) {
+  animation: place-in 320ms ease-out both;
+}
+
+/* The hero's entrance has already been seen: go straight to its end. */
+html[data-restored] :is([class*="animate-hero-"], .animate-hero-sky [data-skyline]) {
+  animation-delay: -10s !important;
+}
+
 /* Looping sprite strip (laptop screen): the strip slides one frame per step. */
 @keyframes sprite-loop {
   to {

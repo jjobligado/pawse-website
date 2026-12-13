@@ -39,14 +39,15 @@ export function motionReady(): boolean {
 export const isLite = () => document.documentElement.hasAttribute("data-lite");
 
 /** Save the visitor's choice and reload, as it changes the page's layout. */
-export function chooseMotion(choice: "full" | "lite") {
+export function chooseMotion(choice: "full" | "lite"): boolean {
     try {
         localStorage.setItem(CHOICE_KEY, choice);
         localStorage.removeItem(SLOW_KEY);
     } catch {
-        return; // storage blocked: nothing to keep the choice in
+        return false; // storage blocked: nothing to keep the choice in
     }
     window.location.reload();
+    return true;
 }
 
 /** A scroll frame slower than this (ms) is a struggle: under 25 frames a second. */

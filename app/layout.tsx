@@ -3,6 +3,7 @@ import { Inter, Pixelify_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { MOTION_SCRIPT } from "@/lib/motion";
+import { HOLD_PLACE_SCRIPT } from "@/lib/keep-place";
 import { DEFAULT_SKY_PHASE, SKY_PHASE_CSS, SKY_PHASE_SCRIPT } from "@/lib/sky-phase";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site-config";
 
@@ -83,6 +84,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: SKY_PHASE_SCRIPT }} />
         {/* Sets <html data-motion> before the first paint, so the hero never changes height under the visitor */}
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+        {/* On a refresh, keeps the page unseen until it is back where it was (lib/keep-place) */}
+        <script dangerouslySetInnerHTML={{ __html: HOLD_PLACE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         {/* The public pages add their header and footer in (site)/layout.tsx; the dashboard has neither */}
