@@ -1105,7 +1105,7 @@ export default function HeroSection() {
                   download banner's sill keeps its cats.
                 */}
                 <WindowSill className="z-30">
-                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[64px] h-auto" />
+                    <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[1.5%] w-[88px] h-auto" />
                 </WindowSill>
                 {/*
                   Light from the window spilling onto the wall below the sill, tinted by
