@@ -354,7 +354,7 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
             // Leave 0.25 col on the left for the outer contour and 1 col/row on the right/bottom for the drop shadow
             step = width / (cols + 1.25);
             // Raised by the outline's width, so the line under the letters stays on the plank.
-            yOffset = Math.max(0, height - (rows + 1) * step) - Math.max(1, Math.round(step * 0.14));
+            yOffset = Math.max(0, height - rows * step) - Math.max(1, Math.round(step * 0.14));
             bleedTop = Math.round(height * BLEED_TOP);
             bleedBottom = Math.round(height * BLEED_BOTTOM);
 
@@ -472,9 +472,7 @@ export default function PixelWordmark({ phase = "day" }: { phase?: SkyPhase }) {
                     shade.rect(Math.round(x0 + step), sy0, Math.round(x1 + step) - Math.round(x0 + step), sy1 - sy0);
 
                     const y0 = Math.round(rowY(cell.row) + letterY);
-                    // The foot row is one pixel taller, so the colour reaches the
-                    // ground where the shadow ends.
-                    const y1 = Math.round(rowY(cell.row + (cell.row === rows - 1 ? 2 : 1)) + letterY);
+                    const y1 = Math.round(rowY(cell.row + 1) + letterY);
                     const h = y1 - y0;
                     face.rect(x0, y0, w, h);
                     if (cell.top) {
