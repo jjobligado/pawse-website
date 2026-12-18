@@ -634,6 +634,9 @@ export default function HeroSection() {
                     baseZoom = 1;
                     endZoom = 1 + Math.min(Math.max(Math.min(ok(room / sceneEnd), ok(across / deskWidth)) - 1, 0), LEAN_ZOOM);
                 }
+                // No zoom during the lean: once the laptop has landed it stays the same size and in place, and only
+                // the camera angle changes (the lean used to grow the scene by up to LEAN_ZOOM, or close in on narrow screens).
+                endZoom = baseZoom;
                 if (reduceMotion || land <= 0) baseZoom = endZoom = Math.min(baseZoom, 1);
 
                 laptop.style.transform = laptopTransform;
