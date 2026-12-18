@@ -104,14 +104,17 @@ function setFlip(el: HTMLElement, k: number) {
     if (img) img.style.transform = `translateX(${(-k * 100) / FLIP_FRAMES}%)`;
 }
 
+/** How many times the three tumble frames go round during a flight: each trip through them is one spin. */
+const SPINS = 2;
+
 /**
  * Which flip frame at `u` of the flight: a short crouch and leap, then the three tumble
- * frames across over half the flight, then the belly-up landing pose held to the end.
+ * frames, round SPINS times, over half the flight, then the belly-up landing pose held to the end.
  */
 function flipFrame(u: number) {
     if (u < 0.08) return 0;
     if (u < 0.22) return 1;
-    if (u < 0.8) return 2 + Math.min(2, Math.floor(((u - 0.22) / 0.58) * 3));
+    if (u < 0.8) return 2 + (Math.min(3 * SPINS - 1, Math.floor(((u - 0.22) / 0.58) * 3 * SPINS)) % 3);
     return 5;
 }
 
