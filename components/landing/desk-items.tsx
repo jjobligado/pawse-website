@@ -114,7 +114,7 @@ export default function DeskItems() {
                         {/* The mat's left edge, beside the laptop: a messy pile of sticky notes at the left of the laptop, overlapping, some hanging over the mat's edge onto the desk, and one yellow note further up the right */}
                         <Sticky place={{ x: -1, y: 73, w: 0.165, rot: -9 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
                         <Sticky place={{ x: 2.5, y: 57, w: 0.175, rot: 5 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
-                        <Sticky place={{ x: 4.5, y: 41, w: 0.165, rot: -4 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
+                        <Sticky place={{ x: 0.5, y: 41, w: 0.165, rot: -4 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
                         <Sticky place={{ x: 1.5, y: 24, w: 0.165, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
                         <Sticky place={{ x: 100, y: 64, w: 0.175, rot: -6 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
                     </div>,
