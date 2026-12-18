@@ -28,7 +28,14 @@ const TIMER = { x: 0.72, y: 0.3 };
 
 const SOFT = "0 0.4cqw 0.8cqw rgb(40 20 10/0.28), 0 0.08cqw 0.2cqw rgb(40 20 10/0.3)";
 
-const at = (x: number, y: number): CSSProperties => ({ left: `calc(50% + var(--lw) * ${x})`, top: `calc(var(--lw) * ${y})` });
+/**
+ * The timer's spot, plus an offset (laptop widths) for its shadows. Its distance from the desk's middle is capped by
+ * the desk's own width (the desk is narrower, in laptop widths, on smaller windows), keeping its whole base on the wood.
+ */
+const timerAt = (dx: number, y: number): CSSProperties => ({
+    left: `calc(50% + min(var(--lw) * ${TIMER.x}, 50% - var(--lw) * 0.13) + var(--lw) * ${dx})`,
+    top: `calc(var(--lw) * ${y})`,
+});
 
 const flat = (p: Place, z = 0): CSSProperties => ({
     left: `${p.x}%`,
@@ -84,13 +91,13 @@ export default function DeskItems() {
                         */}
                         <span
                             className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.3)] blur-[0.9cqw]"
-                            style={{ ...at(TIMER.x - 0.045, TIMER.y - 0.05), width: "calc(var(--lw) * 0.3)", height: "calc(var(--lw) * 0.17)", transform: "translate(-50%, -50%) rotate(-16deg)", zIndex: 1 }}
+                            style={{ ...timerAt(-0.045, TIMER.y - 0.05), width: "calc(var(--lw) * 0.3)", height: "calc(var(--lw) * 0.17)", transform: "translate(-50%, -50%) rotate(-16deg)", zIndex: 1 }}
                         />
                         <span
                             className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.55)] blur-[0.35cqw]"
-                            style={{ ...at(TIMER.x, TIMER.y - 0.07), width: "calc(var(--lw) * 0.16)", height: "calc(var(--lw) * 0.16)", transform: "translate(-50%, -50%)", zIndex: 1 }}
+                            style={{ ...timerAt(0, TIMER.y - 0.07), width: "calc(var(--lw) * 0.16)", height: "calc(var(--lw) * 0.16)", transform: "translate(-50%, -50%)", zIndex: 1 }}
                         />
-                        <div className="absolute w-0 h-0 [transform-style:preserve-3d]" style={{ ...at(TIMER.x, TIMER.y), zIndex: 2 }}>
+                        <div className="absolute w-0 h-0 [transform-style:preserve-3d]" style={{ ...timerAt(0, TIMER.y), zIndex: 2 }}>
                             <img
                                 src="/images/pomodoro-timer.png"
                                 alt=""
