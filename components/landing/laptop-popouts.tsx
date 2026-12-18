@@ -14,7 +14,8 @@ import { reached, useShowTime } from "./laptop-show";
  * Intro, the launch fling: the click sets off the icon's launch bounce, three
  * hops, and each hop flings a cat out at its peak (Void, then Ginger, then Tux).
  * Each leaves the icon tiny, arcs out through the screen's glass, growing as it
- * comes toward you, and lands on its spot with a squash.
+ * comes toward you, flipping as it goes (the cat-flip frames, one per sixth of the
+ * flight, played backwards on the way home), and lands on its spot with a squash.
  *
  * Outro, the same in reverse (the laptop lifts off the desk, or Replay): Tux,
  * then Ginger, then Void hop back along their arcs, shrinking into the icon,
@@ -62,6 +63,15 @@ function Strip({ src, frames, ms, play = true }: { src: string; frames: number; 
             />
         </span>
     );
+}
+
+/** The flip strip's frames (public/sprites/*-flip-sheet.png, built from cat-flip/): crouch, leap, tumble, belly-up. */
+const FLIP_FRAMES = 6;
+
+/** Shows frame `k` of a cat's flip strip on its flying copy (no timers: the flight's progress picks it). */
+function setFlip(el: HTMLElement, k: number) {
+    const img = el.querySelector<HTMLElement>("[data-flip]");
+    if (img) img.style.transform = `translateX(${(-k * 100) / FLIP_FRAMES}%)`;
 }
 
 /** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
@@ -259,6 +269,7 @@ export default function LaptopPopouts() {
                     fly(i, true);
                     // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
                     // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
+                    setFlip(f, Math.min(FLIP_FRAMES - 1, Math.floor(u * FLIP_FRAMES)));
                     place(f, stage, from, to, u, easeOut(u), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
                 });
                 if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
@@ -288,6 +299,7 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
+                    setFlip(f, Math.min(FLIP_FRAMES - 1, Math.floor((1 - u) * FLIP_FRAMES)));
                     place(f, stage, from, to, u, easeIn(u), 0.5 * Math.max(from.w, to.w) * 4 * u * (1 - u));
                 });
                 if (home.size < order.length) raf = requestAnimationFrame(frame);
@@ -330,7 +342,17 @@ export default function LaptopPopouts() {
                                     className="absolute left-0 top-0 z-[45] aspect-square origin-bottom will-change-transform"
                                     style={{ visibility: "hidden" }}
                                 >
-                                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} />
+                                    {/* The flip: one frame per sixth of the flight (setFlip) */}
+                                    <span className="absolute inset-0 overflow-hidden">
+                                        <img
+                                            data-flip
+                                            src={`/sprites/${c.cat}-flip-sheet.png`}
+                                            alt=""
+                                            draggable={false}
+                                            className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
+                                            style={{ width: `${FLIP_FRAMES * 100}%` }}
+                                        />
+                                    </span>
                                 </div>
                             ))}
                         </div>,
