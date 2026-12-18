@@ -8,6 +8,7 @@ import { Laptop, PixelArt, SillPlant, WindowFrame, WindowSill, WindowSky } from 
 import { PAW } from "./paw-art";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
+import DeskItems from "./desk-items";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
@@ -1190,6 +1191,8 @@ export default function HeroSection() {
                 </div>
                 {/* Pawse popping out around the laptop once it lands */}
                 <LaptopPopouts />
+                {/* The desk's own things (notepad, pen, sticky notes, pomodoro timer), on the mat beside the laptop */}
+                <DeskItems />
                 {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
                 <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
                     {DUST.map((g, i) => (
