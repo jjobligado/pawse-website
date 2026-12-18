@@ -172,7 +172,7 @@ const CATS: Cat[] = [
         cat: "ginger",
         hop: 220,
         focus: 4,
-        focusScale: 1.3,
+        focusScale: 1.2,
         idle: 5,
         break: null,
         spots: [{ on: "deck", x: 19, y: 80, w: CAT_W, show: "block" }],
