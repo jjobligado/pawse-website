@@ -995,7 +995,7 @@ export function Laptop({ children }: { children: React.ReactNode }) {
                         {/* Trackpad */}
                         <div className="bg-[#D8D0C4] absolute left-1/2 -translate-x-1/2 top-[59%] w-[38%] h-[33%] rounded-[5%/8%] shadow-[inset_0_0_0_1px_rgb(70_54_40/0.3),inset_0_1px_0_rgb(255_252_246/0.8),0_1px_0_rgb(255_252_246/0.5)]" />
                         {/* Front edge face: cream top line, shade band and darker edge, like the sill */}
-                        <div className="bg-[#E4DDD3] absolute inset-x-0 top-full h-[clamp(7px,1.5%,15px)] origin-top [transform:rotateX(-90deg)] rounded-b-[clamp(10px,2.4%,26px)] shadow-[inset_0_1px_0_rgb(255_252_246/0.95),inset_0_-2px_0_#B4AA9D,inset_0_-3px_0_#8F8578]">
+                        <div className="bg-[#E4DDD3] absolute inset-x-0 top-full h-[clamp(12px,2.8%,28px)] origin-top [transform:rotateX(-90deg)] rounded-b-[clamp(10px,2.4%,26px)] shadow-[inset_0_1px_0_rgb(255_252_246/0.95),inset_0_-2px_0_#B4AA9D,inset_0_-3px_0_#8F8578]">
                             {/* Thumb notch, cut into the edge */}
                             <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[14%] h-[55%] rounded-b-md bg-[linear-gradient(180deg,#A39A8E,#C9C1B6)] shadow-[inset_0_1px_2px_rgb(40_28_18/0.35)]" />
                         </div>
