@@ -5,11 +5,11 @@ export default function FocusSection() {
     return (
         <SplitFeature
             id="focus"
-            // Two lines on every screen, like the Break heading; "Co-Working" never splits at its hyphen
+            // Two lines, or one on centred layouts when this and the Break heading both fit on one (FeatureTitleFit);
+            // "Co-Working" never splits at its hyphen
             title={
                 <>
-                    <span className="block whitespace-nowrap">Your Co-Working</span>
-                    <span className="block">Space</span>
+                    <span className="ft-line whitespace-nowrap">Your Co-Working</span> <span className="ft-line">Space</span>
                 </>
             }
             media={<FocusDemo />}

@@ -145,7 +145,9 @@ export default function ContactSection() {
                     <SectionTitle className="text-center lg:text-left text-balance">
                         Contact Us
                     </SectionTitle>
-                    <SectionSubtitle className="max-w-[420px] text-center lg:text-left text-balance">
+                    {/* Centred (below lg): no width cap, so it takes the fewest lines that fit (two on most tablets and large phones,
+                        balanced). From lg it is left-aligned in a narrow column and keeps the 420px cap. */}
+                    <SectionSubtitle className="max-w-none lg:max-w-[420px] text-center lg:text-left text-balance">
                         Questions, feedback of any kind, or a collaboration idea?
                         We&apos;d love to hear it all. Send us a message and we&apos;ll
                         reply by email.

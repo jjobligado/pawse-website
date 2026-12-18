@@ -7,8 +7,7 @@ export default function BreakSection() {
             id="break"
             title={
                 <>
-                    <span className="block">Time to Play</span>
-                    <span className="block">and Recharge</span>
+                    <span className="ft-line">Time to Play</span> <span className="ft-line">and Recharge</span>
                 </>
             }
             media={<BreakDemo />}
