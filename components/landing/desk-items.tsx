@@ -24,6 +24,9 @@ import { createPortal } from "react-dom";
 /** Placement in the mat's plane: centre as % across and % from the back edge, width in laptop widths, turn in degrees. */
 type Place = { x: number; y: number; w: number; rot: number };
 
+/** Where the timer's front edge meets the mat: % across, % from the back (far back and right, half behind the laptop). */
+const TIMER = { x: 99, y: 16 };
+
 const SOFT = "0 0.4cqw 0.8cqw rgb(40 20 10/0.28), 0 0.08cqw 0.2cqw rgb(40 20 10/0.3)";
 
 const flat = (p: Place, z = 0): CSSProperties => ({
@@ -77,12 +80,22 @@ export default function DeskItems() {
 
                         {/* Right of the laptop: one more note, and the pomodoro timer */}
                         <Sticky place={{ x: 102, y: 80, w: 0.14, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
-                        {/* Its contact shadow lies on the mat; the timer itself stands up out of the mat's tilt, like the cats */}
+                        {/*
+                          The timer's shadows lie in the mat's plane, so they foreshorten and move with the mat's tilt as the
+                          page scrolls. A round base is a circle in that plane (not a flat ellipse, which the tilt would
+                          squash to a sliver): the timer's front silhouette stands at the circle's front edge, so the circle
+                          is centred a radius behind where the picture's bottom meets the mat. The cast shadow is the same
+                          circle stretched towards the front left, away from the window's light at the back right.
+                        */}
                         <span
-                            className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.5)] blur-[0.35cqw]"
-                            style={{ left: "99%", top: "30%", width: "calc(var(--lw) * 0.22)", height: "calc(var(--lw) * 0.065)", transform: "translate(-50%, -50%)", zIndex: 1 }}
+                            className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.3)] blur-[0.9cqw]"
+                            style={{ left: `calc(${TIMER.x}% - var(--lw) * 0.045)`, top: `calc(${TIMER.y}% - var(--lw) * 0.05)`, width: "calc(var(--lw) * 0.3)", height: "calc(var(--lw) * 0.17)", transform: "translate(-50%, -50%) rotate(-16deg)", zIndex: 1 }}
                         />
-                        <div className="absolute w-0 h-0 [transform-style:preserve-3d]" style={{ left: "99%", top: "30%", zIndex: 2 }}>
+                        <span
+                            className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.55)] blur-[0.35cqw]"
+                            style={{ left: `${TIMER.x}%`, top: `calc(${TIMER.y}% - var(--lw) * 0.07)`, width: "calc(var(--lw) * 0.16)", height: "calc(var(--lw) * 0.16)", transform: "translate(-50%, -50%)", zIndex: 1 }}
+                        />
+                        <div className="absolute w-0 h-0 [transform-style:preserve-3d]" style={{ left: `${TIMER.x}%`, top: `${TIMER.y}%`, zIndex: 2 }}>
                             <img
                                 src="/images/pomodoro-timer.png"
                                 alt=""
