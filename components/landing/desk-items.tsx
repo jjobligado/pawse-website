@@ -34,13 +34,21 @@ const flat = (p: Place, z = 0): CSSProperties => ({
     zIndex: z,
 });
 
-/** A sticky note: paper colour and its handwriting (lines of text), as on the pubmat. */
-function Sticky({ place, paper, text, size = 1 }: { place: Place; paper: string; text: string; size?: number }) {
+/**
+ * A sticky note: paper colour and its handwriting (lines of text), as on the pubmat. The writing is sized to fit
+ * inside the paper: its longest line within 72% of the note's width (the handwriting font is about 0.52em a
+ * character) and all its lines within 70% of its height, never bigger than 0.2 of the note's width, and the
+ * note clips anything left over.
+ */
+function Sticky({ place, paper, text }: { place: Place; paper: string; text: string }) {
+    const lines = text.split("\n");
+    const longest = Math.max(...lines.map((l) => l.length));
+    const fit = Math.min((0.72 * place.w) / (longest * 0.52), (0.7 * place.w) / (lines.length * 1.2), 0.2 * place.w);
     return (
-        <div className="absolute aspect-square" style={{ ...flat(place, 1), background: paper, boxShadow: SOFT }}>
+        <div className="absolute aspect-square overflow-hidden" style={{ ...flat(place, 1), background: paper, boxShadow: SOFT }}>
             <span
-                className="absolute left-[14%] top-[12%] whitespace-pre font-hand font-bold leading-[1.2] text-[rgb(70_76_96/0.7)]"
-                style={{ fontSize: `calc(var(--lw) * ${0.033 * size})` }}
+                className="absolute left-[12%] top-[12%] whitespace-pre font-hand font-bold leading-[1.2] text-[rgb(70_76_96/0.7)]"
+                style={{ fontSize: `calc(var(--lw) * ${fit.toFixed(4)})` }}
             >
                 {text}
             </span>
@@ -63,9 +71,9 @@ export default function DeskItems() {
                     <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
                         {/* Left side: sticky notes on the wood and the mat's corner, all inside the desk's edges */}
                         <Sticky place={{ x: -3, y: 44, w: 0.125, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
-                        <Sticky place={{ x: 7, y: 78, w: 0.13, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} size={0.85} />
+                        <Sticky place={{ x: 7, y: 78, w: 0.13, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
                         <Sticky place={{ x: -2, y: 62, w: 0.14, rot: -9 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
-                        <Sticky place={{ x: 15, y: 90, w: 0.15, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} size={0.85} />
+                        <Sticky place={{ x: 15, y: 90, w: 0.15, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
 
                         {/* Right of the laptop: one more note, and the pomodoro timer */}
                         <Sticky place={{ x: 102, y: 80, w: 0.14, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
