@@ -11,21 +11,19 @@ import { createPortal } from "react-dom";
  * until finals") on the right, and the pomodoro timer, the teaser's tomato, standing at the back right, half hidden
  * behind the laptop. (The pubmat's notepad and pen were tried and left out.)
  *
- * They are rendered into the desk's top ([data-desk-top]), not the felt mat, so they lie on the wood in its
- * tilted plane and share its perspective. The mat is drawn over the desk, so where a note slips under the mat's
- * edge the mat's thickness shows in front of it. The timer stands on the wood behind the mat, upright out of the
- * tilt like the cats (the same rotateX counter-tilt). Everything is placed in laptop widths (--lw), like the
- * cats, so it scales with the laptop at every screen size: x across from the desk's centre, y from its back edge.
- * Decorative.
+ * The sticky notes lie on the felt mat ([data-desk-mat]), in the strips either side of the laptop, so they share the
+ * mat's tilted plane and are drawn over it. The timer stands on the wood behind the mat, in the desk top's plane
+ * ([data-desk-top]), upright out of the tilt like the cats (the same rotateX counter-tilt). Sizes are in laptop
+ * widths (--lw), like the cats, so it all scales with the laptop at every screen size. Decorative.
  *
  * The timer's picture (public/images/pomodoro-timer.png) is the teaser's own tomato drawing (pawse-marketing,
  * media-projects/teaser-video/.design/art.js, variant J) with its contact shadow removed.
  */
 
-/** Placement on the desk: centre across (laptop widths from the desk's middle) and down (laptop widths from its back edge), width in laptop widths, turn in degrees. */
+/** Placement on the mat: centre as % across and % down from its back edge, width in laptop widths, turn in degrees. */
 type Place = { x: number; y: number; w: number; rot: number };
 
-/** Where the timer's front edge meets the wood: right of the laptop's edge (0.5 lw from the middle), well behind the mat. */
+/** Where the timer's front edge (laptop widths: across from the desk's middle, down from its back edge) meets the wood: right of the laptop's edge (0.5 lw from the middle), well behind the mat. */
 const TIMER = { x: 0.72, y: 0.3 };
 
 const SOFT = "0 0.4cqw 0.8cqw rgb(40 20 10/0.28), 0 0.08cqw 0.2cqw rgb(40 20 10/0.3)";
@@ -33,7 +31,8 @@ const SOFT = "0 0.4cqw 0.8cqw rgb(40 20 10/0.28), 0 0.08cqw 0.2cqw rgb(40 20 10/
 const at = (x: number, y: number): CSSProperties => ({ left: `calc(50% + var(--lw) * ${x})`, top: `calc(var(--lw) * ${y})` });
 
 const flat = (p: Place, z = 0): CSSProperties => ({
-    ...at(p.x, p.y),
+    left: `${p.x}%`,
+    top: `${p.y}%`,
     width: `calc(var(--lw) * ${p.w})`,
     transform: `translate(-50%, -50%) rotate(${p.rot}deg)`,
     zIndex: z,
@@ -64,9 +63,11 @@ function Sticky({ place, paper, text }: { place: Place; paper: string; text: str
 export default function DeskItems() {
     const rootRef = useRef<HTMLDivElement>(null);
     const [desk, setDesk] = useState<Element | null>(null);
+    const [mat, setMat] = useState<Element | null>(null);
     useLayoutEffect(() => {
         const hero = rootRef.current?.closest("section") ?? document;
         setDesk(hero.querySelector("[data-desk-top]"));
+        setMat(hero.querySelector("[data-desk-mat]"));
     }, []);
 
     return (
@@ -74,14 +75,6 @@ export default function DeskItems() {
             {desk &&
                 createPortal(
                     <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
-                        {/* Left of the mat: sticky notes on the wood (the top two tuck a corner under the mat's edge) */}
-                        <Sticky place={{ x: -0.745, y: 0.72, w: 0.11, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
-                        <Sticky place={{ x: -0.79, y: 0.9, w: 0.115, rot: -7 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
-                        <Sticky place={{ x: -0.755, y: 1.08, w: 0.11, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
-                        <Sticky place={{ x: -0.79, y: 1.27, w: 0.115, rot: 5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
-
-                        {/* Right of the mat: one more note */}
-                        <Sticky place={{ x: 0.765, y: 1.0, w: 0.115, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
                         {/*
                           The timer's shadows lie in the desk's plane, so they foreshorten and move with its tilt as the
                           page scrolls. A round base is a circle in that plane (not a flat ellipse, which the tilt would
@@ -114,6 +107,18 @@ export default function DeskItems() {
                         </div>
                     </div>,
                     desk,
+                )}
+            {mat &&
+                createPortal(
+                    <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
+                        {/* The strip of the mat in front of the laptop: four sticky notes at the left, one more at the right */}
+                        <Sticky place={{ x: 8, y: 90, w: 0.105, rot: -7 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
+                        <Sticky place={{ x: 20.5, y: 91, w: 0.11, rot: 4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
+                        <Sticky place={{ x: 33, y: 90.5, w: 0.11, rot: -4 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
+                        <Sticky place={{ x: 45.5, y: 91, w: 0.1, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
+                        <Sticky place={{ x: 89, y: 90, w: 0.11, rot: 6 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
+                    </div>,
+                    mat,
                 )}
         </div>
     );
