@@ -32,7 +32,9 @@ export default function FaqSection() {
                     <SectionTitle className="text-center lg:text-left text-balance">
                         Frequently Asked Questions
                     </SectionTitle>
-                    <SectionSubtitle className="max-w-[420px] text-center lg:text-left text-balance">
+                    {/* Centred (below lg): no width cap, so it takes one line when it fits and wraps balanced when it doesn't.
+                        From lg it is left-aligned in a narrow column and keeps the 420px cap. */}
+                    <SectionSubtitle className="max-w-none lg:max-w-[420px] text-center lg:text-left text-balance">
                         Everything you need to know before you download.
                     </SectionSubtitle>
 
