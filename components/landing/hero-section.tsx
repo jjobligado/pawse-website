@@ -121,12 +121,12 @@ const rect0Width = (el: HTMLElement) => el.offsetWidth;
  * settled a little before the ramp's end: it "touches down" once it is within
  * CONTACT_GAP px of the mat (see contactProgress). The press lasts DIP_SPAN of
  * landing progress and goes DIP_DEPTH deep (× the laptop's width); the mat
- * sinks MAT_SINK of that.
+ * sinks MAT_SINK of that (0: the mat rests on the desk and never moves relative to it).
  */
 const CONTACT_GAP = 4;
 const DIP_SPAN = 0.16;
 const DIP_DEPTH = 0.006;
-const MAT_SINK = 0.6;
+const MAT_SINK = 0;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
