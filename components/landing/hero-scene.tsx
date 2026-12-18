@@ -1048,7 +1048,7 @@ export function Laptop({ children }: { children: React.ReactNode }) {
                   would have resting deeper in the scene. --deck-pitch lets the landing
                   hold the front edge up a little in the air.
                 */}
-                <div data-deck-camera className="absolute inset-x-0 top-full h-0 [perspective:calc(var(--cam,2000px)*2)] [perspective-origin:50%_var(--vp,0px)]">
+                <div data-deck-camera className="absolute inset-x-0 top-full h-0 [perspective:calc(var(--cam,2000px)*var(--deck-far,2))] [perspective-origin:50%_var(--vp,0px)]">
                     <div data-laptop-deck className="bg-[#E2DBD0] relative w-full aspect-[var(--deck-aspect,1/0.6)] origin-top [transform:rotateX(var(--deck-pitch,var(--pitch,68deg)))] [transform-style:preserve-3d] rounded-t-[3px] rounded-b-[clamp(10px,2.4%,26px)] shadow-[inset_0_5px_6px_-2px_rgb(40_28_18/0.45),inset_0_0_0_1px_rgb(70_54_40/0.25),inset_0_-2px_0_rgb(255_252_246/0.7)]">
                         {/* Keyboard and trackpad, as on the app-introduction pubmat */}
                         <DeckKeys />

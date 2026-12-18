@@ -127,6 +127,8 @@ const CONTACT_GAP = 4;
 const DIP_SPAN = 0.16;
 const DIP_DEPTH = 0.006;
 const MAT_SINK = 0;
+/** Camera angles measured along the lean, for keeping the deck over its footprint on the mat. */
+const FOOT_STEPS = 12;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
@@ -466,6 +468,13 @@ export default function HeroSection() {
         let baseZoom = 1;
         let endZoom = 1;
         let laptopHeight = 0;
+        // The deck's depth and where its landed front edge sits below the hinge (laptop units).
+        let deckDepth = 0;
+        let deckFrontY = 0;
+        // How deep the laptop's footprint looks on the mat (px, as measured) at evenly spaced camera angles from the landed
+        // one to the end of the lean, and how far the deck's front sits short of its front (px): see deckPitchFor.
+        let footDrops: number[] = [];
+        let deckFrontGap = 0;
         let edgeBelow = 0;
         // The landed keyboard deck's width (the laptop's widest part), px.
         let landedDeckW = 0;
@@ -488,9 +497,37 @@ export default function HeroSection() {
          * distance d recedes toward a point d·cot θ above that camera's origin; the
          * desk's origin is its centre (vanish), the deck's camera is at 2·cam.
          */
-        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number, shift = 0) => {
+        /**
+         * How far back the deck's camera sits (in cams: 2 at touch-down) so that its front edge stays over the same
+         * spot of the mat as the desk tilts. The deck has its own, farther camera, so at the desk's own angle its depth
+         * would foreshorten less than the mat's and the laptop would creep forward over the mat; a nearer camera
+         * foreshortens it more (1, the mat's own camera, matches the mat). The deck's angle and vanishing point stay
+         * the desk's. Bisected, the front edge being steady in the distance.
+         */
+        const deckFarFor = (deskPitch: number, sc: number, shift: number) => {
+            const at = pitchLean > 0 ? Math.min(Math.max((deskPitch - pitchTo) / pitchLean, 0), 1) * FOOT_STEPS : 0;
+            const k = Math.min(Math.floor(at), FOOT_STEPS - 1);
+            const drop = footDrops[k] + (footDrops[k + 1] - footDrops[k]) * (at - k);
+            const target = (drop - deckFrontGap) / sc;
+            const r = (deskPitch * Math.PI) / 180;
+            const front = (c: number) => {
+                const far = c * cam;
+                const o = deckOrigin(deskPitch, deskPitch, sc, shift, c);
+                return o + (deckDepth * Math.cos(r) - o) * (far / (far - deckDepth * Math.sin(r)));
+            };
+            let lo = 1.05;
+            let hi = 4;
+            const rising = front(hi) > front(lo);
+            for (let i = 0; i < 30; i++) {
+                const mid = (lo + hi) / 2;
+                if (front(mid) < target === rising) lo = mid;
+                else hi = mid;
+            }
+            return (lo + hi) / 2;
+        };
+        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number, shift = 0, cams = 2) => {
             const cot = (deg: number) => 1 / Math.tan((deg * Math.PI) / 180);
-            return (vanish - shift - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
+            return (vanish - shift - cam * cot(deskPitch)) / sc + cams * cam * cot(deckPitch);
         };
         // The per-frame camera variables go on just the elements that read them. Set on
         // the section (or the whole laptop), every change re-styled everything inside,
@@ -579,6 +616,8 @@ export default function HeroSection() {
                     const clamped = Math.min(Math.max(depth, rect.width * 0.35), rect.width * 0.75);
                     if (Number.isFinite(clamped)) {
                         laptop.style.setProperty("--deck-aspect", `${rect.width.toFixed(1)} / ${clamped.toFixed(1)}`);
+                        deckDepth = clamped;
+                        deckFrontY = y;
                         // The shadows on the mat cover the same footprint.
                         section?.style.setProperty("--deck-depth", `${clamped.toFixed(1)}px`);
                     }
@@ -608,6 +647,18 @@ export default function HeroSection() {
                 hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop + rect.width * MAT_BACK : 0;
                 deskHalf = deskRect ? deskRect.height / 2 : 0;
                 deskAnchor = deskRect ? rect.bottom + land - deskRect.top : 0;
+                // The lean keeps the deck's front edge over the same spot of the mat. The mat's foreshortening is
+                // measured, not modelled: how deep the footprint looks at each camera angle of the lean.
+                footDrops = [];
+                if (deckDepth > 0 && cast && pitchLean > 0) {
+                    for (let i = 0; i <= FOOT_STEPS; i++) {
+                        setPitch(`${pitchTo + (pitchLean * i) / FOOT_STEPS}deg`);
+                        const box = cast.getBoundingClientRect();
+                        footDrops.push(box.height);
+                    }
+                    setPitch(`${pitchTo}deg`);
+                    deckFrontGap = footDrops[0] - deckFrontY * (1 - LAND_SHRINK);
+                }
 
                 // The lean holds the scene still, so it must fit the screen: grow it only
                 // as far as it still fits between the header and the bottom, at the
@@ -741,12 +792,16 @@ export default function HeroSection() {
             const held = land > 0 && !reduceMotion ? Math.min(Math.max(raw - start - land / 2, 0), 2 * land + leanPin) : 0;
             const drag = hold - held;
             const sc = 1 - eased * LAND_SHRINK;
+            // Leaning in, the deck's camera follows the mat's foreshortening (see deckFarFor).
+            const deckPitch = pitch + approach;
+            const deckCams = lean > 0 && deckDepth > 0 && footDrops.length > 0 ? deckFarFor(pitch, (sc * laptopZoom) / zoom, shift) : 2;
             laptop.style.transform = `translate3d(0, ${(lowered + drag + press + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
-            deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
+            deckCamera?.style.setProperty("--deck-far", deckCams.toFixed(3));
+            deckCamera?.style.setProperty("--deck-pitch", `${deckPitch.toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
             // deck is never seen from below.
-            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
+            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, deckPitch, (sc * laptopZoom) / zoom, shift, deckCams).toFixed(1)}px`);
             const desk = deskRef.current;
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
