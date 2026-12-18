@@ -1242,8 +1242,8 @@ html[data-lite] [data-light-layer] {
 .fd-track {
   --fd-pivot: 50% calc(50% + 1600px);
   --fd-spoke: 25deg; /* far enough apart that neighbours rest off stage */
-  /* Fast, then a long soft stop that runs ~0.75deg past and settles back */
-  --fd-swing: cubic-bezier(0.25, 1.3, 0.5, 1);
+  /* Fast, then a long soft stop that runs a hair past and settles back */
+  --fd-swing: cubic-bezier(0.22, 1.12, 0.4, 1); /* ~0.3deg past, 1.3s (the demos' SLIDE_MS) */
   position: absolute;
   inset: 0;
   transform-origin: var(--fd-pivot);
@@ -1271,8 +1271,19 @@ html[data-lite] [data-light-layer] {
     transform var(--fd-glide, 1000ms) var(--ease-emphasized),
     filter var(--fd-glide, 1000ms) var(--ease-emphasized);
 }
-.fd-slot.is-next .fd-card { transform: rotateY(28deg) scale(0.85); filter: brightness(0.94); }
-.fd-slot.is-prev .fd-card { transform: rotateY(-28deg) scale(0.85); filter: brightness(0.94); }
+.fd-slot.is-next .fd-card { transform: rotateY(28deg) scale(0.85); filter: brightness(0.94) blur(0.6px); }
+.fd-slot.is-prev .fd-card { transform: rotateY(-28deg) scale(0.85); filter: brightness(0.94) blur(0.6px); }
+/* Lift and land: a window that becomes the active one swells a hair past full size (and its shadow deepens) just
+   before it settles, as if set down. Runs for the glide (0 when the loop resets, so nothing plays then). */
+.fd-slot.is-active .fd-card { animation: fd-land var(--fd-glide, 0ms) ease-in-out; }
+@keyframes fd-land {
+  82% { transform: rotateY(-1deg) scale(1.03); filter: brightness(1) drop-shadow(0 16px 18px rgb(20 40 70 / 0.22)); }
+}
+/* Trailing contents: the window's body arrives a beat behind its frame (14px right, 6px down) and catches up
+   0.3s after it lands; leaving, it trails the other way. */
+.fd-slot .at-main { translate: none; transition: translate calc(var(--fd-glide, 0ms) * 1.23) var(--ease-emphasized); }
+.fd-slot.is-next .at-main { translate: 14px 6px; }
+.fd-slot.is-prev .at-main { translate: -10px -3px; }
 .fd-slot .at-win {
   transition:
     width 380ms var(--ease-emphasized),
