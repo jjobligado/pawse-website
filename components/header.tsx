@@ -137,8 +137,9 @@ export default function Header() {
 
     return (
         <header
-            className={`sticky top-0 z-50 w-full h-[64px] backdrop-blur-md border-b transition-colors duration-300 ${
-                // Solid while the menu hangs from it, so the two match (the page no longer shows through the bar)
+            className={`sticky top-0 z-50 w-full h-[64px] backdrop-blur-md border-b transition-colors duration-150 hover:bg-white ${
+                // Solid while the pointer is over the bar (hover) or the menu hangs from it, so the bar is already the
+                // menu's colour by the time the menu opens (the page no longer shows through)
                 menuOpen ? "bg-white lg:bg-white/85" : "bg-white/85"
             } ${
                 scrolled ? "border-stroke" : "border-transparent"
