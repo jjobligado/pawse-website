@@ -74,9 +74,9 @@ export default function DeskItems() {
                     <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
                         {/* Left side: sticky notes on the wood and the mat's corner, all inside the desk's edges */}
                         <Sticky place={{ x: -3, y: 44, w: 0.125, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
-                        <Sticky place={{ x: 7, y: 78, w: 0.13, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
+                        <Sticky place={{ x: 4.5, y: 92, w: 0.12, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
                         <Sticky place={{ x: -2, y: 62, w: 0.14, rot: -9 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
-                        <Sticky place={{ x: 15, y: 90, w: 0.15, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
+                        <Sticky place={{ x: 15.5, y: 91.5, w: 0.14, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
 
                         {/* Right of the laptop: one more note, and the pomodoro timer */}
                         <Sticky place={{ x: 102, y: 80, w: 0.14, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
