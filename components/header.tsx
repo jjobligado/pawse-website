@@ -14,6 +14,7 @@ export default function Header() {
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
     const [onFooter, setOnFooter] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
     const [isDownloadPressed, setIsDownloadPressed] = useState(false);
     const { platform: detectedPlatform, config: platformInfo } = usePlatform();
     // The header persists across page navigations, so the scrollspy re-binds per page.
@@ -136,7 +137,10 @@ export default function Header() {
 
     return (
         <header
-            className={`sticky top-0 z-50 w-full h-[64px] bg-white/85 backdrop-blur-md border-b transition-colors duration-300 ${
+            className={`sticky top-0 z-50 w-full h-[64px] backdrop-blur-md border-b transition-colors duration-300 ${
+                // Solid while the menu hangs from it, so the two match (the page no longer shows through the bar)
+                menuOpen ? "bg-white lg:bg-white/85" : "bg-white/85"
+            } ${
                 scrolled ? "border-stroke" : "border-transparent"
             }`}
         >
@@ -230,6 +234,7 @@ export default function Header() {
                         ref={menuRef}
                         id="site-menu"
                         popover="auto"
+                        onToggle={(e) => setMenuOpen(e.newState === "open")}
                         aria-label="Main"
                         className="lg:hidden fixed inset-auto top-[63px] right-3 m-0 w-[min(224px,calc(100vw_-_24px))] rounded-b-card rounded-t-none border border-t-0 border-stroke bg-white px-2 pb-2 pt-1 shadow-[0_14px_24px_-12px_rgb(20_20_20/0.16)]"
                     >
