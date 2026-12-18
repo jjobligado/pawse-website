@@ -145,6 +145,8 @@ type Cat = {
     cat: TimerCat;
     /** Strip frame counts: focus (null: idles through the session too), idle and break (the app's cats, cat-loops.ts). */
     focus: number | null;
+    /** How much bigger her focus strip is drawn (Ginger's curled-up sleeping pose is small in its frame). */
+    focusScale?: number;
     idle: number;
     /** null: no break strip (Ginger's zoomies are left out; she just goes on idling). */
     break: number | null;
@@ -170,6 +172,7 @@ const CATS: Cat[] = [
         cat: "ginger",
         hop: 220,
         focus: 4,
+        focusScale: 1.3,
         idle: 5,
         break: null,
         spots: [{ on: "deck", x: 19, y: 80, w: CAT_W, show: "block" }],
@@ -261,7 +264,10 @@ function CatBody({ c, done, play, settled }: { c: Cat; done: boolean; play: bool
     return (
         <>
             {c.focus !== null && (
-                <span className={focusing && resting ? "contents" : "hidden"}>
+                <span
+                    className={focusing && resting ? "absolute inset-0 origin-bottom" : "hidden"}
+                    style={c.focusScale ? { transform: `scale(${c.focusScale})` } : undefined}
+                >
                     <LoopStrip cat={c.cat} state="focus" frames={c.focus} play={play && focusing} />
                 </span>
             )}
