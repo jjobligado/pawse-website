@@ -129,6 +129,8 @@ const DIP_DEPTH = 0.006;
 const MAT_SINK = 0;
 /** Camera angles measured along the lean, for keeping the deck over its footprint on the mat. */
 const FOOT_STEPS = 12;
+/** How much of the deck's creep over the mat is taken out during the lean (1: all of it, but the deck narrows too much). */
+const DECK_FOLLOW = 0.4;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
@@ -508,13 +510,16 @@ export default function HeroSection() {
             const at = pitchLean > 0 ? Math.min(Math.max((deskPitch - pitchTo) / pitchLean, 0), 1) * FOOT_STEPS : 0;
             const k = Math.min(Math.floor(at), FOOT_STEPS - 1);
             const drop = footDrops[k] + (footDrops[k + 1] - footDrops[k]) * (at - k);
-            const target = (drop - deckFrontGap) / sc;
             const r = (deskPitch * Math.PI) / 180;
             const front = (c: number) => {
                 const far = c * cam;
                 const o = deckOrigin(deskPitch, deskPitch, sc, shift, c);
                 return o + (deckDepth * Math.cos(r) - o) * (far / (far - deckDepth * Math.sin(r)));
             };
+            // Only part of the way from where the deck's own camera puts its front edge to the footprint's: all the
+            // way, the deck's front narrowed visibly (it is nearer the camera than the mat), and a few px of creep
+            // along the mat isn't noticed. DECK_FOLLOW is how much of the gap is closed.
+            const target = front(2) + DECK_FOLLOW * ((drop - deckFrontGap) / sc - front(2));
             let lo = 1.05;
             let hi = 4;
             const rising = front(hi) > front(lo);
