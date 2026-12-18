@@ -34,7 +34,7 @@ export default function DownloadBanner() {
         // hero's exact width formula (--wm/--ww in hero-section.tsx) and match it at every size.
         <section id="download" className={`scroll-mt-20 w-full bg-white ${SECTION_SPACING}`}>
             <div
-                className="@container relative w-full flex flex-col items-center [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--cw:calc(var(--lw)*0.19)]"
+                className="@container relative w-full flex flex-col items-center [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--cw:calc(var(--lw)*0.21)]"
             >
                 <div className="relative w-[var(--ww)] flex flex-col items-center">
                 {/* The window, with the copy on its glass */}
@@ -144,7 +144,7 @@ export default function DownloadBanner() {
                 </div>
 
                 {/* The sill, with all three companions together for the first time. They are drawn at the
-                    size of the cats on the hero's laptop (0.19 of its width: --cw, from the same --lw formula)
+                    size the cats appear on the hero laptop once it has landed (0.21 of its width, --cw: its 0.19 plus about 10% for the deck standing nearer the camera; same --lw formula)
                     and all three stay at every screen size: Ginger and Void side by side on the left, Tux on
                     the right, sized from the window so they never crowd or leave it. */}
                 <WindowSill className="z-20">
