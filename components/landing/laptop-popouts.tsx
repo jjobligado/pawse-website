@@ -85,15 +85,6 @@ function flipFrame(u: number) {
     return 5;
 }
 
-/** A gentle turn through the tumble, on top of the frames, so the cat spins on between them. */
-function setSpin(el: HTMLElement, u: number) {
-    // On the sprite's own box, not the flying wrapper: `rotate` there would also swing its positioning translate round.
-    const box = el.querySelector<HTMLElement>("[data-flip]")?.parentElement;
-    if (!box) return;
-    const v = clamp01((u - 0.15) / 0.7);
-    box.style.rotate = `${(-14 * Math.sin(Math.PI * v)).toFixed(1)}deg`;
-}
-
 /** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
 const HEART = ["..KK.KK..", ".KHHKHHK.", "KHHHHHHHK", "KHHHHHHHK", ".KHHHHHK.", "..KHHHK..", "...KHK...", "....K...."];
 
@@ -293,7 +284,6 @@ export default function LaptopPopouts() {
                     // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
                     // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
                     setFlip(f, flipFrame(u));
-                    setSpin(f, u);
                     // Over the last 8% it hands over to the upright cat on its spot, which fades in.
                     f.style.opacity = u > 0.92 ? String((1 - u) / 0.08) : "1";
                     if (u > 0.92 && !handed[i]) {
@@ -332,7 +322,6 @@ export default function LaptopPopouts() {
                     if (!f || !from || !to) return;
                     fly(i, true);
                     setFlip(f, flipFrame(1 - u));
-                    setSpin(f, 1 - u);
                     f.style.opacity = "1";
                     place(f, stage, from, to, u, easeIn(u), 0.5 * Math.max(from.w, to.w) * 4 * u * (1 - u));
                 });
@@ -377,7 +366,7 @@ export default function LaptopPopouts() {
                                     style={{ visibility: "hidden" }}
                                 >
                                     {/* The flip: one frame per sixth of the flight (setFlip) */}
-                                    <span className="absolute inset-0 origin-bottom overflow-hidden">
+                                    <span className="absolute inset-0 overflow-hidden">
                                         <img
                                             data-flip
                                             src={`/sprites/${c.cat}-flip-sheet.png`}
