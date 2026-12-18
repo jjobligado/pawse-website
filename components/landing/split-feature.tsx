@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import Section from "./section";
 import Parallax from "@/components/parallax";
 import { SectionTitle } from "./section-heading";
+import FeatureTitleFit from "./feature-title-fit";
 
 interface SplitFeatureProps {
     id?: string;
-    /** The heading. Wrap a line in `block` spans to force a break, or a `whitespace-nowrap` span to keep words together. */
+    /** The heading. Put each line in an `ft-line` span (with a space between): two lines, or one where FeatureTitleFit finds every heading fits on one. A `whitespace-nowrap` span keeps words together. */
     title: ReactNode;
     /** Body copy shown under the heading. */
     children: ReactNode;
@@ -25,7 +26,9 @@ export default function SplitFeature({
 }: SplitFeatureProps) {
     const copy = (
         <div className="w-full lg:w-[40%] flex flex-col justify-center items-stretch gap-4 md:gap-5">
-            <SectionTitle className="text-center lg:text-left text-balance">{title}</SectionTitle>
+            <div data-fit-title>
+                <SectionTitle className="text-center lg:text-left text-balance">{title}</SectionTitle>
+            </div>
             <p className="max-w-[560px] mx-auto lg:mx-0 text-base md:text-lg text-muted text-center lg:text-left leading-relaxed text-pretty">
                 {children}
             </p>
@@ -41,6 +44,7 @@ export default function SplitFeature({
 
     return (
         <Section id={id} className="flex flex-col items-stretch">
+            <FeatureTitleFit />
             <div
                 className={`w-full flex ${
                     mediaFirst ? "flex-col-reverse" : "flex-col"

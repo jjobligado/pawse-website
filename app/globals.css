@@ -1873,3 +1873,7 @@ html[data-lite] [data-light-layer] {
   .pawse-logo:hover .pawse-letter:nth-child(4) { color: var(--pawse-4); }
   .pawse-logo:hover .pawse-letter:nth-child(5) { color: var(--pawse-5); }
 }
+
+/* The Focus and Break headings: two lines, or one where both fit (components/landing/feature-title-fit.tsx). */
+.ft-line { display: block; }
+html[data-titles-one-line] .ft-line { display: inline; }
