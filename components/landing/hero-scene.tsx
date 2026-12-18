@@ -18,6 +18,60 @@ import { PAW } from "./paw-art";
 type Palette = Record<string, string>;
 
 /** Renders a character grid as pixel-perfect SVG. "." is transparent. */
+/**
+ * The laptop's keyboard, drawn like the app-introduction pubmat's (pawse-marketing, desk-scene.js keyboard()): a faint
+ * well with real rows of cream keycaps (a short function row, staggered letter rows, wide shift / return / space,
+ * and an arrow cluster with half-height up and down keys), in units where a key is 20 wide.
+ */
+const KEY_ROWS: { h: number; k: (number | "arrows")[] }[] = (() => {
+    const n = (count: number) => Array<number>(count).fill(1);
+    return [
+        { h: 0.56, k: [1.5, ...n(12), 1.5] },
+        { h: 1, k: [...n(13), 2] },
+        { h: 1, k: [1.5, ...n(12), 1.5] },
+        { h: 1, k: [1.75, ...n(11), 2.25] },
+        { h: 1, k: [2.25, ...n(10), 2.75] },
+        { h: 1, k: [1.25, 1.25, 1.25, 1.25, 5.75, 1.25, 1.25, "arrows"] },
+    ];
+})();
+const KEYS = (() => {
+    const U = 20;
+    const G = 2.2;
+    const caps: { x: number; y: number; w: number; h: number; r: number }[] = [];
+    let y = 0.35;
+    for (const row of KEY_ROWS) {
+        let x = 0.35;
+        const h = row.h * U;
+        for (const k of row.k) {
+            if (k === "arrows") {
+                const aw = (1.75 * U) / 3;
+                for (const [c, o, f] of [[0, 0, 1], [1, 0, 0.5], [1, 0.5, 0.5], [2, 0, 1]]) {
+                    caps.push({ x: x + c * aw + G / 2, y: y + o * h + G / 2, w: aw - G, h: h * f - G, r: 2.4 });
+                }
+                x += 1.75 * U;
+            } else {
+                caps.push({ x: x + G / 2, y: y + G / 2, w: k * U - G, h: h - G, r: 2.6 });
+                x += k * U;
+            }
+        }
+        y += h;
+    }
+    return { caps, w: 15 * U + 0.7, h: y + 0.35 };
+})();
+
+function DeckKeys() {
+    return (
+        <svg viewBox={`0 0 ${KEYS.w} ${KEYS.h.toFixed(1)}`} className="absolute left-[10%] top-[6%] w-[80%] overflow-visible" aria-hidden="true">
+            <rect width={KEYS.w} height={KEYS.h} rx={7} fill="rgb(110 90 70/0.13)" />
+            <g fill="#EDE6DB" stroke="rgb(110 90 70/0.12)" strokeWidth={0.4}>
+                {KEYS.caps.map((c, i) => (
+                    <rect key={i} x={c.x.toFixed(1)} y={c.y.toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
+                ))}
+            </g>
+        </svg>
+    );
+}
+
 export function PixelArt({
     rows,
     palette,
@@ -990,14 +1044,11 @@ export function Laptop({ children }: { children: React.ReactNode }) {
                 */}
                 <div data-deck-camera className="absolute inset-x-0 top-full h-0 [perspective:calc(var(--cam,2000px)*2)] [perspective-origin:50%_var(--vp,0px)]">
                     <div data-laptop-deck className="bg-[#E2DBD0] relative w-full aspect-[var(--deck-aspect,1/0.6)] origin-top [transform:rotateX(var(--deck-pitch,var(--pitch,68deg)))] [transform-style:preserve-3d] rounded-t-[3px] rounded-b-[clamp(10px,2.4%,26px)] shadow-[inset_0_5px_6px_-2px_rgb(40_28_18/0.45),inset_0_0_0_1px_rgb(70_54_40/0.25),inset_0_-2px_0_rgb(255_252_246/0.7)]">
-                        {/* Keyboard: light keycaps (14 × 5) with thin outlines, shaded along their bottom edge */}
-                        <div className="absolute left-[8%] right-[8%] top-[8%] h-[46%] rounded-[1.5%/3%] bg-[#F5F1EA] bg-[linear-gradient(90deg,#B9AE9F_0_8%,transparent_8%),linear-gradient(180deg,#B9AE9F_0_13%,transparent_13%),linear-gradient(180deg,transparent_80%,rgb(120_100_80/0.14)_80%)] bg-[length:calc(100%/14)_100%,100%_calc(100%/5),100%_calc(100%/5)] shadow-[inset_0_0_0_2px_#B9AE9F,0_1px_0_rgb(255_252_246/0.6)]" />
-                        {/* Trackpad */}
-                        <div className="bg-[#D8D0C4] absolute left-1/2 -translate-x-1/2 top-[59%] w-[38%] h-[33%] rounded-[5%/8%] shadow-[inset_0_0_0_1px_rgb(70_54_40/0.3),inset_0_1px_0_rgb(255_252_246/0.8),0_1px_0_rgb(255_252_246/0.5)]" />
+                        {/* Keyboard and trackpad, as on the app-introduction pubmat */}
+                        <DeckKeys />
+                        <div className="bg-[#D8D0C4] absolute left-[31%] w-[38%] top-[68%] h-[26%] rounded-[3.3%/10%] shadow-[inset_0_0_0_1px_rgb(70_54_40/0.3),inset_0_1px_0_rgb(255_252_246/0.8),0_1px_0_rgb(255_252_246/0.5)]" />
                         {/* Front edge face: cream top line, shade band and darker edge, like the sill */}
                         <div className="bg-[#E4DDD3] absolute inset-x-0 top-full h-[clamp(12px,2.8%,28px)] origin-top [transform:rotateX(-90deg)] rounded-b-[clamp(10px,2.4%,26px)] shadow-[inset_0_1px_0_rgb(255_252_246/0.95),inset_0_-2px_0_#B4AA9D,inset_0_-3px_0_#8F8578]">
-                            {/* Thumb notch, cut into the edge */}
-                            <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[14%] h-[55%] rounded-b-md bg-[linear-gradient(180deg,#A39A8E,#C9C1B6)] shadow-[inset_0_1px_2px_rgb(40_28_18/0.35)]" />
                         </div>
                     </div>
                 </div>
