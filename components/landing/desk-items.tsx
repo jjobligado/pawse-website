@@ -26,7 +26,7 @@ import { createPortal } from "react-dom";
 type Place = { x: number; y: number; w: number; rot: number };
 
 /** Where the timer's front edge meets the wood: right of the laptop's edge (0.5 lw from the middle), well behind the mat. */
-const TIMER = { x: 0.8, y: 0.42 };
+const TIMER = { x: 0.72, y: 0.3 };
 
 const SOFT = "0 0.4cqw 0.8cqw rgb(40 20 10/0.28), 0 0.08cqw 0.2cqw rgb(40 20 10/0.3)";
 
