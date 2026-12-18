@@ -35,7 +35,8 @@ export default function Header() {
         const button = menuButtonRef.current;
         if (!menu || !button || menu.matches(":popover-open")) return;
         const rect = button.getBoundingClientRect();
-        menu.style.top = `${rect.bottom + 6}px`;
+        // Flush under the navbar (1px up, over its bottom line), so the two read as one piece.
+        menu.style.top = `${button.closest("header")!.getBoundingClientRect().bottom - 1}px`;
         // The button hangs 12px past the padding (-mr-3) so its icon lines up with the logo on the left.
         menu.style.right = `${document.documentElement.clientWidth - rect.right + 12}px`;
         menu.showPopover();
@@ -230,7 +231,7 @@ export default function Header() {
                         id="site-menu"
                         popover="auto"
                         aria-label="Main"
-                        className="lg:hidden fixed inset-auto top-[70px] right-3 m-0 w-[min(224px,calc(100vw_-_24px))] rounded-card border border-stroke bg-white p-2 shadow-elevated"
+                        className="lg:hidden fixed inset-auto top-[63px] right-3 m-0 w-[min(224px,calc(100vw_-_24px))] rounded-b-card rounded-t-none border border-t-0 border-stroke bg-white px-2 pb-2 pt-1 shadow-[0_14px_24px_-12px_rgb(20_20_20/0.16)]"
                     >
                         {navLinks.map((link) => (
                             <Link
