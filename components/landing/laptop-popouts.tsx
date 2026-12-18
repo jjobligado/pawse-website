@@ -171,7 +171,7 @@ const iconBox = (el: Element | null | undefined): Box | null => {
  * The boxes are on-screen; the copy is positioned inside `stage`, so they are taken relative to it.
  */
 function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, size: number, arc: number) {
-    const w = from.w + (to.w - from.w) * size;
+    const w = (from.w + (to.w - from.w) * size) * (1 + AIR_BOOST * Math.sin(Math.PI * u));
     const x = from.x + (to.x - from.x) * easeInOut(u);
     const y = from.y + (to.y - from.y) * u - arc;
     const o = stage.getBoundingClientRect();
@@ -180,7 +180,9 @@ function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, s
 }
 
 /** The launch fling's arc: its height in laptop widths, a little lower on the way down. */
-const FLING_ARC = 300 / 760;
+const FLING_ARC = 180 / 760;
+/** In the air a cat is drawn up to this much bigger (peaking mid-flight), back to its size on landing. */
+const AIR_BOOST = 0.2;
 
 /** Restarts a one-off CSS animation on an element. */
 function replay(el: HTMLElement | null | undefined, cls: string) {
