@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TimerCat } from "@/components/app-ui/timer-window";
 import { reached, useShowTime } from "./laptop-show";
-import { BREAK_FRAME_MS, appLoop, breakSequence, stripKeyframes, type CatState } from "./cat-loops";
+import { BREAK_FRAME_MS, START_OFFSET_MS, appLoop, breakSequence, stripKeyframes, type CatState } from "./cat-loops";
 
 /**
  * Void, Ginger and Tux flung out of Pawse's dock icon when it's clicked
@@ -66,7 +66,7 @@ function LoopStrip({ cat, state, frames, play = true }: { cat: TimerCat; state: 
                 className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
                 style={{
                     width: `${frames * 100}%`,
-                    animation: play ? `${name} ${anim.durationMs}ms step-end infinite` : undefined,
+                    animation: play ? `${name} ${anim.durationMs}ms step-end -${START_OFFSET_MS[cat]}ms infinite` : undefined,
                 }}
             />
         </span>

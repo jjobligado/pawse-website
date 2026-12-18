@@ -19,6 +19,13 @@ export interface FrameStep {
 
 /** The app's rest between loops (timer.js: 2500). */
 export const REST_MS = 2500;
+/**
+ * On the site each cat rests a little differently (Void keeps the app's 2.5s), so three cats on one screen drift
+ * in and out of step instead of all moving at once. START_OFFSET_MS also starts them at different points of their
+ * cycle (a negative animation delay), so they don't begin in step either.
+ */
+export const REST_BY_CAT: Record<TimerCatId, number> = { void: 2500, ginger: 3300, tux: 1900 };
+export const START_OFFSET_MS: Record<TimerCatId, number> = { void: 0, ginger: 1400, tux: 900 };
 /** Loops per play (timer.css: `steps(N, jump-none) 3`). */
 export const LOOPS = 3;
 /** The petting strip: one frame per 100ms (timer.css: 0.9s / 9, 0.7s / 7, 1.0s / 10). */
@@ -33,11 +40,11 @@ export const LOOP_MS: Record<CatState, Record<TimerCatId, number>> = {
 /** The rest frame of a strip: frame 0, but Ginger's focus still is the last frame of her sleeping strip. */
 const restFrame = (cat: TimerCatId, state: CatState, frames: number) => (cat === "ginger" && state === "focus" ? frames - 1 : 0);
 
-/** Rest 2.5s, then play the strip three times: the app's focus and break-idle cycle, as one sequence of one strip. */
+/** Rest (2.5s in the app, a little different per cat here), then play the strip three times: the app's focus and break-idle cycle, as one sequence of one strip. */
 export function appLoop(cat: TimerCatId, state: CatState, frames: number): FrameStep[] {
     const each = LOOP_MS[state][cat] / frames;
     return [
-        { frame: restFrame(cat, state, frames), ms: REST_MS },
+        { frame: restFrame(cat, state, frames), ms: REST_BY_CAT[cat] },
         ...Array.from({ length: LOOPS * frames }, (_, i) => ({ frame: i % frames, ms: each })),
     ];
 }
