@@ -111,12 +111,12 @@ export default function DeskItems() {
             {mat &&
                 createPortal(
                     <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
-                        {/* The strip of the mat in front of the laptop: a messy pile of sticky notes at each end, overlapping, some hanging over the mat's edge onto the desk */}
+                        {/* The strip of the mat in front of the laptop: a messy pile of sticky notes at the left, overlapping, some hanging over the mat's edge onto the desk, and one yellow note further up the right */}
                         <Sticky place={{ x: 1.5, y: 92, w: 0.165, rot: -9 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
                         <Sticky place={{ x: 9.5, y: 89.5, w: 0.175, rot: 5 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} />
                         <Sticky place={{ x: 17, y: 96, w: 0.165, rot: -4 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} />
-                        <Sticky place={{ x: 88, y: 91, w: 0.165, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
-                        <Sticky place={{ x: 97.5, y: 87, w: 0.175, rot: -6 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
+                        <Sticky place={{ x: 24.5, y: 90.5, w: 0.165, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
+                        <Sticky place={{ x: 100, y: 64, w: 0.175, rot: -6 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
                     </div>,
                     mat,
                 )}
