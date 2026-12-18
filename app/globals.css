@@ -1785,6 +1785,9 @@ html[data-lite] [data-light-layer] {
 }
 /* Landing on its spot: a squash. */
 .lp-land { animation: lp-land 0.25s ease-out both; }
+/* A cat's upright sprite fading in as the flip hands over to it. */
+.lp-card-in { animation: lp-card-in 0.09s linear both; }
+@keyframes lp-card-in { from { opacity: 0; } }
 @keyframes lp-land {
   28% { transform: scale(1.1, 0.86); }
 }
@@ -1853,5 +1856,5 @@ html[data-lite] [data-light-layer] {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(-90deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-card-in, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
 }

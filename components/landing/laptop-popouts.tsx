@@ -74,6 +74,23 @@ function setFlip(el: HTMLElement, k: number) {
     if (img) img.style.transform = `translateX(${(-k * 100) / FLIP_FRAMES}%)`;
 }
 
+/**
+ * Which flip frame at `u` of the flight: a short crouch and leap, then the three tumble
+ * frames across over half the flight, then the belly-up landing pose held to the end.
+ */
+function flipFrame(u: number) {
+    if (u < 0.08) return 0;
+    if (u < 0.22) return 1;
+    if (u < 0.8) return 2 + Math.min(2, Math.floor(((u - 0.22) / 0.58) * 3));
+    return 5;
+}
+
+/** A gentle turn through the tumble, on top of the frames, so the cat spins on between them. */
+function setSpin(el: HTMLElement, u: number) {
+    const v = clamp01((u - 0.15) / 0.7);
+    el.style.rotate = `${(-14 * Math.sin(Math.PI * v)).toFixed(1)}deg`;
+}
+
 /** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
 const HEART = ["..KK.KK..", ".KHHKHHK.", "KHHHHHHHK", "KHHHHHHHK", ".KHHHHHK.", "..KHHHK..", "...KHK...", "....K...."];
 
@@ -143,7 +160,7 @@ const CATS: Cat[] = [
  * 78%: a cat leaves at each peak (ms after the click).
  */
 const FLING_AT = [260, 650, 1010];
-const FLY_MS = 900;
+const FLY_MS = 1100;
 /** The outro: a cat leaves every HOME_GAP ms, each taking HOME_MS to reach the icon. */
 const HOME_GAP = 220;
 const HOME_MS = 600;
@@ -182,7 +199,7 @@ function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, s
 /** The launch fling's arc: its height in laptop widths, a little lower on the way down. */
 const FLING_ARC = 180 / 760;
 /** In the air a cat is drawn up to this much bigger (peaking mid-flight), back to its size on landing. */
-const AIR_BOOST = 0.2;
+const AIR_BOOST = 0.3;
 
 /** Restarts a one-off CSS animation on an element. */
 function replay(el: HTMLElement | null | undefined, cls: string) {
@@ -251,6 +268,7 @@ export default function LaptopPopouts() {
             hop.classList.remove("lp-catch");
             replay(hop, "lp-fling");
             const landed = [...out];
+            const handed = [...out];
             const frame = () => {
                 const t = performance.now() - t0;
                 CATS.forEach((_, i) => {
@@ -271,8 +289,17 @@ export default function LaptopPopouts() {
                     fly(i, true);
                     // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
                     // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
-                    setFlip(f, Math.min(FLIP_FRAMES - 1, Math.floor(u * FLIP_FRAMES)));
-                    place(f, stage, from, to, u, easeOut(u), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
+                    setFlip(f, flipFrame(u));
+                    setSpin(f, u);
+                    // Over the last 8% it hands over to the upright cat on its spot, which fades in.
+                    f.style.opacity = u > 0.92 ? String((1 - u) / 0.08) : "1";
+                    if (u > 0.92 && !handed[i]) {
+                        handed[i] = true;
+                        showSpot(i, true);
+                        spotEls(i).forEach((sp) => replay(sp.querySelector<HTMLElement>("[data-card]"), "lp-card-in"));
+                    }
+                    // Grows fast off the glass, so the tumble is seen big.
+                    place(f, stage, from, to, u, easeOut(clamp01(u * 1.5)), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
                 });
                 if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
             };
@@ -301,7 +328,9 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
-                    setFlip(f, Math.min(FLIP_FRAMES - 1, Math.floor((1 - u) * FLIP_FRAMES)));
+                    setFlip(f, flipFrame(1 - u));
+                    setSpin(f, 1 - u);
+                    f.style.opacity = "1";
                     place(f, stage, from, to, u, easeIn(u), 0.5 * Math.max(from.w, to.w) * 4 * u * (1 - u));
                 });
                 if (home.size < order.length) raf = requestAnimationFrame(frame);
