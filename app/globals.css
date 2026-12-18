@@ -1854,8 +1854,7 @@ html[data-lite] [data-light-layer] {
 
 /*
   The header logo's wordmark (components/header.tsx): on hover each letter takes the colour of the same
-  letter of the footer's PAWSE (--pawse-1..5, lib/sky-phase.ts), with that letter's dark shade as a thin
-  outline like the footer's, so the pastels still read on the white header. Hover only; no motion.
+  letter of the footer's PAWSE (--pawse-1..5, lib/sky-phase.ts). No outline. Hover only; no motion.
 */
 .pawse-letter {
   transition: color 160ms linear, -webkit-text-stroke-color 160ms linear;
@@ -1863,9 +1862,9 @@ html[data-lite] [data-light-layer] {
   paint-order: stroke fill;
 }
 @media (hover: hover) and (pointer: fine) {
-  .pawse-logo:hover .pawse-letter:nth-child(1) { color: var(--pawse-1); -webkit-text-stroke-color: var(--pawse-s1); }
-  .pawse-logo:hover .pawse-letter:nth-child(2) { color: var(--pawse-2); -webkit-text-stroke-color: var(--pawse-s2); }
-  .pawse-logo:hover .pawse-letter:nth-child(3) { color: var(--pawse-3); -webkit-text-stroke-color: var(--pawse-s3); }
-  .pawse-logo:hover .pawse-letter:nth-child(4) { color: var(--pawse-4); -webkit-text-stroke-color: var(--pawse-s4); }
-  .pawse-logo:hover .pawse-letter:nth-child(5) { color: var(--pawse-5); -webkit-text-stroke-color: var(--pawse-s5); }
+  .pawse-logo:hover .pawse-letter:nth-child(1) { color: var(--pawse-1); }
+  .pawse-logo:hover .pawse-letter:nth-child(2) { color: var(--pawse-2); }
+  .pawse-logo:hover .pawse-letter:nth-child(3) { color: var(--pawse-3); }
+  .pawse-logo:hover .pawse-letter:nth-child(4) { color: var(--pawse-4); }
+  .pawse-logo:hover .pawse-letter:nth-child(5) { color: var(--pawse-5); }
 }

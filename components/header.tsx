@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import HomeLink from "@/components/home-link";
@@ -20,6 +20,35 @@ export default function Header() {
     const pathname = usePathname();
     const router = useRouter();
     const isHome = pathname === "/";
+    const menuRef = useRef<HTMLElement>(null);
+    const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const closeTimer = useRef<number | undefined>(undefined);
+    // Pressing the hamburger with a mouse after hovering it open keeps the menu open (touch and keyboard toggle it).
+    const mouseOpened = useRef(false);
+
+    // Hover opens the menu (mouse only: a tap on a phone opens it through the button, natively). It hangs from the
+    // button's right edge, lined up with the page's padding, and closes shortly after the pointer leaves both.
+    const openMenuOnHover = (e: React.PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        window.clearTimeout(closeTimer.current);
+        const menu = menuRef.current;
+        const button = menuButtonRef.current;
+        if (!menu || !button || menu.matches(":popover-open")) return;
+        const rect = button.getBoundingClientRect();
+        menu.style.top = `${rect.bottom + 6}px`;
+        // The button hangs 12px past the padding (-mr-3) so its icon lines up with the logo on the left.
+        menu.style.right = `${document.documentElement.clientWidth - rect.right + 12}px`;
+        menu.showPopover();
+        mouseOpened.current = true;
+    };
+    const closeMenuOnLeave = (e: React.PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        window.clearTimeout(closeTimer.current);
+        closeTimer.current = window.setTimeout(() => {
+            if (menuRef.current?.matches(":popover-open")) menuRef.current.hidePopover();
+            mouseOpened.current = false;
+        }, 160);
+    };
 
     useEffect(() => {
         const handleScroll = () => {
@@ -178,38 +207,49 @@ export default function Header() {
                     </span>
                 </a>
 
-                {/* Phones and tablets: the section links, in a native popover (closes on outside click and Escape) */}
-                <button
-                    type="button"
-                    popoverTarget="site-menu"
-                    aria-label="Menu"
-                    className="lg:hidden flex items-center justify-center w-10 h-10 rounded-control text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                        <path d="M4 7h16M4 12h16M4 17h16" />
-                    </svg>
-                </button>
-                <nav
-                    id="site-menu"
-                    popover="auto"
-                    aria-label="Main"
-                    className="lg:hidden fixed inset-auto top-[68px] right-3 m-0 w-[min(260px,calc(100vw_-_24px))] rounded-card border-2 border-stroke bg-white p-1.5 shadow-elevated"
-                >
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.id}
-                            href={`/#${link.id}`}
-                            onClick={(e) => {
-                                e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-                                handleNavClick(e, link.id);
-                            }}
-                            className="block rounded-control px-3 py-3 text-sm font-medium text-ink hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                        >
-                            {link.label}
-                        </Link>
-                    ))}
-                    <MotionSwitch className="w-full justify-between mt-1.5 border-t-2 border-stroke px-3 pt-4 pb-3 text-sm font-medium text-ink" />
-                </nav>
+                {/* Phones and tablets: the section links, in a native popover (closes on outside click and Escape). A mouse opens it on hover. */}
+                <div className="contents" onPointerEnter={openMenuOnHover} onPointerLeave={closeMenuOnLeave}>
+                    <button
+                        ref={menuButtonRef}
+                        type="button"
+                        popoverTarget="site-menu"
+                        aria-label="Menu"
+                        onClick={(e) => {
+                            // Already opened by hovering: the press keeps it open instead of toggling it shut.
+                            if (mouseOpened.current && menuRef.current?.matches(":popover-open")) e.preventDefault();
+                            mouseOpened.current = false;
+                        }}
+                        className="lg:hidden -mr-3 flex items-center justify-center w-10 h-10 rounded-control text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    >
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16" />
+                        </svg>
+                    </button>
+                    <nav
+                        ref={menuRef}
+                        id="site-menu"
+                        popover="auto"
+                        aria-label="Main"
+                        className="lg:hidden fixed inset-auto top-[70px] right-3 m-0 w-[min(224px,calc(100vw_-_24px))] rounded-card border border-stroke bg-white p-2 shadow-elevated"
+                    >
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.id}
+                                href={`/#${link.id}`}
+                                onClick={(e) => {
+                                    e.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+                                    handleNavClick(e, link.id);
+                                }}
+                                className="block rounded-control px-3.5 py-2.5 text-sm text-ink transition-colors duration-(--duration-micro) hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                        {/* Set apart from the links by a hairline and its own padding */}
+                        <div role="separator" className="mx-3.5 my-2 h-px bg-stroke" />
+                        <MotionSwitch className="w-full justify-between rounded-control px-3.5 py-2.5 text-sm text-muted" />
+                    </nav>
+                </div>
                 </div>
             </div>
         </header>
