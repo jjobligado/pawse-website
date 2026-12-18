@@ -3,7 +3,7 @@ import { BentPaper, isList, S, SmallNote, T, vars, type Item, type SmallNoteData
 import { PaperBends, type Bend } from "./paper-bends";
 import PixelStamp, { StampFilters } from "./pixel-stamp";
 import type { StampFrame, StampName } from "./pixel-stamps";
-import Section from "./section";
+import Section, { SECTION_AFTER_DESK } from "./section";
 import { SectionHeader, SectionSubtitle, SectionTitle } from "./section-heading";
 import WallFit from "./wall-fit";
 import { BACKGROUND, BOARDS, LIST_NOTE_SCALE, NOTES, PHOTOS, SIDE_NOTES, STEP_STYLE, type BoardName, type Ink, type Paper, type PlacedNote, type StepPlace } from "./how-it-works-tuning";
@@ -442,7 +442,7 @@ function StepNote({ s, i, place }: { s: (typeof STEPS)[number]; i: number; place
 
 export default function HowItWorksSection() {
     return (
-        <Section id="how-it-works">
+        <Section id="how-it-works" sectionClassName={SECTION_AFTER_DESK}>
             <SectionHeader>
                 <SectionTitle>How It Works</SectionTitle>
                 <SectionSubtitle className="text-center text-balance">
