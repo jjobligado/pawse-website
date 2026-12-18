@@ -674,6 +674,9 @@ export default function HeroSection() {
                 section?.style.setProperty("--travel", `${land > 0 ? (2 * land + leanPin).toFixed(1) : 0}px`);
                 const room = window.innerHeight - HEADER_HEIGHT - 2 * SCENE_MARGIN;
                 const endShift = hingeShift(pitchTo + pitchLean);
+                // The desk takes up the hinge's shift while the camera leans (the laptop stays put), so its legs end this much
+                // higher than the page's layout expects: take it off the space reserved under the desk.
+                section?.style.setProperty("--desk-lift", `${leanPin > 0 ? Math.max(endShift, 0).toFixed(1) : 0}px`);
                 const sceneEnd = laptopHeight + edgeBelow - endShift;
                 const deskWidth = deskRect?.width ?? 0;
                 const across = window.innerWidth - 2 * SCENE_MARGIN;
@@ -967,8 +970,10 @@ export default function HeroSection() {
     // same as SECTION_SPACING in section.tsx) plus the next section's top padding. The desk's legs hang about
     // --desk-overhang (measured: 64-104px from 500 to 1400px wide; 5vw + 50px fits within ~15px) below where the
     // hero's content ends, so that is added on top, keeping the visible gap equal to a section's at every width.
+    // (--desk-lift, set in the measuring, takes off how far the desk has moved up by the end of the camera's lean;
+    // --desk-trim is the rest, fitted: measured 49-58px too much from 390 to 900px wide, and within 15px from 1024 up.)
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full [--sp:4rem] md:[--sp:6rem] lg:[--sp:7rem] [--desk-overhang:calc(5vw_+_50px)] pb-[calc(var(--sp)_+_var(--desk-overhang))] flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full [--sp:4rem] md:[--sp:6rem] lg:[--sp:7rem] [--desk-overhang:calc(5vw_+_50px)] [--desk-trim:54px] lg:[--desk-trim:0px] pb-[calc(var(--sp)_+_var(--desk-overhang)_-_var(--desk-lift,0px)_-_var(--desk-trim))] flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
