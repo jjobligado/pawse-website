@@ -122,7 +122,7 @@ type Cat = {
 };
 
 /** Every cat's width, in laptop widths: the same for all three, so they scale together with the laptop at every size. */
-const CAT_W = 0.15;
+const CAT_W = 0.19;
 
 /** In fling order (the outro runs it backwards). */
 const CATS: Cat[] = [
