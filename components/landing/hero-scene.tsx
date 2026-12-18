@@ -62,14 +62,14 @@ const KEYS = (() => {
 function DeckKeys() {
     return (
         <svg viewBox={`0 0 ${KEYS.w} ${KEYS.h.toFixed(1)}`} className="absolute left-[6%] top-[5%] w-[88%] overflow-visible" aria-hidden="true">
-            {/* A darker well, so the keys stand out of it; each key has a shade under its lower edge and a firm outline */}
-            <rect width={KEYS.w} height={KEYS.h} rx={7} fill="rgb(70 54 40/0.42)" />
-            <g fill="rgb(60 46 34/0.55)">
+            {/* A soft well, with each key shaded under its lower edge and softly outlined, in the laptop's own cream */}
+            <rect width={KEYS.w} height={KEYS.h} rx={7} fill="rgb(120 100 80/0.16)" />
+            <g fill="rgb(120 100 80/0.3)">
                 {KEYS.caps.map((c, i) => (
-                    <rect key={i} x={c.x.toFixed(1)} y={(c.y + 1.1).toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
+                    <rect key={i} x={c.x.toFixed(1)} y={(c.y + 0.9).toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
                 ))}
             </g>
-            <g fill="#F6F2EA" stroke="rgb(90 72 55/0.55)" strokeWidth={0.7}>
+            <g fill="#F0EBE1" stroke="rgb(120 100 80/0.28)" strokeWidth={0.5}>
                 {KEYS.caps.map((c, i) => (
                     <rect key={i} x={c.x.toFixed(1)} y={c.y.toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
                 ))}
