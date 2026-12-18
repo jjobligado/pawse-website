@@ -162,7 +162,7 @@ const CATS: Cat[] = [
         focus: 5,
         idle: 5,
         break: 7,
-        spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 81, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
@@ -170,7 +170,7 @@ const CATS: Cat[] = [
         focus: 4,
         idle: 5,
         break: 9,
-        spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
+        spots: [{ on: "deck", x: 19, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
