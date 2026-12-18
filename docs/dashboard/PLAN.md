@@ -70,7 +70,7 @@ Date range (today, 7, 30, 90 days, custom) with change against the previous peri
 | --- | --- |
 | **Overview** | Visits, page views, download clicks, download click rate, GitHub downloads, contact messages |
 | **Traffic** | Visits per day, referrer, our tagged links, country, device, OS |
-| **Behaviour** | Sections reached (How It Works to Contact), nav clicks, FAQ questions opened, Skip Intro, Reduce Animations |
+| **Behaviour** | Sections reached (How It Works to Contact), nav clicks, FAQ questions opened, Reduce Animations (the Skip Intro button was removed later) |
 | **Conversion** | Funnel: visit, reached download, clicked, plus downloads; clicks by OS and button; "Other platforms"; send-to-desktop on phones; contact sent/failed; rate by traffic source |
 | **Downloads** | GitHub count per installer over time, per release; link health |
 | **Site quality** | LCP, INP, CLS from real visitors by device, share of lite mode, errors, 404s |

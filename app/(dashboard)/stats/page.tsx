@@ -17,7 +17,7 @@ const LINKS = [
 ];
 
 const OTHER: Record<string, string> = {
-    skip_intro: "Pressed Skip Intro",
+    skip_intro: "Pressed Skip Intro (button removed)",
     other_platforms_open: "Opened Other Platforms",
     send_to_desktop: "Shared the link from a phone",
     reduced_animations: "Turned animations down",

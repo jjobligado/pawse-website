@@ -8,6 +8,7 @@ import { Laptop, PixelArt, SillPlant, WindowFrame, WindowSill, WindowSky } from 
 import { PAW } from "./paw-art";
 import LaptopDesktop from "./laptop-desktop";
 import LaptopPopouts from "./laptop-popouts";
+import DeskItems from "./desk-items";
 import { laptopShow } from "./laptop-show";
 import DoneWord from "./done-word";
 import { OsIcon } from "./download-options";
@@ -120,12 +121,16 @@ const rect0Width = (el: HTMLElement) => el.offsetWidth;
  * settled a little before the ramp's end: it "touches down" once it is within
  * CONTACT_GAP px of the mat (see contactProgress). The press lasts DIP_SPAN of
  * landing progress and goes DIP_DEPTH deep (× the laptop's width); the mat
- * sinks MAT_SINK of that.
+ * sinks MAT_SINK of that (0: the mat rests on the desk and never moves relative to it).
  */
 const CONTACT_GAP = 4;
 const DIP_SPAN = 0.16;
 const DIP_DEPTH = 0.006;
-const MAT_SINK = 0.6;
+const MAT_SINK = 0;
+/** Camera angles measured along the lean, for keeping the deck over its footprint on the mat. */
+const FOOT_STEPS = 12;
+/** How much of the deck's creep over the mat is taken out during the lean (1: all of it, but the deck narrows too much). */
+const DECK_FOLLOW = 0.4;
 /**
  * Leaning in (see the header): how much closer the camera comes (the desk and
  * laptop grow by this share), and how long the lean lasts after touch-down,
@@ -307,7 +312,7 @@ const CAST_SHADOW =
 function TableBase() {
     return (
         <div className="absolute inset-x-0 top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-0 [container-type:inline-size]">
-            <div className="absolute inset-x-0 top-0 h-[15cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
+            <div data-desk-legs className="absolute inset-x-0 top-0 h-[15cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
                 {/* Back legs first, a little darker, then the front pair */}
                 {([["back", "left", "15.8cqw"], ["back", "right", "15.8cqw"], ["front", "left", "3.1cqw"], ["front", "right", "3.1cqw"]] as const).map(([row, side, inset]) => (
                     <div
@@ -465,6 +470,13 @@ export default function HeroSection() {
         let baseZoom = 1;
         let endZoom = 1;
         let laptopHeight = 0;
+        // The deck's depth and where its landed front edge sits below the hinge (laptop units).
+        let deckDepth = 0;
+        let deckFrontY = 0;
+        // How deep the laptop's footprint looks on the mat (px, as measured) at evenly spaced camera angles from the landed
+        // one to the end of the lean, and how far the deck's front sits short of its front (px): see deckPitchFor.
+        let footDrops: number[] = [];
+        let deckFrontGap = 0;
         let edgeBelow = 0;
         // The landed keyboard deck's width (the laptop's widest part), px.
         let landedDeckW = 0;
@@ -487,9 +499,40 @@ export default function HeroSection() {
          * distance d recedes toward a point d·cot θ above that camera's origin; the
          * desk's origin is its centre (vanish), the deck's camera is at 2·cam.
          */
-        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number, shift = 0) => {
+        /**
+         * How far back the deck's camera sits (in cams: 2 at touch-down) so that its front edge stays over the same
+         * spot of the mat as the desk tilts. The deck has its own, farther camera, so at the desk's own angle its depth
+         * would foreshorten less than the mat's and the laptop would creep forward over the mat; a nearer camera
+         * foreshortens it more (1, the mat's own camera, matches the mat). The deck's angle and vanishing point stay
+         * the desk's. Bisected, the front edge being steady in the distance.
+         */
+        const deckFarFor = (deskPitch: number, sc: number, shift: number) => {
+            const at = pitchLean > 0 ? Math.min(Math.max((deskPitch - pitchTo) / pitchLean, 0), 1) * FOOT_STEPS : 0;
+            const k = Math.min(Math.floor(at), FOOT_STEPS - 1);
+            const drop = footDrops[k] + (footDrops[k + 1] - footDrops[k]) * (at - k);
+            const r = (deskPitch * Math.PI) / 180;
+            const front = (c: number) => {
+                const far = c * cam;
+                const o = deckOrigin(deskPitch, deskPitch, sc, shift, c);
+                return o + (deckDepth * Math.cos(r) - o) * (far / (far - deckDepth * Math.sin(r)));
+            };
+            // Only part of the way from where the deck's own camera puts its front edge to the footprint's: all the
+            // way, the deck's front narrowed visibly (it is nearer the camera than the mat), and a few px of creep
+            // along the mat isn't noticed. DECK_FOLLOW is how much of the gap is closed.
+            const target = front(2) + DECK_FOLLOW * ((drop - deckFrontGap) / sc - front(2));
+            let lo = 1.05;
+            let hi = 4;
+            const rising = front(hi) > front(lo);
+            for (let i = 0; i < 30; i++) {
+                const mid = (lo + hi) / 2;
+                if (front(mid) < target === rising) lo = mid;
+                else hi = mid;
+            }
+            return (lo + hi) / 2;
+        };
+        const deckOrigin = (deskPitch: number, deckPitch: number, sc: number, shift = 0, cams = 2) => {
             const cot = (deg: number) => 1 / Math.tan((deg * Math.PI) / 180);
-            return (vanish - shift - cam * cot(deskPitch)) / sc + 2 * cam * cot(deckPitch);
+            return (vanish - shift - cam * cot(deskPitch)) / sc + cams * cam * cot(deckPitch);
         };
         // The per-frame camera variables go on just the elements that read them. Set on
         // the section (or the whole laptop), every change re-styled everything inside,
@@ -578,6 +621,8 @@ export default function HeroSection() {
                     const clamped = Math.min(Math.max(depth, rect.width * 0.35), rect.width * 0.75);
                     if (Number.isFinite(clamped)) {
                         laptop.style.setProperty("--deck-aspect", `${rect.width.toFixed(1)} / ${clamped.toFixed(1)}`);
+                        deckDepth = clamped;
+                        deckFrontY = y;
                         // The shadows on the mat cover the same footprint.
                         section?.style.setProperty("--deck-depth", `${clamped.toFixed(1)}px`);
                     }
@@ -607,6 +652,18 @@ export default function HeroSection() {
                 hingeDepth = cast && mat ? mat.offsetHeight - cast.offsetTop + rect.width * MAT_BACK : 0;
                 deskHalf = deskRect ? deskRect.height / 2 : 0;
                 deskAnchor = deskRect ? rect.bottom + land - deskRect.top : 0;
+                // The lean keeps the deck's front edge over the same spot of the mat. The mat's foreshortening is
+                // measured, not modelled: how deep the footprint looks at each camera angle of the lean.
+                footDrops = [];
+                if (deckDepth > 0 && cast && pitchLean > 0) {
+                    for (let i = 0; i <= FOOT_STEPS; i++) {
+                        setPitch(`${pitchTo + (pitchLean * i) / FOOT_STEPS}deg`);
+                        const box = cast.getBoundingClientRect();
+                        footDrops.push(box.height);
+                    }
+                    setPitch(`${pitchTo}deg`);
+                    deckFrontGap = footDrops[0] - deckFrontY * (1 - LAND_SHRINK);
+                }
 
                 // The lean holds the scene still, so it must fit the screen: grow it only
                 // as far as it still fits between the header and the bottom, at the
@@ -617,6 +674,9 @@ export default function HeroSection() {
                 section?.style.setProperty("--travel", `${land > 0 ? (2 * land + leanPin).toFixed(1) : 0}px`);
                 const room = window.innerHeight - HEADER_HEIGHT - 2 * SCENE_MARGIN;
                 const endShift = hingeShift(pitchTo + pitchLean);
+                // The desk takes up the hinge's shift while the camera leans (the laptop stays put), so its legs end this much
+                // higher than the page's layout expects: take it off the space reserved under the desk.
+                section?.style.setProperty("--desk-lift", `${leanPin > 0 ? Math.max(endShift, 0).toFixed(1) : 0}px`);
                 const sceneEnd = laptopHeight + edgeBelow - endShift;
                 const deskWidth = deskRect?.width ?? 0;
                 const across = window.innerWidth - 2 * SCENE_MARGIN;
@@ -633,6 +693,9 @@ export default function HeroSection() {
                     baseZoom = 1;
                     endZoom = 1 + Math.min(Math.max(Math.min(ok(room / sceneEnd), ok(across / deskWidth)) - 1, 0), LEAN_ZOOM);
                 }
+                // No zoom during the lean: once the laptop has landed it stays the same size and in place, and only
+                // the camera angle changes (the lean used to grow the scene by up to LEAN_ZOOM, or close in on narrow screens).
+                endZoom = baseZoom;
                 if (reduceMotion || land <= 0) baseZoom = endZoom = Math.min(baseZoom, 1);
 
                 laptop.style.transform = laptopTransform;
@@ -719,7 +782,10 @@ export default function HeroSection() {
             const grownTop = shift - laptopHeight * (zoom - 1);
             const grownBottom = shift + (edgeBelow - shift) * zoom - edgeBelow;
             // (While landing, it eases in with the laptop, so the first screen is untouched.)
-            const centre = (-(grownTop + grownBottom) / 2) * (lean > 0 ? 1 : eased);
+            const centreAt = (z: number, sh: number) => -(sh - laptopHeight * (z - 1) + sh + (edgeBelow - sh) * z - edgeBelow) / 2;
+            // The laptop stays where it landed while the camera leans: only the desk's perspective changes (the
+            // desk takes up the hinge's shift instead, below), so the centring is held at its touch-down value.
+            const centre = lean > 0 ? centreAt(baseZoom, 0) : (-(grownTop + grownBottom) / 2) * eased;
             // The rest: the desk rises and slows into the standing laptop; the two hold
             // still together through the lean (moving with the scroll), then ease back
             // into it. Rates match at every joint, so there is no jolt. The space they
@@ -734,17 +800,21 @@ export default function HeroSection() {
             const held = land > 0 && !reduceMotion ? Math.min(Math.max(raw - start - land / 2, 0), 2 * land + leanPin) : 0;
             const drag = hold - held;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
-            deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
+            // Leaning in, the deck's camera follows the mat's foreshortening (see deckFarFor).
+            const deckPitch = pitch + approach;
+            const deckCams = lean > 0 && deckDepth > 0 && footDrops.length > 0 ? deckFarFor(pitch, (sc * laptopZoom) / zoom, shift) : 2;
+            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
+            deckCamera?.style.setProperty("--deck-far", deckCams.toFixed(3));
+            deckCamera?.style.setProperty("--deck-pitch", `${deckPitch.toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
             // deck is never seen from below.
-            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, pitch + approach, (sc * laptopZoom) / zoom, shift).toFixed(1)}px`);
+            deckCamera?.style.setProperty("--vp", `${deckOrigin(pitch, deckPitch, (sc * laptopZoom) / zoom, shift, deckCams).toFixed(1)}px`);
             const desk = deskRef.current;
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
                 desk.style.transformOrigin = `50% ${(deskAnchor + shift).toFixed(1)}px`;
-                desk.style.transform = `translate3d(0, ${(drag + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
+                desk.style.transform = `translate3d(0, ${(drag + centre - shift).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
             }
 
             // The window is farther away, so it trails the lowering a little.
@@ -896,8 +966,14 @@ export default function HeroSection() {
         }
     };
 
+    // The gap under the desk follows the one between every pair of sections: the hero's bottom padding (--sp, the
+    // same as SECTION_SPACING in section.tsx) plus the next section's top padding. The desk's legs hang about
+    // --desk-overhang (measured: 64-104px from 500 to 1400px wide; 5vw + 50px fits within ~15px) below where the
+    // hero's content ends, so that is added on top, keeping the visible gap equal to a section's at every width.
+    // (--desk-lift, set in the measuring, takes off how far the desk has moved up by the end of the camera's lean;
+    // --desk-trim is the rest, fitted: measured 49-58px too much from 390 to 900px wide, and within 15px from 1024 up.)
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-40 sm:pb-24 md:pb-48 lg:pb-56 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full [--sp:4rem] md:[--sp:6rem] lg:[--sp:7rem] [--desk-overhang:calc(5vw_+_50px)] [--desk-trim:54px] lg:[--desk-trim:0px] pb-[calc(var(--sp)_+_var(--desk-overhang)_-_var(--desk-lift,0px)_-_var(--desk-trim))] flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in
@@ -1186,6 +1262,8 @@ export default function HeroSection() {
                 </div>
                 {/* Pawse popping out around the laptop once it lands */}
                 <LaptopPopouts />
+                {/* The desk's own things (notepad, pen, sticky notes, pomodoro timer), on the mat beside the laptop */}
+                <DeskItems />
                 {/* Pixel dust puffed from under the deck as it lands (placed by puffDust; sizes in % of the laptop's width) */}
                 <div ref={dustRef} aria-hidden="true" className="desk-dust absolute z-20 pointer-events-none text-[calc(var(--lw)/100)]">
                     {DUST.map((g, i) => (
@@ -1229,7 +1307,7 @@ export default function HeroSection() {
             >
                 <DeskLightFilters />
                 {/* Desk top */}
-                <div data-pitch className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
+                <div data-pitch data-desk-top className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
                     <div className="absolute inset-0 rounded-t-[6px] bg-[linear-gradient(180deg,rgb(40_20_10/0.22)_0%,transparent_12%,rgb(255_236_210/0.2)_42%,transparent_78%,rgb(30_14_4/0.08)_100%)]" />
                     {/* Soft light bounced around the room, toward the back of the desk */}
                     <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_60%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*0.5)),rgb(var(--wall-light)/calc(var(--wall-a)*0.15))_55%,transparent_100%)]" />
@@ -1246,15 +1324,15 @@ export default function HeroSection() {
                 <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--lw)*0.025)] w-[min(calc(var(--lw)*1.42),86%)] h-full [perspective:var(--cam)]">
                 {/*
                   One thick mat: its side wall is its own outline stepped down to
-                  --thick (in the mat's plane, about a third of that on screen),
+                  --thick (in the mat's plane, scaled by the camera angle so it always shows the thickness it has at the end of the lean, PITCH_END),
                   lighter at the top and darker toward the desk, under a lit rim.
                   One element, so the sides and rounded corners always join.
                 */}
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.82)] [--thick:calc(clamp(5px,0.85cqw,11px)*cos(77deg)/cos(var(--pitch,77deg)))] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
-                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw, less --mat-back, in front of the desk top's) */}
+                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.655 × --lw, less --mat-back, in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525 + var(--mat-back))" surface="felt" />
+                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.655 + var(--mat-back))" surface="felt" />
                     </div>
                     <div className="absolute inset-[clamp(6px,1.2cqw,16px)] rounded-[clamp(10px,2.2cqw,22px)] border-2 border-dashed border-[rgb(70_105_140/0.28)]" />
                     {/*

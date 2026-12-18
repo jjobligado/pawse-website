@@ -6,7 +6,7 @@ import { SECTION_SPACING } from "./section";
 import { SectionTitle } from "./section-heading";
 import { buttonClasses, buttonLabelClasses } from "@/components/ui/button";
 import SpriteCat from "./sprite-cat";
-import { CATS, CAT_SIZE, GINGER_SIZE } from "./cats";
+import { CATS } from "./cats";
 import { PixelArt, SillPlant, SillShadow, WindowFrame, WindowSill, WindowSky } from "./hero-scene";
 import { PAW } from "./paw-art";
 
@@ -34,7 +34,7 @@ export default function DownloadBanner() {
         // hero's exact width formula (--wm/--ww in hero-section.tsx) and match it at every size.
         <section id="download" className={`scroll-mt-20 w-full bg-white ${SECTION_SPACING}`}>
             <div
-                className="@container relative w-full flex flex-col items-center [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--so:clamp(8px,2cqw,32px)]"
+                className="@container relative w-full flex flex-col items-center [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--cw:calc(var(--lw)*0.21)]"
             >
                 <div className="relative w-[var(--ww)] flex flex-col items-center">
                 {/* The window, with the copy on its glass */}
@@ -143,20 +143,24 @@ export default function DownloadBanner() {
                     </div>
                 </div>
 
-                {/* The sill, with all three companions together for the first time */}
+                {/* The sill, with all three companions together for the first time. They are drawn at the
+                    size the cats appear on the hero laptop once it has landed (0.21 of its width, --cw: its 0.19 plus about 10% for the deck standing nearer the camera; same --lw formula)
+                    and all three stay at every screen size: Ginger and Void side by side on the left, Tux on
+                    the right, sized from the window so they never crowd or leave it. */}
                 <WindowSill className="z-20">
-                    <div className={`${ON_SILL} left-[2%]`}>
+                    {/* Ginger's sleeping pose is small in its frame, so she is drawn 20% bigger, as on the laptop */}
+                    <div className={`${ON_SILL} left-[calc(2%_+_var(--cw)*0.1)]`}>
                         <SillShadow />
-                        <SpriteCat {...CATS.ginger} interactive={false} className={GINGER_SIZE} />
+                        <SpriteCat {...CATS.ginger} interactive={false} className="w-[var(--cw)] h-[var(--cw)] origin-bottom scale-[1.2]" />
                     </div>
-                    <div className={`hidden sm:block ${ON_SILL} left-[17%] lg:left-[15%]`}>
+                    <div className={`${ON_SILL} left-[calc(2%_+_var(--cw)*1.35)]`}>
                         <SillShadow />
-                        <SpriteCat {...CATS.void} interactive={false} className={CAT_SIZE} />
+                        <SpriteCat {...CATS.void} interactive={false} className="w-[var(--cw)] h-[var(--cw)]" />
                     </div>
                     <SillPlant className="hidden xl:block absolute bottom-[calc(100%-14px)] right-[4%] w-[88px] h-auto" />
                     <div className={`${ON_SILL} right-[3%] xl:right-[11.5%]`}>
                         <SillShadow />
-                        <SpriteCat {...CATS.tux} interactive={false} className={CAT_SIZE} />
+                        <SpriteCat {...CATS.tux} interactive={false} className="w-[var(--cw)] h-[var(--cw)]" />
                     </div>
                 </WindowSill>
                 </div>

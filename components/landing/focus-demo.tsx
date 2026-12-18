@@ -5,7 +5,7 @@ import TimerWindow, { type TimerCat, type TimerMode, type TimerPart } from "@/co
 
 /**
  * Focus section media: the app's timer window at its real size, looping (~17s).
- * Each cat holds ~1s between 1.1s swings (fast, then a long soft stop).
+ * Each cat holds ~1s between 1.3s swings (fast, then a long soft stop, the window set down at the end).
  *
  *    0.0  Tux (Classic)                 swings on along an arc, on its own
  *    1.0  → Ginger (Sprint)
@@ -40,8 +40,8 @@ const CATS: { id: TimerCat; start: number; fish: number }[] = [
     { id: "void", start: 37 * 60 + 5, fish: 1 },
 ];
 
-const LOOP_MS = 17_400;
-const SLIDE_MS = 1100;
+const LOOP_MS = 17_600;
+const SLIDE_MS = 1300;
 const STAGE_H = 480;
 
 // The window's size per mode (timer-window: .at-win, .is-cat, .is-timer)
@@ -75,7 +75,7 @@ interface DemoState {
 
 const START: DemoState = {
     index: 0,
-    glide: SLIDE_MS,
+    glide: 0, // nothing plays on first paint; the first swing sets it
     mode: "default",
     hover: false,
     modal: false,

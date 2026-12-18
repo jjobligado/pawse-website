@@ -669,11 +669,13 @@ html[data-lite] [data-light-layer] {
   line-height: 0;
   pointer-events: none;
   opacity: 0;
+  color: var(--fish-c);
   transform-origin: 50% 100%;
   transform: translate(-50%, -30%) scale(0.7) rotate(0deg);
   transition:
     transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1);
+    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 160ms linear;
 }
 .done-word[data-leaping="true"] .done-fish {
   opacity: 1;
@@ -688,10 +690,13 @@ html[data-lite] [data-light-layer] {
   }
   .done-word:hover .done-fish {
     opacity: 1;
+    /* The PAWSE letters' colours: the i-th fish takes the i-th letter's */
+    color: var(--pawse-c);
     transform: translate(-50%, calc(-100% - 0.07em - var(--rise))) scale(1) rotate(var(--rot));
     transition:
       transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--d),
-      opacity 160ms cubic-bezier(0.23, 1, 0.32, 1) var(--d);
+      opacity 160ms cubic-bezier(0.23, 1, 0.32, 1) var(--d),
+      color 160ms linear var(--d);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1237,8 +1242,8 @@ html[data-lite] [data-light-layer] {
 .fd-track {
   --fd-pivot: 50% calc(50% + 1600px);
   --fd-spoke: 25deg; /* far enough apart that neighbours rest off stage */
-  /* Fast, then a long soft stop that runs ~0.75deg past and settles back */
-  --fd-swing: cubic-bezier(0.25, 1.3, 0.5, 1);
+  /* Fast, then a long soft stop that runs a hair past and settles back */
+  --fd-swing: cubic-bezier(0.22, 1.12, 0.4, 1); /* ~0.3deg past, 1.3s (the demos' SLIDE_MS) */
   position: absolute;
   inset: 0;
   transform-origin: var(--fd-pivot);
@@ -1266,8 +1271,19 @@ html[data-lite] [data-light-layer] {
     transform var(--fd-glide, 1000ms) var(--ease-emphasized),
     filter var(--fd-glide, 1000ms) var(--ease-emphasized);
 }
-.fd-slot.is-next .fd-card { transform: rotateY(28deg) scale(0.85); filter: brightness(0.94); }
-.fd-slot.is-prev .fd-card { transform: rotateY(-28deg) scale(0.85); filter: brightness(0.94); }
+.fd-slot.is-next .fd-card { transform: rotateY(28deg) scale(0.85); filter: brightness(0.94) blur(0.6px); }
+.fd-slot.is-prev .fd-card { transform: rotateY(-28deg) scale(0.85); filter: brightness(0.94) blur(0.6px); }
+/* Lift and land: a window that becomes the active one swells a hair past full size (and its shadow deepens) just
+   before it settles, as if set down. Runs for the glide (0 when the loop resets, so nothing plays then). */
+.fd-slot.is-active .fd-card { animation: fd-land var(--fd-glide, 0ms) ease-in-out; }
+@keyframes fd-land {
+  82% { transform: rotateY(-1deg) scale(1.03); filter: brightness(1) drop-shadow(0 16px 18px rgb(20 40 70 / 0.22)); }
+}
+/* Trailing contents: the window's body arrives a beat behind its frame (14px right, 6px down) and catches up
+   0.3s after it lands; leaving, it trails the other way. */
+.fd-slot .at-main { translate: none; transition: translate calc(var(--fd-glide, 0ms) * 1.23) var(--ease-emphasized); }
+.fd-slot.is-next .at-main { translate: 14px 6px; }
+.fd-slot.is-prev .at-main { translate: -10px -3px; }
 .fd-slot .at-win {
   transition:
     width 380ms var(--ease-emphasized),
@@ -1501,7 +1517,6 @@ html[data-lite] [data-light-layer] {
 .at-option.is-hot { filter: brightness(0.95); }
 .at-option.is-down, .at-btn.is-down, .at-ctl.is-down { transform: scale(0.95); }
 
-@keyframes at-idle-5 { to { background-position: -320px 0; } }
 /* Break strips, played once (Void 7, Ginger 9, Tux 10 frames) */
 @keyframes at-strip-7 { to { background-position: -448px 0; } }
 @keyframes at-strip-9 { to { background-position: -576px 0; } }
@@ -1571,6 +1586,11 @@ html[data-lite] [data-light-layer] {
 
 /* Real paper: grain, the sticky strip's faint band at the top, light at the foot */
 .hiw-note { position: relative; flex: none; filter: drop-shadow(0 1px 1px rgb(20 20 20 / 0.08)) drop-shadow(0 9px 6px rgb(20 20 20 / 0.13)); }
+/* The background notes (How It Works wall and side notes; Coming Soon's side notes and the ones tucked behind its
+   three) sit a hair out of focus, 0.35px, so the step notes stand out. Same shadow as above, with the blur added. */
+.hiw-small .hiw-note, .hiw-sides .hiw-note, .cs-sides .hiw-note, .cs-tuck.hiw-note, .cs-tuck .hiw-note {
+  filter: drop-shadow(0 1px 1px rgb(20 20 20 / 0.08)) drop-shadow(0 9px 6px rgb(20 20 20 / 0.13)) blur(0.35px);
+}
 .hiw-paper {
   position: absolute; inset: 0; overflow: hidden;
   background:
@@ -1788,14 +1808,6 @@ html[data-lite] [data-light-layer] {
 @keyframes lp-land {
   28% { transform: scale(1.1, 0.86); }
 }
-/* Break time: a squash, a hop, a squash. */
-.lp-hop { animation: lp-hop 0.58s linear both; }
-@keyframes lp-hop {
-  14% { transform: scale(1.1, 0.86); }
-  41% { transform: translateY(-28%); }
-  69% { transform: translateY(0) scale(0.94, 1.1); }
-  80% { transform: scale(1.1, 0.86); }
-}
 /* The heart over a hopping cat: pops in, rides the hop, drifts up and fades. */
 .lp-heart { opacity: 0; transform-origin: 50% 100%; animation: lp-heart 0.95s linear both; }
 @keyframes lp-heart {
@@ -1853,5 +1865,26 @@ html[data-lite] [data-light-layer] {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(-90deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
 }
+
+/*
+  The header logo's wordmark (components/header.tsx): on hover each letter takes the colour of the same
+  letter of the footer's PAWSE (--pawse-1..5, lib/sky-phase.ts). No outline. Hover only; no motion.
+*/
+.pawse-letter {
+  transition: color 160ms linear, -webkit-text-stroke-color 160ms linear;
+  -webkit-text-stroke: 0.04em transparent;
+  paint-order: stroke fill;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pawse-logo:hover .pawse-letter:nth-child(1) { color: var(--pawse-1); }
+  .pawse-logo:hover .pawse-letter:nth-child(2) { color: var(--pawse-2); }
+  .pawse-logo:hover .pawse-letter:nth-child(3) { color: var(--pawse-3); }
+  .pawse-logo:hover .pawse-letter:nth-child(4) { color: var(--pawse-4); }
+  .pawse-logo:hover .pawse-letter:nth-child(5) { color: var(--pawse-5); }
+}
+
+/* The Focus and Break headings: two lines, or one where both fit (components/landing/feature-title-fit.tsx). */
+.ft-line { display: block; }
+html[data-titles-one-line] .ft-line { display: inline; }

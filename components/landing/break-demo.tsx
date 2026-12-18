@@ -5,7 +5,7 @@ import TimerWindow, { breakMs, type TimerCat } from "@/components/app-ui/timer-w
 
 /**
  * Break section media: the same timer window, wheel, cursor and pacing as
- * FocusDemo (1.1s fast-to-slow swings with depth and a settle, ~1s holds),
+ * FocusDemo (1.3s fast-to-slow swings with depth and a settle, ~1s holds),
  * looping (~12.7s). Each cat is clicked once and plays its break animation
  * (Tux grooms, Ginger does zoomies, Void does a shadow poof), then the next
  * window swings in.
@@ -30,8 +30,8 @@ const CATS: { id: TimerCat; start: number; fish: number }[] = [
     { id: "void", start: 14 * 60 + 5, fish: 4 },
 ];
 
-const LOOP_MS = 12_700;
-const SLIDE_MS = 1100;
+const LOOP_MS = 12_900;
+const SLIDE_MS = 1300;
 const STAGE_H = 480;
 
 type Cursor = { x: number; y: number; on: boolean; down: boolean; ms: number };
@@ -46,7 +46,7 @@ interface DemoState {
 
 const START: DemoState = {
     index: 0,
-    glide: SLIDE_MS,
+    glide: 0, // nothing plays on first paint; the first swing sets it
     playing: null,
     sec: 0,
     cursor: { x: 9999, y: 300, on: false, down: false, ms: 0 },

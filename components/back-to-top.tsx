@@ -9,7 +9,7 @@ export default function BackToTop() {
 
     useEffect(() => {
         const update = () => {
-            // On the homepage, not before How It Works: the hero offers Skip Intro there.
+            // On the homepage, not before How It Works: the hero scroll show is on screen until then.
             const next = document.getElementById("how-it-works");
             const pastHero = next ? next.getBoundingClientRect().top < 0 : true;
             setShown(pastHero && window.scrollY > window.innerHeight * 2);
