@@ -1501,7 +1501,6 @@ html[data-lite] [data-light-layer] {
 .at-option.is-hot { filter: brightness(0.95); }
 .at-option.is-down, .at-btn.is-down, .at-ctl.is-down { transform: scale(0.95); }
 
-@keyframes at-idle-5 { to { background-position: -320px 0; } }
 /* Break strips, played once (Void 7, Ginger 9, Tux 10 frames) */
 @keyframes at-strip-7 { to { background-position: -448px 0; } }
 @keyframes at-strip-9 { to { background-position: -576px 0; } }
@@ -1788,14 +1787,6 @@ html[data-lite] [data-light-layer] {
 @keyframes lp-land {
   28% { transform: scale(1.1, 0.86); }
 }
-/* Break time: a squash, a hop, a squash. */
-.lp-hop { animation: lp-hop 0.58s linear both; }
-@keyframes lp-hop {
-  14% { transform: scale(1.1, 0.86); }
-  41% { transform: translateY(-28%); }
-  69% { transform: translateY(0) scale(0.94, 1.1); }
-  80% { transform: scale(1.1, 0.86); }
-}
 /* The heart over a hopping cat: pops in, rides the hop, drifts up and fades. */
 .lp-heart { opacity: 0; transform-origin: 50% 100%; animation: lp-heart 0.95s linear both; }
 @keyframes lp-heart {
@@ -1853,5 +1844,5 @@ html[data-lite] [data-light-layer] {
 @keyframes lp-flip { from { transform: perspective(60cqw) rotateY(-90deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-hop, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
+  .lp-fling, .lp-catch, .lp-label-launch, .lp-confetti, .lp-land, .lp-heart, .lp-timer-out, .lp-page-in, .lp-tick, .lp-pages, .lp-flip, .lp-caret { animation: none; }
 }

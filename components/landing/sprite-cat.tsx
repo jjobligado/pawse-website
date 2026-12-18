@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type FrameStep, stripKeyframes } from "./cat-loops";
 
 /**
  * A pixel-art companion drawn from horizontal sprite sheets (see docs/design/SPRITES.md).
@@ -19,15 +20,11 @@ import { type CSSProperties, useCallback, useEffect, useRef, useState } from "re
  * box at whole multiples of the frame size (64 → 64 / 128 / 192px).
  */
 
+export type { FrameStep };
+
 export interface SpriteSheet {
     src: string;
     frames: number;
-}
-
-/** One step of a custom frame sequence: which frame, and for how long. */
-export interface FrameStep {
-    frame: number;
-    ms: number;
 }
 
 interface SpriteCatProps {
@@ -50,24 +47,6 @@ interface SpriteCatProps {
      * assistive tech) that only loops its idle animation. Defaults to true.
      */
     interactive?: boolean;
-}
-
-/**
- * Builds discrete keyframes for a frame sequence. `step-end` holds each
- * keyframe's frame until the next keyframe, so durations can differ per frame.
- */
-function sequenceKeyframes(name: string, frames: number, steps: readonly FrameStep[]) {
-    const total = steps.reduce((sum, s) => sum + s.ms, 0);
-    let elapsed = 0;
-    const rules = steps.map(({ frame, ms }) => {
-        const at = (elapsed / total) * 100;
-        elapsed += ms;
-        return `${at.toFixed(3)}% { transform: translateX(${(-(frame * 100) / frames).toFixed(4)}%); }`;
-    });
-    // End on the last frame so a one-shot animation (fill: forwards) holds it until React swaps back to idle.
-    const last = steps[steps.length - 1].frame;
-    rules.push(`100% { transform: translateX(${(-(last * 100) / frames).toFixed(4)}%); }`);
-    return { css: `@keyframes ${name} { ${rules.join(" ")} }`, durationMs: total };
 }
 
 function useReducedMotion() {
@@ -100,7 +79,7 @@ export default function SpriteCat({
     const idleName = `sprite${idle.src.replace(/\W+/g, "-")}-idle`;
     const actionName = `sprite${action.src.replace(/\W+/g, "-")}-action`;
 
-    const idleAnim = sequenceKeyframes(
+    const idleAnim = stripKeyframes(
         idleName,
         idle.frames,
         idleSequence ?? [
@@ -109,7 +88,7 @@ export default function SpriteCat({
         ],
     );
     // The action holds its last frame for one beat, then the idle loop takes over.
-    const actionAnim = sequenceKeyframes(
+    const actionAnim = stripKeyframes(
         actionName,
         action.frames,
         actionSequence ?? Array.from({ length: action.frames }, (_, i) => ({ frame: i, ms: frameMs })),

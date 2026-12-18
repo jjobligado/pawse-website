@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- app icons at their native pixel sizes, inside a scaled replica */
 
+import { BREAK_FRAME_MS, appLoop, sequenceKeyframes } from "@/components/landing/cat-loops";
+
 /**
  * The PAWSE timer window, rebuilt from the desktop app as a display (nothing
  * here is a control). Source of truth: the app's src/renderer/timer/timer.html
@@ -18,18 +20,15 @@ export type TimerMode = "default" | "cat" | "timer";
 /** Named parts the demo can point at (data-part) and highlight. */
 export type TimerPart = "resize" | "cat-only" | "timer-only" | "restore";
 
-// The idle strips (64px frames): Tux has 5 frames over 0.6s, Ginger and Void 5 over 0.75s (app timings)
-const IDLE: Record<TimerCat, { frames: 5; seconds: number }> = {
-    tux: { frames: 5, seconds: 0.6 },
-    ginger: { frames: 5, seconds: 0.75 },
-    void: { frames: 5, seconds: 0.75 },
-};
+// The idle strips (64px frames), 5 frames each. Break time in the app (timer.js startBreakIdleLoop): the cat rests on
+// its still for 2.5s, then the strip runs three times through (Tux 0.6s a loop, Ginger and Void 0.75s), and repeats.
+const IDLE_FRAMES = 5;
 
 // The break strips (64px frames), played once when the cat is clicked: Tux grooms,
 // Ginger does zoomies, Void gets petted (docs/design/SPRITES.md)
 const BREAK: Record<TimerCat, 7 | 9 | 10> = { tux: 10, ginger: 9, void: 7 };
 /** How long one break animation lasts. */
-export const BREAK_FRAME_MS = 130;
+export { BREAK_FRAME_MS };
 export const breakMs = (cat: TimerCat) => BREAK[cat] * BREAK_FRAME_MS;
 
 const FISH: Record<TimerCat, string> = {
@@ -77,7 +76,8 @@ export default function TimerWindow({
     playing?: boolean;
 }) {
     const state = (part: TimerPart) => `${hot === part ? " is-hot" : ""}${down === part ? " is-down" : ""}`;
-    const idle = IDLE[cat];
+    const idleName = `at-idle-${cat}`;
+    const idleAnim = sequenceKeyframes(idleName, appLoop(cat, "idle", IDLE_FRAMES), "background-position", (f) => `${-f * 64}px 0`);
 
     return (
         <div className={`at-win${mode === "cat" ? " is-cat" : mode === "timer" ? " is-timer" : ""}${hover ? " is-hover" : ""}`}>
@@ -106,6 +106,7 @@ export default function TimerWindow({
                     ))}
                 </div>
                 <div className="at-cat">
+                    <style>{idleAnim.css}</style>
                     <span
                         className="at-sprite"
                         style={
@@ -117,8 +118,8 @@ export default function TimerWindow({
                                   }
                                 : {
                                       backgroundImage: `url(/sprites/${cat}-body-idle-sheet.png)`,
-                                      backgroundSize: `${idle.frames * 64}px 64px`,
-                                      animation: animate ? `at-idle-${idle.frames} ${idle.seconds}s steps(${idle.frames}) infinite` : undefined,
+                                      backgroundSize: `${IDLE_FRAMES * 64}px 64px`,
+                                      animation: animate ? `${idleName} ${idleAnim.durationMs}ms step-end infinite` : undefined,
                                   }
                         }
                     />

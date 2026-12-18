@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TimerCat } from "@/components/app-ui/timer-window";
 import { reached, useShowTime } from "./laptop-show";
+import { BREAK_FRAME_MS, appLoop, breakSequence, stripKeyframes, type CatState } from "./cat-loops";
 
 /**
  * Void, Ginger and Tux flung out of Pawse's dock icon when it's clicked
@@ -38,27 +39,55 @@ import { reached, useShowTime } from "./laptop-show";
  * page is dragged, it can't be left behind over another section. The icon's hops and catches play on its wrapper
  * ([data-lp-dock-hop]), from here, so they always match the cats.
  *
- * With reduced motion they simply sit on their spots. Void and Tux do their focus
- * loop through the session, then idle once it's done; Ginger only ever idles
- * (sitting up, never napping). As the break starts each hops once, a heart over
- * its head. Both strips are kept mounted and only shown or hidden, so the switch
- * at the session's end never reloads an image.
+ * With reduced motion they simply sit on their spots. Their moves are the app's (cat-loops.ts): through the
+ * session Ginger sleeps, Void reads and Tux sips, each resting 2.5s then running its strip three times; once
+ * it's done they sit in their idle loop. As the break starts each plays its break strip once (the app's
+ * petting: zoomies, grooming, being petted), a heart over its head, then settles into idle. All the strips are
+ * kept mounted and only shown or hidden, so the switches never reload an image.
  *
  * Decorative: the laptop screen's label describes the scene.
  */
 
-/** A sprite strip of 64px frames filling its box, looping (held on its first frame when not playing). */
-function Strip({ src, frames, ms, play = true }: { src: string; frames: number; ms: number; play?: boolean }) {
+/**
+ * A strip of 64px frames filling its box, played the way the app plays its cats (cat-loops.ts): rests on its still
+ * for 2.5s, runs three times through, repeats. Held on its first frame when not playing. It restarts from the rest
+ * each time it is shown, so a cat coming back into view always starts calm.
+ */
+function LoopStrip({ cat, state, frames, play = true }: { cat: TimerCat; state: CatState; frames: number; play?: boolean }) {
+    const name = `lp-${cat}-${state}`;
+    const anim = stripKeyframes(name, frames, appLoop(cat, state, frames));
     return (
         <span className="absolute inset-0 overflow-hidden">
+            <style>{anim.css}</style>
             <img
-                src={src}
+                src={`/sprites/${cat}-body-${state}-sheet.png`}
                 alt=""
                 draggable={false}
                 className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
                 style={{
                     width: `${frames * 100}%`,
-                    animation: play ? `sprite-loop ${ms}ms steps(${frames}) infinite` : undefined,
+                    animation: play ? `${name} ${anim.durationMs}ms step-end infinite` : undefined,
+                }}
+            />
+        </span>
+    );
+}
+
+/** The break strip (Tux grooms, Ginger does zoomies, Void gets petted), once, 0.1s a frame, as the app's petting plays it. */
+function BreakStrip({ cat, frames, play }: { cat: TimerCat; frames: number; play: boolean }) {
+    const name = `lp-${cat}-break`;
+    const anim = stripKeyframes(name, frames, breakSequence(frames));
+    return (
+        <span className="absolute inset-0 overflow-hidden">
+            <style>{anim.css}</style>
+            <img
+                src={`/sprites/${cat}-body-break-sheet.png`}
+                alt=""
+                draggable={false}
+                className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
+                style={{
+                    width: `${frames * 100}%`,
+                    animation: play ? `${name} ${anim.durationMs}ms step-end 1 forwards` : undefined,
                 }}
             />
         </span>
@@ -113,10 +142,11 @@ type Spot = {
 
 type Cat = {
     cat: TimerCat;
-    /** Strips: [frames, ms] for focus (null: idles through the session too) and idle. */
-    focus: [number, number] | null;
-    idle: [number, number];
-    /** When it hops for the break, ms after the done beat. */
+    /** Strip frame counts: focus (null: idles through the session too), idle and break (the app's cats, cat-loops.ts). */
+    focus: number | null;
+    idle: number;
+    break: number;
+    /** When its break animation starts, ms after the done beat. */
     hop: number;
     spots: Spot[];
 };
@@ -129,22 +159,25 @@ const CATS: Cat[] = [
     {
         cat: "void",
         hop: 460,
-        focus: [5, 1500],
-        idle: [5, 750],
+        focus: 5,
+        idle: 5,
+        break: 7,
         spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
         hop: 220,
-        focus: null,
-        idle: [5, 750],
+        focus: 4,
+        idle: 5,
+        break: 9,
         spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
         hop: 340,
-        focus: [6, 1500],
-        idle: [5, 600],
+        focus: 6,
+        idle: 5,
+        break: 10,
         spots: [{ on: "deck", x: 50, y: 80, w: CAT_W, show: "block" }],
     },
 ];
@@ -201,6 +234,43 @@ function replay(el: HTMLElement | null | undefined, cls: string) {
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
+}
+
+/**
+ * One cat's body: its focus strip through the session (Ginger sleeps, Void reads, Tux sips), its idle strip once the
+ * session is done, and, as the break starts, its break strip once (the app's petting) before it settles into idle.
+ * All three are kept mounted and only shown or hidden, so the switches never reload an image.
+ */
+function CatBody({ c, done, play, settled }: { c: Cat; done: boolean; play: boolean; settled: boolean }) {
+    const [petting, setPetting] = useState(false);
+    useEffect(() => {
+        if (!done || settled) return;
+        const start = setTimeout(() => setPetting(true), c.hop);
+        const end = setTimeout(() => setPetting(false), c.hop + c.break * BREAK_FRAME_MS);
+        return () => {
+            clearTimeout(start);
+            clearTimeout(end);
+            setPetting(false);
+        };
+    }, [done, settled, c.hop, c.break]);
+
+    const focusing = !done && c.focus !== null;
+    const resting = !petting;
+    return (
+        <>
+            {c.focus !== null && (
+                <span className={focusing && resting ? "contents" : "hidden"}>
+                    <LoopStrip cat={c.cat} state="focus" frames={c.focus} play={play && focusing} />
+                </span>
+            )}
+            <span className={!focusing && resting ? "contents" : "hidden"}>
+                <LoopStrip cat={c.cat} state="idle" frames={c.idle} play={play && !focusing} />
+            </span>
+            <span className={petting ? "contents" : "hidden"}>
+                <BreakStrip cat={c.cat} frames={c.break} play={petting} />
+            </span>
+        </>
+    );
 }
 
 export default function LaptopPopouts() {
@@ -324,23 +394,6 @@ export default function LaptopPopouts() {
         return () => cancelAnimationFrame(raf);
     }, [targets, wantOut, settled]);
 
-    // Focus through the session, idle once it's done (and always for a cat without a focus strip).
-    const strip = (c: Cat) => {
-        const focusing = !done && c.focus !== null;
-        return (
-            <>
-                {c.focus && (
-                    <span className={focusing ? "contents" : "hidden"}>
-                        <Strip src={`/sprites/${c.cat}-body-focus-sheet.png`} frames={c.focus[0]} ms={c.focus[1]} play={play && focusing} />
-                    </span>
-                )}
-                <span className={focusing ? "hidden" : "contents"}>
-                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} play={play && !focusing} />
-                </span>
-            </>
-        );
-    };
-
     return (
         <div ref={rootRef} aria-hidden="true" className="hidden">
             {targets && (
@@ -399,8 +452,8 @@ export default function LaptopPopouts() {
                                                 }}
                                             >
                                                 <span data-squash className="absolute inset-0 origin-bottom">
-                                                    <span className={`absolute inset-0 origin-bottom ${done && !settled ? "lp-hop" : ""}`} style={{ animationDelay: `${c.hop}ms` }}>
-                                                        {strip(c)}
+                                                    <span className="absolute inset-0 origin-bottom">
+                                                        <CatBody c={c} done={done} play={play} settled={settled} />
                                                     </span>
                                                 </span>
                                                 {done && !settled && <Heart delay={c.hop + 140} />}
