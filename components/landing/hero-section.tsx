@@ -1239,7 +1239,7 @@ export default function HeroSection() {
             >
                 <DeskLightFilters />
                 {/* Desk top */}
-                <div data-pitch className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
+                <div data-pitch data-desk-top className="wood-h [--wood:#BE936B] absolute inset-x-0 bottom-0 h-[calc(var(--lw)*1.5)] origin-bottom [transform:rotateX(var(--pitch))] [transform-style:preserve-3d] rounded-t-[6px] shadow-[inset_0_2px_0_rgb(255_236_210/0.3)]">
                     <div className="absolute inset-0 rounded-t-[6px] bg-[linear-gradient(180deg,rgb(40_20_10/0.22)_0%,transparent_12%,rgb(255_236_210/0.2)_42%,transparent_78%,rgb(30_14_4/0.08)_100%)]" />
                     {/* Soft light bounced around the room, toward the back of the desk */}
                     <div className="absolute inset-0 rounded-t-[6px] bg-[radial-gradient(ellipse_60%_45%_at_50%_8%,rgb(var(--wall-light)/calc(var(--wall-a)*0.5)),rgb(var(--wall-light)/calc(var(--wall-a)*0.15))_55%,transparent_100%)]" />
@@ -1260,11 +1260,11 @@ export default function HeroSection() {
                   lighter at the top and darker toward the desk, under a lit rim.
                   One element, so the sides and rounded corners always join.
                 */}
-                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.95)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
+                <div data-desk-mat data-pitch className="felt absolute inset-x-0 bottom-0 h-[calc(var(--lw)*0.86)] [--thick:clamp(16px,2.8cqw,36px)] [--foot:calc(var(--lw)*0.2)] origin-bottom [transform:translateY(var(--mat-sink,0px))_rotateX(var(--pitch))_translateY(calc(var(--mat-back)*-1))] [transform-style:preserve-3d] rounded-[clamp(14px,3cqw,32px)] shadow-[inset_0_3px_0_rgb(255_255_255/0.7),inset_0_-5px_2px_-1px_rgb(255_255_255/0.95),0_calc(var(--thick)*0.125)_0_#C9D8E5,0_calc(var(--thick)*0.25)_0_#C0D0DF,0_calc(var(--thick)*0.375)_0_#B7C8D8,0_calc(var(--thick)*0.5)_0_#ADC0D1,0_calc(var(--thick)*0.625)_0_#A3B7C9,0_calc(var(--thick)*0.75)_0_#99AEC1,0_calc(var(--thick)*0.875)_0_#90A5B9,0_calc(var(--thick)*1)_0_#869BB0,0_calc(var(--thick)_+_3px)_0_#6F849A,0_calc(var(--thick)_+_10px)_18px_-2px_rgb(40_20_10/0.42)]">
                     {/* (preserve-3d: the cats sitting on the mat, laptop-popouts, stand up in its 3D space) */}
-                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.525 × --lw, less --mat-back, in front of the desk top's) */}
+                    {/* The same patch of light where it falls across the mat (the mat's back edge is 0.615 × --lw, less --mat-back, in front of the desk top's) */}
                     <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
-                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.525 + var(--mat-back))" surface="felt" />
+                        <WindowLight top="calc(var(--lp-top) - var(--lw) * 0.615 + var(--mat-back))" surface="felt" />
                     </div>
                     <div className="absolute inset-[clamp(6px,1.2cqw,16px)] rounded-[clamp(10px,2.2cqw,22px)] border-2 border-dashed border-[rgb(70_105_140/0.28)]" />
                     {/*
