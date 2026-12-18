@@ -72,7 +72,20 @@ The sprites come from `src/assets/sprites/` in the desktop app repo (`educ-jkesc
 | `{cat}-body-break-sheet.png` | `{x}_cat_break.png` |
 | `{cat}-head-peek-sheet.png` / `{cat}-head-peek-{n}.png` | `{x}_cat_main.png` / `{x}_cat_main_static{n}.png` |
 | `{cat}-portrait-idle-sheet.png` / `{cat}-portrait-idle.png` | `{x}_cat_tag.png` / `{x}_cat_tag_static.png` |
+| `{cat}-body-talk-sheet.png` (2 frames, mouth closed / open; not used on the site yet) | `{x}_cat_talk.png` |
+| `speech-bubble.png` (not used on the site yet) | `speech-bubble.png` |
 
 `*-mini-*` and `ginger-body-break.png` came from files the app has since removed, so they aren't refreshed. Frame counts are hard-coded in `components/landing/cats.ts`, `components/app-ui/timer-window.tsx`, `components/landing/laptop-popouts.tsx` and `app/about/page.tsx`.
 
-Last refreshed: Dec 1, 2026, from app commit `1719875` (Nov 29 team art: tighter shadows, new Ginger sleeping and Void petting).
+Last refreshed: Dec 18, 2026, from the app's `main` (`64e7c48`, Dec 6): every body, head and portrait sheet and still was already identical to the app's; added the talk sheets and speech bubble, the new dock button and the new app icon (no tomato).
+
+## How the app moves them
+
+From the app's `timer.css` and `timer.js`, coded in `components/landing/cat-loops.ts` and used by every cat on the site:
+
+- **Focus and break-idle**: the cat rests on its still for 2.5s, then its strip runs 3 times through (focus: Ginger 1.2s a loop, Void and Tux 1.0s; idle: Ginger and Void 0.75s, Tux 0.6s), then back to the still, repeating. The rest frame is frame 0 of the strip, except Ginger's focus still, which is her last (sleeping) frame.
+- **On the site** each cat rests a different beat (Void 2.5s, Ginger 3.3s, Tux 1.9s) and starts at a different point of its cycle, so they don't move in step.
+- **Petting (break strip)**: plays once, 0.1s a frame (Ginger 0.9s, Void 0.7s, Tux 1.0s), then the idle loop resumes.
+- **Talking**: a 2-frame mouth overlay on the idle still (not on the site).
+
+The flip strips (`{cat}-flip-sheet.png`, six frames, built from `cat-flip/`) are the website's own and have no app counterpart.

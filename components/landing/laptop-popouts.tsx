@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { TimerCat } from "@/components/app-ui/timer-window";
 import { reached, useShowTime } from "./laptop-show";
+import { BREAK_FRAME_MS, START_OFFSET_MS, appLoop, breakSequence, stripKeyframes, type CatState } from "./cat-loops";
 
 /**
  * Void, Ginger and Tux flung out of Pawse's dock icon when it's clicked
@@ -14,7 +15,8 @@ import { reached, useShowTime } from "./laptop-show";
  * Intro, the launch fling: the click sets off the icon's launch bounce, three
  * hops, and each hop flings a cat out at its peak (Void, then Ginger, then Tux).
  * Each leaves the icon tiny, arcs out through the screen's glass, growing as it
- * comes toward you, and lands on its spot with a squash.
+ * comes toward you, flipping as it goes (the cat-flip frames, one per sixth of the
+ * flight, played backwards on the way home), and lands on its spot with a squash.
  *
  * Outro, the same in reverse (the laptop lifts off the desk, or Replay): Tux,
  * then Ginger, then Void hop back along their arcs, shrinking into the icon,
@@ -37,31 +39,80 @@ import { reached, useShowTime } from "./laptop-show";
  * page is dragged, it can't be left behind over another section. The icon's hops and catches play on its wrapper
  * ([data-lp-dock-hop]), from here, so they always match the cats.
  *
- * With reduced motion they simply sit on their spots. Void and Tux do their focus
- * loop through the session, then idle once it's done; Ginger only ever idles
- * (sitting up, never napping). As the break starts each hops once, a heart over
- * its head. Both strips are kept mounted and only shown or hidden, so the switch
- * at the session's end never reloads an image.
+ * With reduced motion they simply sit on their spots. Their moves are the app's (cat-loops.ts): through the
+ * session Ginger sleeps, Void reads and Tux sips, each resting 2.5s then running its strip three times; once
+ * it's done they sit in their idle loop. As the break starts each plays its break strip once (the app's
+ * petting: Tux grooms, Void gets petted; Ginger has none, she just keeps idling), a heart over its head, then
+ * settles into idle. All the strips are
+ * kept mounted and only shown or hidden, so the switches never reload an image.
  *
  * Decorative: the laptop screen's label describes the scene.
  */
 
-/** A sprite strip of 64px frames filling its box, looping (held on its first frame when not playing). */
-function Strip({ src, frames, ms, play = true }: { src: string; frames: number; ms: number; play?: boolean }) {
+/**
+ * A strip of 64px frames filling its box, played the way the app plays its cats (cat-loops.ts): rests on its still
+ * for 2.5s, runs three times through, repeats. Held on its first frame when not playing. It restarts from the rest
+ * each time it is shown, so a cat coming back into view always starts calm.
+ */
+function LoopStrip({ cat, state, frames, play = true }: { cat: TimerCat; state: CatState; frames: number; play?: boolean }) {
+    const name = `lp-${cat}-${state}`;
+    const anim = stripKeyframes(name, frames, appLoop(cat, state, frames));
     return (
         <span className="absolute inset-0 overflow-hidden">
+            <style>{anim.css}</style>
             <img
-                src={src}
+                src={`/sprites/${cat}-body-${state}-sheet.png`}
                 alt=""
                 draggable={false}
                 className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
                 style={{
                     width: `${frames * 100}%`,
-                    animation: play ? `sprite-loop ${ms}ms steps(${frames}) infinite` : undefined,
+                    animation: play ? `${name} ${anim.durationMs}ms step-end -${START_OFFSET_MS[cat]}ms infinite` : undefined,
                 }}
             />
         </span>
     );
+}
+
+/** The break strip (Tux grooms, Ginger does zoomies, Void gets petted), once, 0.1s a frame, as the app's petting plays it. */
+function BreakStrip({ cat, frames, play }: { cat: TimerCat; frames: number; play: boolean }) {
+    const name = `lp-${cat}-break`;
+    const anim = stripKeyframes(name, frames, breakSequence(frames));
+    return (
+        <span className="absolute inset-0 overflow-hidden">
+            <style>{anim.css}</style>
+            <img
+                src={`/sprites/${cat}-body-break-sheet.png`}
+                alt=""
+                draggable={false}
+                className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
+                style={{
+                    width: `${frames * 100}%`,
+                    animation: play ? `${name} ${anim.durationMs}ms step-end 1 forwards` : undefined,
+                }}
+            />
+        </span>
+    );
+}
+
+/** The flip strip's frames (public/sprites/*-flip-sheet.png, built from cat-flip/): crouch, leap, tumble, belly-up. */
+const FLIP_FRAMES = 6;
+
+/** Shows frame `k` of a cat's flip strip on its flying copy (no timers: the flight's progress picks it). */
+function setFlip(el: HTMLElement, k: number) {
+    const img = el.querySelector<HTMLElement>("[data-flip]");
+    if (img) img.style.transform = `translateX(${(-k * 100) / FLIP_FRAMES}%)`;
+}
+
+/**
+ * Which flip frame at `u` of the flight: a short crouch and leap, then the three tumble
+ * frames across over half the flight, then the belly-up landing pose held to the end.
+ */
+function flipFrame(u: number) {
+    if (u < 0.08) return 0;
+    if (u < 0.22) return 1;
+    if (u < 0.8) return 2 + Math.min(2, Math.floor(((u - 0.22) / 0.58) * 3));
+    return 5;
 }
 
 /** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
@@ -92,38 +143,46 @@ type Spot = {
 
 type Cat = {
     cat: TimerCat;
-    /** Strips: [frames, ms] for focus (null: idles through the session too) and idle. */
-    focus: [number, number] | null;
-    idle: [number, number];
-    /** When it hops for the break, ms after the done beat. */
+    /** Strip frame counts: focus (null: idles through the session too), idle and break (the app's cats, cat-loops.ts). */
+    focus: number | null;
+    /** How much bigger her focus strip is drawn (Ginger's curled-up sleeping pose is small in its frame). */
+    focusScale?: number;
+    idle: number;
+    /** null: no break strip (Ginger's zoomies are left out; she just goes on idling). */
+    break: number | null;
+    /** When its break animation starts, ms after the done beat. */
     hop: number;
     spots: Spot[];
 };
 
 /** Every cat's width, in laptop widths: the same for all three, so they scale together with the laptop at every size. */
-const CAT_W = 0.15;
+const CAT_W = 0.19;
 
 /** In fling order (the outro runs it backwards). */
 const CATS: Cat[] = [
     {
         cat: "void",
         hop: 460,
-        focus: [5, 1500],
-        idle: [5, 750],
-        spots: [{ on: "deck", x: 85, y: 80, w: CAT_W, show: "block" }],
+        focus: 5,
+        idle: 5,
+        break: 7,
+        spots: [{ on: "deck", x: 81, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "ginger",
         hop: 220,
-        focus: null,
-        idle: [5, 750],
-        spots: [{ on: "deck", x: 15, y: 80, w: CAT_W, show: "block" }],
+        focus: 4,
+        focusScale: 1.2,
+        idle: 5,
+        break: null,
+        spots: [{ on: "deck", x: 19, y: 80, w: CAT_W, show: "block" }],
     },
     {
         cat: "tux",
         hop: 340,
-        focus: [6, 1500],
-        idle: [5, 600],
+        focus: 6,
+        idle: 5,
+        break: 10,
         spots: [{ on: "deck", x: 50, y: 80, w: CAT_W, show: "block" }],
     },
 ];
@@ -133,7 +192,7 @@ const CATS: Cat[] = [
  * 78%: a cat leaves at each peak (ms after the click).
  */
 const FLING_AT = [260, 650, 1010];
-const FLY_MS = 900;
+const FLY_MS = 1100;
 /** The outro: a cat leaves every HOME_GAP ms, each taking HOME_MS to reach the icon. */
 const HOME_GAP = 220;
 const HOME_MS = 600;
@@ -161,7 +220,7 @@ const iconBox = (el: Element | null | undefined): Box | null => {
  * The boxes are on-screen; the copy is positioned inside `stage`, so they are taken relative to it.
  */
 function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, size: number, arc: number) {
-    const w = from.w + (to.w - from.w) * size;
+    const w = (from.w + (to.w - from.w) * size) * (1 + AIR_BOOST * Math.sin(Math.PI * u));
     const x = from.x + (to.x - from.x) * easeInOut(u);
     const y = from.y + (to.y - from.y) * u - arc;
     const o = stage.getBoundingClientRect();
@@ -170,7 +229,9 @@ function place(el: HTMLElement, stage: Element, from: Box, to: Box, u: number, s
 }
 
 /** The launch fling's arc: its height in laptop widths, a little lower on the way down. */
-const FLING_ARC = 300 / 760;
+const FLING_ARC = 180 / 760;
+/** In the air a cat is drawn up to this much bigger (peaking mid-flight), back to its size on landing. */
+const AIR_BOOST = 0.3;
 
 /** Restarts a one-off CSS animation on an element. */
 function replay(el: HTMLElement | null | undefined, cls: string) {
@@ -178,6 +239,48 @@ function replay(el: HTMLElement | null | undefined, cls: string) {
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
+}
+
+/**
+ * One cat's body: its focus strip through the session (Ginger sleeps, Void reads, Tux sips), its idle strip once the
+ * session is done, and, as the break starts, its break strip once (the app's petting) before it settles into idle.
+ * All three are kept mounted and only shown or hidden, so the switches never reload an image.
+ */
+function CatBody({ c, done, play, settled }: { c: Cat; done: boolean; play: boolean; settled: boolean }) {
+    const [petting, setPetting] = useState(false);
+    useEffect(() => {
+        if (!done || settled || c.break === null) return;
+        const start = setTimeout(() => setPetting(true), c.hop);
+        const end = setTimeout(() => setPetting(false), c.hop + c.break * BREAK_FRAME_MS);
+        return () => {
+            clearTimeout(start);
+            clearTimeout(end);
+            setPetting(false);
+        };
+    }, [done, settled, c.hop, c.break]);
+
+    const focusing = !done && c.focus !== null;
+    const resting = !petting;
+    return (
+        <>
+            {c.focus !== null && (
+                <span
+                    className={focusing && resting ? "absolute inset-0 origin-bottom" : "hidden"}
+                    style={c.focusScale ? { transform: `scale(${c.focusScale})` } : undefined}
+                >
+                    <LoopStrip cat={c.cat} state="focus" frames={c.focus} play={play && focusing} />
+                </span>
+            )}
+            <span className={!focusing && resting ? "contents" : "hidden"}>
+                <LoopStrip cat={c.cat} state="idle" frames={c.idle} play={play && !focusing} />
+            </span>
+            {c.break !== null && (
+                <span className={petting ? "contents" : "hidden"}>
+                    <BreakStrip cat={c.cat} frames={c.break} play={petting} />
+                </span>
+            )}
+        </>
+    );
 }
 
 export default function LaptopPopouts() {
@@ -259,7 +362,9 @@ export default function LaptopPopouts() {
                     fly(i, true);
                     // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
                     // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
-                    place(f, stage, from, to, u, easeOut(u), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
+                    setFlip(f, flipFrame(u));
+                    // Grows fast off the glass, so the tumble is seen big.
+                    place(f, stage, from, to, u, easeOut(clamp01(u * 1.5)), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
                 });
                 if (landed.some((l) => !l)) raf = requestAnimationFrame(frame);
             };
@@ -288,6 +393,8 @@ export default function LaptopPopouts() {
                     }
                     if (!f || !from || !to) return;
                     fly(i, true);
+                    setFlip(f, flipFrame(1 - u));
+                    f.style.opacity = "1";
                     place(f, stage, from, to, u, easeIn(u), 0.5 * Math.max(from.w, to.w) * 4 * u * (1 - u));
                 });
                 if (home.size < order.length) raf = requestAnimationFrame(frame);
@@ -296,23 +403,6 @@ export default function LaptopPopouts() {
         }
         return () => cancelAnimationFrame(raf);
     }, [targets, wantOut, settled]);
-
-    // Focus through the session, idle once it's done (and always for a cat without a focus strip).
-    const strip = (c: Cat) => {
-        const focusing = !done && c.focus !== null;
-        return (
-            <>
-                {c.focus && (
-                    <span className={focusing ? "contents" : "hidden"}>
-                        <Strip src={`/sprites/${c.cat}-body-focus-sheet.png`} frames={c.focus[0]} ms={c.focus[1]} play={play && focusing} />
-                    </span>
-                )}
-                <span className={focusing ? "hidden" : "contents"}>
-                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} play={play && !focusing} />
-                </span>
-            </>
-        );
-    };
 
     return (
         <div ref={rootRef} aria-hidden="true" className="hidden">
@@ -330,7 +420,17 @@ export default function LaptopPopouts() {
                                     className="absolute left-0 top-0 z-[45] aspect-square origin-bottom will-change-transform"
                                     style={{ visibility: "hidden" }}
                                 >
-                                    <Strip src={`/sprites/${c.cat}-body-idle-sheet.png`} frames={c.idle[0]} ms={c.idle[1]} />
+                                    {/* The flip: one frame per sixth of the flight (setFlip) */}
+                                    <span className="absolute inset-0 overflow-hidden">
+                                        <img
+                                            data-flip
+                                            src={`/sprites/${c.cat}-flip-sheet.png`}
+                                            alt=""
+                                            draggable={false}
+                                            className="absolute left-0 top-0 h-full max-w-none [image-rendering:pixelated]"
+                                            style={{ width: `${FLIP_FRAMES * 100}%` }}
+                                        />
+                                    </span>
                                 </div>
                             ))}
                         </div>,
@@ -362,8 +462,8 @@ export default function LaptopPopouts() {
                                                 }}
                                             >
                                                 <span data-squash className="absolute inset-0 origin-bottom">
-                                                    <span className={`absolute inset-0 origin-bottom ${done && !settled ? "lp-hop" : ""}`} style={{ animationDelay: `${c.hop}ms` }}>
-                                                        {strip(c)}
+                                                    <span className="absolute inset-0 origin-bottom">
+                                                        <CatBody c={c} done={done} play={play} settled={settled} />
                                                     </span>
                                                 </span>
                                                 {done && !settled && <Heart delay={c.hop + 140} />}
