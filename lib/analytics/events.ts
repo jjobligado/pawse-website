@@ -4,7 +4,6 @@ export const EVENTS = {
     section_view: ["section"],
     nav_click: ["label", "area"],
     faq_open: ["question"],
-    skip_intro: [],
     motion_toggle: ["to"],
     download_click: ["build", "placement"],
     other_platforms_open: [],
