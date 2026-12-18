@@ -61,9 +61,15 @@ const KEYS = (() => {
 
 function DeckKeys() {
     return (
-        <svg viewBox={`0 0 ${KEYS.w} ${KEYS.h.toFixed(1)}`} className="absolute left-[10%] top-[6%] w-[80%] overflow-visible" aria-hidden="true">
-            <rect width={KEYS.w} height={KEYS.h} rx={7} fill="rgb(110 90 70/0.13)" />
-            <g fill="#EDE6DB" stroke="rgb(110 90 70/0.12)" strokeWidth={0.4}>
+        <svg viewBox={`0 0 ${KEYS.w} ${KEYS.h.toFixed(1)}`} className="absolute left-[6%] top-[5%] w-[88%] overflow-visible" aria-hidden="true">
+            {/* A darker well, so the keys stand out of it; each key has a shade under its lower edge and a firm outline */}
+            <rect width={KEYS.w} height={KEYS.h} rx={7} fill="rgb(70 54 40/0.42)" />
+            <g fill="rgb(60 46 34/0.55)">
+                {KEYS.caps.map((c, i) => (
+                    <rect key={i} x={c.x.toFixed(1)} y={(c.y + 1.1).toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
+                ))}
+            </g>
+            <g fill="#F6F2EA" stroke="rgb(90 72 55/0.55)" strokeWidth={0.7}>
                 {KEYS.caps.map((c, i) => (
                     <rect key={i} x={c.x.toFixed(1)} y={c.y.toFixed(1)} width={c.w.toFixed(1)} height={c.h.toFixed(1)} rx={c.r} />
                 ))}
