@@ -1576,9 +1576,9 @@ html[data-lite] [data-light-layer] {
 /* Real paper: grain, the sticky strip's faint band at the top, light at the foot */
 .hiw-note { position: relative; flex: none; filter: drop-shadow(0 1px 1px rgb(20 20 20 / 0.08)) drop-shadow(0 9px 6px rgb(20 20 20 / 0.13)); }
 /* The background notes (How It Works wall and side notes; Coming Soon's side notes and the ones tucked behind its
-   three) sit a hair out of focus, 0.5px, so the step notes stand out. Same shadow as above, with the blur added. */
+   three) sit a hair out of focus, 0.35px, so the step notes stand out. Same shadow as above, with the blur added. */
 .hiw-small .hiw-note, .hiw-sides .hiw-note, .cs-sides .hiw-note, .cs-tuck.hiw-note, .cs-tuck .hiw-note {
-  filter: drop-shadow(0 1px 1px rgb(20 20 20 / 0.08)) drop-shadow(0 9px 6px rgb(20 20 20 / 0.13)) blur(0.5px);
+  filter: drop-shadow(0 1px 1px rgb(20 20 20 / 0.08)) drop-shadow(0 9px 6px rgb(20 20 20 / 0.13)) blur(0.35px);
 }
 .hiw-paper {
   position: absolute; inset: 0; overflow: hidden;
