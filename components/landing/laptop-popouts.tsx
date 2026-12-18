@@ -42,7 +42,8 @@ import { BREAK_FRAME_MS, START_OFFSET_MS, appLoop, breakSequence, stripKeyframes
  * With reduced motion they simply sit on their spots. Their moves are the app's (cat-loops.ts): through the
  * session Ginger sleeps, Void reads and Tux sips, each resting 2.5s then running its strip three times; once
  * it's done they sit in their idle loop. As the break starts each plays its break strip once (the app's
- * petting: zoomies, grooming, being petted), a heart over its head, then settles into idle. All the strips are
+ * petting: Tux grooms, Void gets petted; Ginger has none, she just keeps idling), a heart over its head, then
+ * settles into idle. All the strips are
  * kept mounted and only shown or hidden, so the switches never reload an image.
  *
  * Decorative: the laptop screen's label describes the scene.
@@ -145,7 +146,8 @@ type Cat = {
     /** Strip frame counts: focus (null: idles through the session too), idle and break (the app's cats, cat-loops.ts). */
     focus: number | null;
     idle: number;
-    break: number;
+    /** null: no break strip (Ginger's zoomies are left out; she just goes on idling). */
+    break: number | null;
     /** When its break animation starts, ms after the done beat. */
     hop: number;
     spots: Spot[];
@@ -169,7 +171,7 @@ const CATS: Cat[] = [
         hop: 220,
         focus: 4,
         idle: 5,
-        break: 9,
+        break: null,
         spots: [{ on: "deck", x: 19, y: 80, w: CAT_W, show: "block" }],
     },
     {
@@ -244,7 +246,7 @@ function replay(el: HTMLElement | null | undefined, cls: string) {
 function CatBody({ c, done, play, settled }: { c: Cat; done: boolean; play: boolean; settled: boolean }) {
     const [petting, setPetting] = useState(false);
     useEffect(() => {
-        if (!done || settled) return;
+        if (!done || settled || c.break === null) return;
         const start = setTimeout(() => setPetting(true), c.hop);
         const end = setTimeout(() => setPetting(false), c.hop + c.break * BREAK_FRAME_MS);
         return () => {
@@ -266,9 +268,11 @@ function CatBody({ c, done, play, settled }: { c: Cat; done: boolean; play: bool
             <span className={!focusing && resting ? "contents" : "hidden"}>
                 <LoopStrip cat={c.cat} state="idle" frames={c.idle} play={play && !focusing} />
             </span>
-            <span className={petting ? "contents" : "hidden"}>
-                <BreakStrip cat={c.cat} frames={c.break} play={petting} />
-            </span>
+            {c.break !== null && (
+                <span className={petting ? "contents" : "hidden"}>
+                    <BreakStrip cat={c.cat} frames={c.break} play={petting} />
+                </span>
+            )}
         </>
     );
 }
