@@ -720,7 +720,10 @@ export default function HeroSection() {
             const grownTop = shift - laptopHeight * (zoom - 1);
             const grownBottom = shift + (edgeBelow - shift) * zoom - edgeBelow;
             // (While landing, it eases in with the laptop, so the first screen is untouched.)
-            const centre = (-(grownTop + grownBottom) / 2) * (lean > 0 ? 1 : eased);
+            const centreAt = (z: number, sh: number) => -(sh - laptopHeight * (z - 1) + sh + (edgeBelow - sh) * z - edgeBelow) / 2;
+            // The laptop stays where it landed while the camera leans: only the desk's perspective changes (the
+            // desk takes up the hinge's shift instead, below), so the centring is held at its touch-down value.
+            const centre = lean > 0 ? centreAt(baseZoom, 0) : (-(grownTop + grownBottom) / 2) * eased;
             // The rest: the desk rises and slows into the standing laptop; the two hold
             // still together through the lean (moving with the scroll), then ease back
             // into it. Rates match at every joint, so there is no jolt. The space they
@@ -735,7 +738,7 @@ export default function HeroSection() {
             const held = land > 0 && !reduceMotion ? Math.min(Math.max(raw - start - land / 2, 0), 2 * land + leanPin) : 0;
             const drag = hold - held;
             const sc = 1 - eased * LAND_SHRINK;
-            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + shift + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
+            laptop.style.transform = `translate3d(0, ${(lowered + drag + press + centre).toFixed(2)}px, 0) perspective(var(--cam)) rotateX(${approach.toFixed(2)}deg) scale(${(sc * laptopZoom).toFixed(4)})`;
             deckCamera?.style.setProperty("--deck-pitch", `${(pitch + approach).toFixed(2)}deg`);
             // The deck recedes toward the desk's vanishing point, as seen from the landed
             // hinge. It travels with the laptop (rather than staying on the desk), so the
@@ -745,7 +748,7 @@ export default function HeroSection() {
             if (desk) {
                 // Leaning in, the desk grows about where the laptop rests on it, so the two stay together.
                 desk.style.transformOrigin = `50% ${(deskAnchor + shift).toFixed(1)}px`;
-                desk.style.transform = `translate3d(0, ${(drag + centre).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
+                desk.style.transform = `translate3d(0, ${(drag + centre - shift).toFixed(2)}px, 0)${zoom !== 1 ? ` scale(${zoom.toFixed(4)})` : ""}`;
             }
 
             // The window is farther away, so it trails the lowering a little.
