@@ -61,17 +61,17 @@ export default function DeskItems() {
             {mat &&
                 createPortal(
                     <div className="pointer-events-none select-none [container-type:inline-size] absolute inset-0 [transform-style:preserve-3d]">
-                        {/* Left of the laptop: four sticky notes round the notepad, as on the pubmat */}
-                        <Sticky place={{ x: 3, y: 36, w: 0.125, rot: 7 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
-                        <Sticky place={{ x: 11, y: 46, w: 0.13, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} size={0.85} />
-                        <Sticky place={{ x: -5, y: 52, w: 0.14, rot: -8 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
-                        <Sticky place={{ x: 14, y: 95, w: 0.15, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} size={0.85} />
+                        {/* Left side: sticky notes on the wood and the mat's corner, one hanging over the desk's front edge (as the pubmat lets things run off its frame); the notepad and pen lie on the empty mat in front of the laptop */}
+                        <Sticky place={{ x: -5, y: 40, w: 0.125, rot: 8 }} paper="#E4D8FB" text={"nice!\ngoing\ngreat"} />
+                        <Sticky place={{ x: 4, y: 66, w: 0.13, rot: -4 }} paper="#FFEFA1" text={"sounds\ncoat swap\nnew coats"} size={0.85} />
+                        <Sticky place={{ x: -7, y: 62, w: 0.14, rot: -9 }} paper="#FFE0CC" text={"vet visit\nTue 3pm"} />
+                        <Sticky place={{ x: 9, y: 101, w: 0.15, rot: -5 }} paper="#CDEFD6" text={"to do:\ntest Pawse\nreview notes"} size={0.85} />
 
                         {/* The spiral notepad: ruled page, a blue cover strip with rings, the paw stamp, a few lines in pen */}
                         <div
                             className="absolute aspect-[226/305] rounded-[0.6cqw]"
                             style={{
-                                ...flat({ x: 3, y: 76, w: 0.29, rot: -4 }, 2),
+                                ...flat({ x: 24, y: 91, w: 0.27, rot: -5 }, 2),
                                 backgroundColor: "#fbf8f0",
                                 backgroundImage: "repeating-linear-gradient(transparent 0 2.2cqw, #bcd3ec 2.2cqw 2.4cqw)",
                                 boxShadow: SOFT,
@@ -97,14 +97,14 @@ export default function DeskItems() {
                         {/* The blue pen, lying on the mat between the notepad and the laptop */}
                         <div
                             className="absolute h-[calc(var(--lw)*0.022)] rounded-full bg-[linear-gradient(180deg,#14517f,#2f97dc_22%,#b9e4ff_42%,#46acea_60%,#1d70ab_84%,#135079)]"
-                            style={{ ...flat({ x: 13.6, y: 80, w: 0.27, rot: 82 }, 3), boxShadow: SOFT }}
+                            style={{ ...flat({ x: 38, y: 90, w: 0.25, rot: 78 }, 3), boxShadow: SOFT }}
                         >
                             <span className="absolute right-0 top-0 h-full w-[13%] rounded-r-full bg-[linear-gradient(180deg,#6d747e,#fff_34%,#b9c0ca_60%,#555b65)]" />
                             <span className="absolute left-[34%] top-0 h-full w-[2.5%] bg-[linear-gradient(180deg,#6d747e,#fff_34%,#b9c0ca_60%,#555b65)]" />
                         </div>
 
                         {/* Right of the laptop: one more note, and the pomodoro timer */}
-                        <Sticky place={{ x: 98, y: 72, w: 0.14, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
+                        <Sticky place={{ x: 105, y: 80, w: 0.14, rot: 7 }} paper="#FFEFA1" text={"4 days\nuntil\nfinals"} />
                         {/* Its contact shadow lies on the mat; the timer itself stands up out of the mat's tilt, like the cats */}
                         <span
                             className="absolute block rounded-[50%] bg-[rgb(40_20_10/0.5)] blur-[0.35cqw]"
