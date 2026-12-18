@@ -87,8 +87,11 @@ function flipFrame(u: number) {
 
 /** A gentle turn through the tumble, on top of the frames, so the cat spins on between them. */
 function setSpin(el: HTMLElement, u: number) {
+    // On the sprite's own box, not the flying wrapper: `rotate` there would also swing its positioning translate round.
+    const box = el.querySelector<HTMLElement>("[data-flip]")?.parentElement;
+    if (!box) return;
     const v = clamp01((u - 0.15) / 0.7);
-    el.style.rotate = `${(-14 * Math.sin(Math.PI * v)).toFixed(1)}deg`;
+    box.style.rotate = `${(-14 * Math.sin(Math.PI * v)).toFixed(1)}deg`;
 }
 
 /** A pixel heart with a one-pixel dark outline (9 x 8 cells). */
@@ -374,7 +377,7 @@ export default function LaptopPopouts() {
                                     style={{ visibility: "hidden" }}
                                 >
                                     {/* The flip: one frame per sixth of the flight (setFlip) */}
-                                    <span className="absolute inset-0 overflow-hidden">
+                                    <span className="absolute inset-0 origin-bottom overflow-hidden">
                                         <img
                                             data-flip
                                             src={`/sprites/${c.cat}-flip-sheet.png`}
