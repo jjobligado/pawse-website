@@ -262,7 +262,6 @@ export default function LaptopPopouts() {
             hop.classList.remove("lp-catch");
             replay(hop, "lp-fling");
             const landed = [...out];
-            const handed = [...out];
             const frame = () => {
                 const t = performance.now() - t0;
                 CATS.forEach((_, i) => {
@@ -284,13 +283,6 @@ export default function LaptopPopouts() {
                     // Toward you: it grows fast as it leaves the glass, then settles onto its spot.
                     // (to.w is CAT_W of the laptop's width, as drawn on the deck.)
                     setFlip(f, flipFrame(u));
-                    // Over the last 8% it hands over to the upright cat on its spot, which fades in.
-                    f.style.opacity = u > 0.92 ? String((1 - u) / 0.08) : "1";
-                    if (u > 0.92 && !handed[i]) {
-                        handed[i] = true;
-                        showSpot(i, true);
-                        spotEls(i).forEach((sp) => replay(sp.querySelector<HTMLElement>("[data-card]"), "lp-card-in"));
-                    }
                     // Grows fast off the glass, so the tumble is seen big.
                     place(f, stage, from, to, u, easeOut(clamp01(u * 1.5)), (to.w / CAT_W) * FLING_ARC * Math.sin(Math.PI * u) * (1 - 0.35 * u));
                 });
