@@ -113,7 +113,7 @@ export default function Header() {
             <div className="w-full h-full flex py-2 relative px-4 min-[360px]:px-6 sm:px-12 md:px-14 lg:px-20 max-w-chrome mx-auto justify-between items-center">
                 {/* Brand / Logo */}
                 {/* Cat + wordmark are one unit: they lift 2px together on hover; pressing settles them and dims the pair */}
-                <HomeLink className="flex items-center gap-2 sm:gap-2.5 shrink-0 rounded transition-[translate,opacity] duration-(--duration-short) ease-out motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4">
+                <HomeLink className="pawse-logo flex items-center gap-2 sm:gap-2.5 shrink-0 rounded transition-[translate,opacity] duration-(--duration-short) ease-out motion-safe:hover:-translate-y-0.5 active:translate-y-0 active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-4">
                     <Image
                         src="/images/logo-mark.png"
                         alt=""
@@ -122,10 +122,14 @@ export default function Header() {
                         className="h-[20px] sm:h-[25px] w-auto object-contain [image-rendering:pixelated]"
                         priority
                     />
-                    <span className="font-pixel text-xl min-[360px]:text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
-                        PAWSE
+                    <span aria-hidden="true" className="font-pixel text-xl min-[360px]:text-2xl sm:text-3xl font-bold text-ink leading-none flex items-center">
+                        {[..."PAWSE"].map((ch, i) => (
+                            <span key={i} className="pawse-letter">
+                                {ch}
+                            </span>
+                        ))}
                     </span>
-                    <span className="sr-only"> home</span>
+                    <span className="sr-only">PAWSE home</span>
                 </HomeLink>
 
                 {/* Nav Links (Visible on laptops & desktops where space permits) */}

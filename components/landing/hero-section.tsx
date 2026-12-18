@@ -307,7 +307,7 @@ const CAST_SHADOW =
 function TableBase() {
     return (
         <div className="absolute inset-x-0 top-[calc(100%_+_clamp(10px,1.7cqw,24px))] h-0 [container-type:inline-size]">
-            <div className="absolute inset-x-0 top-0 h-[15cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
+            <div data-desk-legs className="absolute inset-x-0 top-0 h-[15cqw] [mask-image:linear-gradient(180deg,#000_55%,transparent)]">
                 {/* Back legs first, a little darker, then the front pair */}
                 {([["back", "left", "15.8cqw"], ["back", "right", "15.8cqw"], ["front", "left", "3.1cqw"], ["front", "right", "3.1cqw"]] as const).map(([row, side, inset]) => (
                     <div
@@ -896,8 +896,12 @@ export default function HeroSection() {
         }
     };
 
+    // The gap under the desk follows the one between every pair of sections: the hero's bottom padding (--sp, the
+    // same as SECTION_SPACING in section.tsx) plus the next section's top padding. The desk's legs hang about
+    // --desk-overhang (measured: 64-104px from 500 to 1400px wide; 5vw + 50px fits within ~15px) below where the
+    // hero's content ends, so that is added on top, keeping the visible gap equal to a section's at every width.
     return (
-        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full pb-40 sm:pb-24 md:pb-48 lg:pb-56 flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
+        <section ref={sectionRef} id="hero" className="@container [--hero-done:var(--hero-done-sky)] relative w-full [--sp:4rem] md:[--sp:6rem] lg:[--sp:7rem] [--desk-overhang:calc(5vw_+_50px)] pb-[calc(var(--sp)_+_var(--desk-overhang))] flex flex-col items-center bg-white overflow-x-clip [--wm:clamp(16px,calc(9cqw_-_24px),220px)] [--ww:min(1120px,calc(100cqw_-_2*var(--wm)))] [--wt:clamp(10px,1.6cqw,24px)] [--so:clamp(8px,2cqw,32px)] [--lw:calc(var(--ww)*0.8)] lg:[--lw:min(900px,calc(var(--ww)_-_2*clamp(130px,14cqw,200px)))] [--ov:0.22] sm:[--ov:0.17] lg:[--ov:0.29] lg:short:[--ov:0.18] [--sill:22px] sm:[--sill:28px] lg:[--sill:36px] xl:[--sill:42px] [--wb:calc(var(--lw)*0.28_-_var(--lw)*var(--ov))] lg:[--wb:calc(var(--wt)/2)] [--land:0px] animated:sm:[--land:140px] animated:lg:[--land:220px] animated:xl:[--land:260px] animated:lg:short:[--land:180px] [--land-min:0.75] sm:[--land-min:0.45] [--cam:calc(var(--lw)*2.4)] [--pitch-from:76] [--pitch-to:68] [--pitch:68deg] [--pitch-end:77]">
             {/*
               The window hangs on the white wall (the page): a walnut French casement with
               wall space either side, a sill that sticks out past it, and the laptop in

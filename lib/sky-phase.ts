@@ -236,6 +236,19 @@ const FISH_EYE: Record<SkyPhase, string> = {
 };
 
 /**
+ * The PAWSE letters' colours per time of day, [face, shade] for P, A, W, S, E: the footer wordmark's paint
+ * (components/pixel-wordmark.tsx, COMPANION_PALETTES, which must stay in step), as --pawse-1..5 (face) and
+ * --pawse-s1..5 (shade) so the header logo and the "Done" fish can wear them on hover.
+ */
+const PAWSE_LETTERS: Record<SkyPhase, [string, string][]> = {
+    dawn: [["#C6DD80", "#465B12"], ["#F5BC78", "#824B04"], ["#B9A3FA", "#562D94"], ["#74BEF2", "#124F7A"], ["#F99A86", "#8B2E1B"]],
+    morning: [["#CFE58A", "#465B12"], ["#F8C47F", "#824B04"], ["#BDA9FE", "#562D94"], ["#7CC8F8", "#124F7A"], ["#FFA08C", "#8B2E1B"]],
+    day: [["#C2DC72", "#465B12"], ["#F4B867", "#824B04"], ["#AE96FC", "#562D94"], ["#54B2EE", "#124F7A"], ["#F78C76", "#8B2E1B"]],
+    dusk: [["#D4DF82", "#465B12"], ["#F5B26B", "#824B04"], ["#C4A2F0", "#562D94"], ["#7EBBE8", "#124F7A"], ["#F28D82", "#8B2E1B"]],
+    night: [["#A9C46C", "#141414"], ["#E0A35C", "#141414"], ["#9C89E0", "#141414"], ["#68A8DC", "#141414"], ["#DE847A", "#141414"]],
+};
+
+/**
  * The light the window throws down the wall to the desk, per time of day (RGB
  * and strength): soft peach in the morning, pale sunlight by day, warm
  * amber-rose at dusk, faint cool moonlight at night.
@@ -254,7 +267,7 @@ const LIGHT_SOURCE_CSS = 'html{--body-t:var(--sun-t, 0.5)}html[data-sky="night"]
 /** Per-phase CSS variables on <html>, rendered into <head> by the root layout. */
 export const SKY_PHASE_CSS = LIGHT_SOURCE_CSS + SKY_PHASES.map((p) => {
     const t = THEMES[p];
-    return `html[data-sky="${p}"]{--sky-top:${t.top};--sky-cloud-w:${t.cloud.W};--sky-cloud-s:${t.cloud.S};--sky-town-back:${t.town[0]};--sky-town-mid:${t.town[1]};--sky-town-front:${t.town[2]};--sky-pane:${t.pane};--hero-done-sky:${DONE_COLOR[p]};--fish-1:${FISH_COLORS[p][0]};--fish-2:${FISH_COLORS[p][1]};--fish-3:${FISH_COLORS[p][2]};--fish-eye:${FISH_EYE[p]};--wall-light:${WALL_LIGHT[p].rgb};--wall-a:${WALL_LIGHT[p].alpha}}`;
+    return `html[data-sky="${p}"]{--sky-top:${t.top};--sky-cloud-w:${t.cloud.W};--sky-cloud-s:${t.cloud.S};--sky-town-back:${t.town[0]};--sky-town-mid:${t.town[1]};--sky-town-front:${t.town[2]};--sky-pane:${t.pane};--hero-done-sky:${DONE_COLOR[p]};--fish-1:${FISH_COLORS[p][0]};--fish-2:${FISH_COLORS[p][1]};--fish-3:${FISH_COLORS[p][2]};--fish-eye:${FISH_EYE[p]};${PAWSE_LETTERS[p].map(([f, sh], i) => `--pawse-${i + 1}:${f};--pawse-s${i + 1}:${sh};`).join("")}--wall-light:${WALL_LIGHT[p].rgb};--wall-a:${WALL_LIGHT[p].alpha}}`;
 }).join("");
 
 /**
