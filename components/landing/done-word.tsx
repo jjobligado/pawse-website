@@ -21,6 +21,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
  * day like "Done" is (--fish-1/2/3, --fish-eye from lib/sky-phase.ts) so they
  * stay light without melting into the sky behind them.
  *
+ * - Colour on hover: they swap their pastels for the PAWSE letters' colours (P, A, W, S, E, left to right).
  * - Mouse: hover shows them (gated to `(hover: hover) and (pointer: fine)` so a
  *   tap never leaves a stuck hover). Moving away sinks them back, faster than
  *   they rose.
@@ -340,7 +341,9 @@ export default function DoneWord() {
                                 "--rise": spot === undefined ? `${f.lift}em` : `${spot.rise.toFixed(1)}px`,
                                 "--rot": `${f.rot}deg`,
                                 "--d": `${f.delay}ms`,
-                                color: `var(--fish-${f.tone})`,
+                                "--fish-c": `var(--fish-${f.tone})`,
+                                // Hovered, fish i wears the colour of the i-th letter of PAWSE (lib/sky-phase.ts)
+                                "--pawse-c": `var(--pawse-${i + 1})`,
                             } as React.CSSProperties
                         }
                     >
